@@ -332,6 +332,20 @@ pnpm test:coverage
 
 ## Déploiement
 
+### Netlify (prévisualisation du frontend)
+
+La vitrine est publiée sur Netlify depuis la branche `feat/backoffice` : le dépôt
+`RivaldoDolce/Structura` est connecté au dashboard, la configuration de build vit dans
+`netlify.toml` (build `npm run db:generate && npm run build`, publish `.next`, Node 22).
+
+- Le runtime Next.js (adaptateur OpenNext) est installé automatiquement par Netlify : il
+  provisionne le middleware (redirections d'auth) et les pages en edge/functions.
+- Variables de build : `NEXT_PUBLIC_APP_URL` (canonical, sitemap, OG) et
+  `NEXT_PUBLIC_WHATSAPP_NUMBER`. Aucune variable secrète n'est requise à ce stade — le
+  backend (base, auth, paiements) n'est pas déployé.
+- Les en-têtes de sécurité et la redirection `/compte` restent déclarés une seule fois
+  dans `next.config.ts`.
+
 ### Vercel (production)
 
 ```bash
