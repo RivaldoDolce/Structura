@@ -21,7 +21,10 @@ const configuration = [
     },
   },
   {
-    ignores: [".next/**", "coverage/**", "playwright-report/**", "test-results/**"],
+    // `apps/` est un projet autonome (Vite) avec sa propre config ESLint et son
+    // propre script `lint` : la configuration racine ne doit pas le balayer,
+    // sinon `eslint .` remonte des erreurs qui ne sont pas les nôtres.
+    ignores: [".next/**", "coverage/**", "playwright-report/**", "test-results/**", "apps/**"],
   },
 ];
 

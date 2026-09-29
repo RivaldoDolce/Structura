@@ -27,13 +27,10 @@
     },
     "baseUrl": "."
   },
-  "include": [
-    "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
-    ".next/types/**/*.ts"
-  ],
-  "exclude": [
-    "node_modules"
-  ]
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  // `apps/` est un projet TypeScript autonome (app Vite, alias `@/*` et `@contracts/*`
+  // propres, jsx dédié) : le typechecker depuis la racine ferait échouer `next build`
+  // sur des alias inconnus d'ici. Il se valide avec son propre tsconfig.
+  // `packages/` reste inclus : les contrats sont partagés et doivent rester vérifiés.
+  "exclude": ["node_modules", "apps"]
 }
