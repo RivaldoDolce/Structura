@@ -1,10 +1,12 @@
+import type { RoleKey } from "../../../packages/contracts/roles";
+
 export interface User {
   id: string;
   email: string;
   telephone?: string;
   nom: string;
   prenom?: string;
-  role: "CLIENT" | "CHEF_DE_PROJET" | "ADMIN" | "SUPER_ADMIN";
+  role: RoleKey;
   pays?: string;
   avatarUrl?: string;
 }
