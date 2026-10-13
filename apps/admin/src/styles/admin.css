@@ -1,0 +1,215 @@
+/**
+ * Feuille de style du back-office.
+ *
+ * Organisation en deux couches, plus une couche de composition :
+ * — `--couleur-*` : la palette de chaque thème, écrite ici et nulle part
+ *   ailleurs. `styles/__tests__/contraste.test.ts` la relit pour garantir
+ *   le seuil AA dans les deux thèmes ;
+ * — `@theme inline` : le pont vers les utilitaires Tailwind (`bg-surface`,
+ *   `text-encre`, `border-ligne`). C'est la seule couche qu'un composant
+ *   connaît : un hex écrit dans un composant casse le thème sans prévenir.
+ *
+ * Aucune valeur magique côté composant : rayons, espacements, ombres et
+ * durées d'animation viennent tous d'ici.
+ */
+
+@import "tailwindcss";
+
+/**
+ * Polices auto-hébergées, sous-conset latin uniquement.
+ *
+ * Les paquets Fontsource déclarent sept sous-ensembles (latin, cyrillique,
+ * grec…) ; un back-office francophone n'en utilise qu'un. Déclarer nous-mêmes
+ * les deux `@font-face` évite d'embarquer dans le bundle des fichiers que
+ * personne ne demandera jamais — et garde les polices sur notre propre
+ * domaine, sans appel tiers à un CDN de Google.
+ */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+
+@theme {
+  /* Typographie : deux familles à rôle nommé, celles du site public (§44).
+     Inter porte tout le texte de l'interface ; JetBrains Mono ne sert qu'à
+     la signature « cartouche technique » et aux identifiants. L'admin n'a
+     pas besoin d'une police display : un écran dense n'a pas besoin qu'on
+     lui vende quelque chose. */
+  --font-sans:
+    "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+  --font-mono:
+    "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Rayons : 8 / 10 / 14 px. Volontairement plus serrés que la vitrine
+     (16 / 20 px) — l'écran doit contenir plus d'information par mètre
+     carré, pas plus d'air. */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Élévation : une ombre diffuse unique, jamais de double ombre ni de
+     halo décoratif. Le relief se fait surtout par les bordures. */
+  --shadow-panneau: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06);
+  --shadow-survol: 0 2px 8px rgb(15 23 42 / 0.08);
+
+  /* Mouvement : deux durées suffisent à un outil de travail. */
+  --duree-rapide: 120ms;
+  --duree-courte: 180ms;
+}
+
+/* ------------------------------------------------------------------ */
+/* Thème clair — valeur par défaut                                     */
+/* ------------------------------------------------------------------ */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces, du fond de page à la surface survolée. */
+  --couleur-page: #f6f7f9;
+  --couleur-surface: #ffffff;
+  --couleur-surface-2: #eef1f5;
+
+  /* Filets : `ligne` sépare sans alourdir l'écran, `bordure` cerne un
+     interactif et atteint le seuil 3:1 du critère 1.4.11. */
+  --couleur-ligne: #d8dee8;
+  --couleur-bordure: #7e879c;
+
+  /* Encre : trois niveaux, dont le troisième réservé aux icônes. */
+  --couleur-encre: #0e1626;
+  --couleur-encre-2: #566079;
+  --couleur-encre-3: #78819a;
+
+  /* Accent unique : steel-encre du site public (§44). Un seul accent,
+     trois à cinq usages par écran. */
+  --couleur-accent: #1a3fa0;
+  --couleur-accent-survol: #16357f;
+  --couleur-accent-encre: #ffffff;
+  --couleur-focus: #1a3fa0;
+
+  /* Palette sémantique : statut, jamais décoration. */
+  --couleur-succes: #0f7a4d;
+  --couleur-attention: #8a5a00;
+  --couleur-danger: #b3261e;
+}
+
+/* ------------------------------------------------------------------ */
+/* Thème sombre — intentionnel, pas une inversion                       */
+/* ------------------------------------------------------------------ */
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --couleur-page: #0b1220;
+  --couleur-surface: #121a2b;
+  --couleur-surface-2: #1a2437;
+
+  --couleur-ligne: #27324a;
+  --couleur-bordure: #5f6d94;
+
+  --couleur-encre: #e9eefb;
+  --couleur-encre-2: #a3b0c8;
+  --couleur-encre-3: #7d8aa5;
+
+  /* Blueprint du site public, mais sur un fond sombre : le cyan y porte
+     l'accent avec un contraste qu'il n'atteindrait jamais sur blanc. */
+  --couleur-accent: #22d3ee;
+  --couleur-accent-survol: #67e8f9;
+  --couleur-accent-encre: #08202a;
+  --couleur-focus: #22d3ee;
+
+  --couleur-succes: #4ade80;
+  --couleur-attention: #fbbf24;
+  --couleur-danger: #ff8787;
+}
+
+/* Pont vers les utilitaires Tailwind : le composant écrit `bg-surface`,
+ * la valeur continue d'être pilotée par le thème. */
+@theme inline {
+  --color-page: var(--couleur-page);
+  --color-surface: var(--couleur-surface);
+  --color-surface-2: var(--couleur-surface-2);
+  --color-ligne: var(--couleur-ligne);
+  --color-bordure: var(--couleur-bordure);
+  --color-encre: var(--couleur-encre);
+  --color-encre-2: var(--couleur-encre-2);
+  --color-encre-3: var(--couleur-encre-3);
+  --color-accent: var(--couleur-accent);
+  --color-accent-survol: var(--couleur-accent-survol);
+  --color-accent-encre: var(--couleur-accent-encre);
+  --color-focus: var(--couleur-focus);
+  --color-succes: var(--couleur-succes);
+  --color-attention: var(--couleur-attention);
+  --color-danger: var(--couleur-danger);
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+
+@layer base {
+  html {
+    /* Le thème est posé sur la racine par `useTheme` avant le premier
+       rendu : pas de flash clair dans une interface sombre. */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--couleur-page);
+    color: var(--couleur-encre);
+    font-family: var(--font-sans);
+    /* Chiffres alignés : toute colonne de nombres reste comparable
+       ligne à ligne, sans chasse variable. */
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Anneau de focus unique pour toute la surface, sur chaque élément
+     interactif. `:focus-visible` plutôt que `:focus` : le clavier montre
+     où il est, la souris non. */
+  :focus-visible {
+    outline: 2px solid var(--couleur-focus);
+    outline-offset: 2px;
+  }
+
+  /* Le thème ne s'inverse jamais à chaud : transition courte, couleur et
+     opacité seulement, jamais `all`. Chaque composant gère son propre
+     survol, pas la base. */
+  html,
+  body {
+    transition:
+      background-color var(--duree-courte) ease-out,
+      color var(--duree-courte) ease-out;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--couleur-accent) 22%, transparent);
+  }
+}
+
+/* Un utilisateur qui a demandé moins de mouvement n'en veut aucun :
+   on coupe les squelettes respirants plutôt que de les ralentir. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
