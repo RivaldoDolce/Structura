@@ -9,6 +9,8 @@ out/
 
 # Production
 build/
+# Back-office : bundle Vite, régénéré à chaque build
+apps/admin/dist/
 
 # Misc
 .DS_Store
