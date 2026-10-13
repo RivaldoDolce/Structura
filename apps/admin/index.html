@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Back-office privé : jamais indexé, jamais archivé. Une erreur
+         d'indexation ici est une fuite d'écran interne dans un moteur. -->
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="same-origin" />
+    <title>Back-office — Structura</title>
+    <script>
+      /*
+       * Pose du thème avant le premier rendu.
+       *
+       * Ce script est volontairement dupliqué depuis `useTheme` : il doit
+       * s'exécuter avant que le navigateur ne peigne la feuille de style, or
+       * le bundle n'est pas encore chargé à ce moment. Un écran qui clignote
+       * en clair avant de devenir sombre est un défaut visible à chaque
+       * rechargement.
+       *
+       * `tests/index-html.test.ts` verrouille la clé de stockage et la
+       * requête de préférence utilisées ici, pour que les deux côtés ne
+       * puissent pas diverger.
+       */
+      (function poserTheme() {
+        try {
+          var choix = localStorage.getItem("structura.theme");
+          var sombre =
+            choix === "dark" ||
+            (choix === null && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.dataset.theme = sombre ? "dark" : "light";
+        } catch (erreur) {
+          // Stockage refusé ou navigateur restreint : le clair reste lisible.
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
