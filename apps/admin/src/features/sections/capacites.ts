@@ -13,6 +13,12 @@ import type { RoleKey } from "@contracts/roles";
  * protège est celle du service, pas celle du navigateur.
  */
 export interface CapacitesSections {
+  /** Voir l'écran et lire la liste (sections.read). */
+  lire: boolean;
+  /** Ouvrir la création et enregistrer (sections.create + lire). */
+  creer: boolean;
+  /** Ouvrir l'édition et enregistrer (sections.update). */
+  modifier: boolean;
   publier: boolean;
   activer: boolean;
   archiver: boolean;
@@ -21,6 +27,9 @@ export interface CapacitesSections {
 
 export function capacitesSections(role: RoleKey): CapacitesSections {
   return {
+    lire: peut(role, "sections.read"),
+    creer: peut(role, "sections.create"),
+    modifier: peut(role, "sections.update"),
     publier: peut(role, "sections.publish"),
     activer: peut(role, "sections.update"),
     archiver: peut(role, "sections.archive"),
@@ -30,5 +39,11 @@ export function capacitesSections(role: RoleKey): CapacitesSections {
 
 /** Vrai si au moins une action est offerte : sinon la colonne n'a pas lieu d'être. */
 export function auMoinsUneAction(capacites: CapacitesSections): boolean {
-  return capacites.publier || capacites.activer || capacites.archiver || capacites.deplacer;
+  return (
+    capacites.modifier ||
+    capacites.publier ||
+    capacites.activer ||
+    capacites.archiver ||
+    capacites.deplacer
+  );
 }

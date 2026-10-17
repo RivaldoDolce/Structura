@@ -8,7 +8,7 @@ import { SectionsEnMemoire } from "./sections-en-memoire";
 
 import type { RoleKey } from "@contracts/roles";
 import type { SessionAdmin, TableauDeBord } from "@/schemas/admin";
-import type { SectionMetier } from "@/schemas/section";
+import type { SaisieCreationSection, SaisieSection, SectionMetier } from "@/schemas/section";
 
 import type { AdminRepository } from "./admin-repository";
 
@@ -57,6 +57,16 @@ export class MockAdminRepository implements AdminRepository {
   async listSections(): Promise<SectionMetier[]> {
     await this.attendre();
     return this.sections.lister();
+  }
+
+  async createSection(saisie: SaisieCreationSection): Promise<SectionMetier> {
+    await this.attendre();
+    return this.sections.creer(saisie);
+  }
+
+  async updateSection(id: string, saisie: SaisieSection): Promise<SectionMetier> {
+    await this.attendre();
+    return this.sections.modifier(id, saisie);
   }
 
   async publishSection(id: string): Promise<SectionMetier> {

@@ -248,13 +248,57 @@ dérive la phrase unique qu'attend une réponse d'erreur (le dépôt la renvoie)
 Écrire les deux séparément aurait produit deux verdicts qui divergent — l'un
 acceptant ce que l'autre refuse.
 
-## Tranche 14 — Écrans de création et d'édition : **réécriture en cours**
+## Tranche 14 — Écrans de création et d'édition : **livrée le 2026-10-17**
 
-Une première version des écrans a été écrite puis **abandonnée avant commit** :
-elle ne compilait pas et ne respectait pas les contrats déjà en place. Elle est
-remplacée, et le motif est consigné ici parce qu'il est réutilisable.
+Réécriture TDD complète après abandon documenté. Design premium épuré :
+formulaire en deux colonnes (identité à gauche, aperçu public vivant à
+droite), primitives `Champ` / `Zone` / `Case` uniquement, erreurs champ par
+champ via `erreursSaisie`, adresse proposée depuis le nom mais jamais
+réécrite après correction manuelle (dérivation à l'écriture, aucun
+`useEffect` + `setState`).
 
-Défauts de la version abandonnée, tous détectables sans exécuter l'interface :
+Livré et vérifié (20 tests d'écrans, 317 au total sur 40 fichiers) :
+
+- `valeurs-formulaire-section.ts` : `valeursVierges`, `valeursDepuisSection`,
+  `versSaisieCreation` (code dérivé visible avant envoi),
+  `versSaisieModification` (sans code, par construction),
+  `apercuDepuisValeurs` (nom, résumé, route, navigation réels).
+- `formulaire-section.tsx` : grille `1fr / 22rem`, code en `role="status"`,
+  conflit service en `role="alert"`, bouton unique « Créer la section » /
+  « Enregistrer », formulaire inerte pendant l'envoi sans changer de forme.
+- `ecran-section-nouvelle.tsx` : garde `sections.create`, ordre proposé à
+  `max + 1` via `listSections`, création = brouillon, CONFLICT affiché sans
+  quitter, retour liste après envoi.
+- `ecran-section-edition.tsx` : lecture via `listSections` + recherche par
+  identifiant (aucune méthode hors contrat), code figé affiché une seule
+  fois dans le formulaire, `EtatIntrouvable` sur identifiant inconnu,
+  confirmation Radix avant de quitter un formulaire modifié.
+- `table-sections.tsx` : bouton « Nouvelle section » en navigation absolue
+  `cheminAdmin`, action « Modifier » par ligne (absente si archivée ou sans
+  droit), colonne Actions conservée via `auMoinsUneAction` étendu.
+- `capacites.ts` : `lire`, `creer`, `modifier` dérivés de
+  `sections.read` / `create` / `update` — un seul endroit décide.
+- Nettoyage : `use-sections-liste.ts` supprimé (hook mort), `getSection`
+  hors contrat retiré de `MockAdminRepository`.
+
+**Deux défauts trouvés par les tests, invisibles sans exécution :**
+
+6. **Libellés accentués vs rendu sans accent.** Les tests cherchaient
+   « Aperçu public » et « Créer la section » quand le rendu écrit
+   « Apercu public » et « Creer la section » (choix volontaire : pas
+   d'accents dans les identifiants visuels techniques). → Tests alignés
+   sur le texte réellement rendu, jamais l'inverse.
+7. **Code affiché deux fois en édition.** L'en-tête répétait `section.code`
+   déjà affiché dans le formulaire : `getByText` trouvait deux nœuds.
+   → L'en-tête décrit, le formulaire montre — une seule source visuelle.
+
+Vérifications : `vitest run` 317 verts, `tsc` 0 erreur, `eslint` 0,
+`vite build` 0 (1,71 s, JS 482 Ko / gzip 149 Ko).
+
+Règle à retenir : une primitive d'interface déjà livrée a un contrat écrit et
+testé. Réinventer un jeu de props parallèle n'est pas du travail : c'est un
+contrat de plus à tenir, et un `Champ` qui accepte deux conventions ne peut
+plus être modifié sans casse.
 
 | Défaut                                                                               | Règle violée                                            |
 | ------------------------------------------------------------------------------------ | ------------------------------------------------------- |

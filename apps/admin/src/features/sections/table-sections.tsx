@@ -1,6 +1,9 @@
-import { Badge, Panneau } from "@/components/ui";
+import { useNavigate } from "react-router-dom";
+
+import { Badge, Bouton, Panneau } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/formatage";
+import { cheminAdmin } from "@/navigation/chemins";
 
 import { ActionsSection } from "./actions-section";
 
@@ -33,8 +36,22 @@ export function TableSections({
   actions,
   colonneActions,
 }: TableSectionsProps) {
+  const naviguer = useNavigate();
+
   return (
     <Panneau>
+      <div className="flex items-center justify-between gap-3 px-4 py-3">
+        <h2 className="text-encre text-sm font-semibold tracking-tight">Liste des sections</h2>
+        {capacites.creer ? (
+          <Bouton
+            variante="primaire"
+            taille="petit"
+            onClick={() => naviguer(cheminAdmin("/structure/sections/nouvelle"))}
+          >
+            Nouvelle section
+          </Bouton>
+        ) : null}
+      </div>
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-sm">
           <caption className="sr-only">
@@ -84,13 +101,25 @@ export function TableSections({
 
                 {colonneActions ? (
                   <td className="px-4 py-2.5">
-                    <ActionsSection
-                      section={section}
-                      rang={rang}
-                      total={sections.length}
-                      capacites={capacites}
-                      actions={actions}
-                    />
+                    <div className="flex items-center justify-end gap-1">
+                      {capacites.modifier && !section.supprimeLe ? (
+                        <Bouton
+                          variante="discret"
+                          taille="petit"
+                          onClick={() => naviguer(cheminAdmin(`/structure/sections/${section.id}`))}
+                          aria-label={`Modifier « ${section.nom} »`}
+                        >
+                          Modifier
+                        </Bouton>
+                      ) : null}
+                      <ActionsSection
+                        section={section}
+                        rang={rang}
+                        total={sections.length}
+                        capacites={capacites}
+                        actions={actions}
+                      />
+                    </div>
                   </td>
                 ) : null}
               </tr>

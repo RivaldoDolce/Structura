@@ -595,19 +595,25 @@ Intégration
 
 ### Lot 2B — Début des travaux
 
-| Tâche                                      | Statut      | Fichiers/Notes                     |
-| ------------------------------------------ | ----------- | ----------------------------------- |
-| Mise à jour du plan                        | **En cours**| `plan_backoffice.md`                |
-| Écrans : `ecran-section-nouvelle.tsx`      | À faire     | `/features/sections/`               |
-| Écrans : `ecran-section-edition.tsx`       | À faire     | `/features/sections/`               |
-| Formulaire : `formulaire-section.tsx`      | À faire     | `/features/sections/`               |
-| Tests : `ecran-section-nouvelle.test.tsx`  | À faire     | `/features/sections/__tests__/`     |
-| Tests : `ecran-section-edition.test.tsx`   | À faire     | `/features/sections/__tests__/`     |
-| Tests : `formulaire-section.test.tsx`      | À faire     | `/features/sections/__tests__/`     |
-| Mise à jour du routeur                     | À faire     | `router.tsx`                        |
-| Lien "Nouvelle section" dans le tableau  | À faire     | `table-sections.tsx`                |
+| Tâche                                     | Statut              | Fichiers/Notes                                                            |
+| ----------------------------------------- | ------------------- | ------------------------------------------------------------------------- |
+| Mise à jour du plan                       | **Fait 2026-10-17** | `plan_backoffice.md` §20 enrichi (reprise TDD + premium épuré)            |
+| Garde-fou `outline-offset-*`              | **Fait**            | Exemption déjà présente dans `interdits.test.ts` §NON_COULEUR_PAR_PREFIXE |
+| Tests : `formulaire-section.test.tsx`     | **Fait 2026-10-17** | 12 tests : conversions pures + rendu 2 colonnes + aperçu vivant           |
+| Tests : `ecran-section-nouvelle.test.tsx` | **Fait 2026-10-17** | 4 tests : ordre proposé, garde `sections.create`, brouillon, CONFLICT     |
+| Tests : `ecran-section-edition.test.tsx`  | **Fait 2026-10-17** | 4 tests : pré-rempli + code figé, introuvable, save, dirty-confirm        |
+| Formulaire : `formulaire-section.tsx`     | **Fait 2026-10-17** | `Champ`/`Zone`/`Case`, `erreursSaisie` par champ, colonne APERÇU          |
+| Valeurs : `valeurs-formulaire-section.ts` | **Fait 2026-10-17** | Conversions pures + `apercuDepuisValeurs`, adresse proposée non imposée   |
+| Écrans : `ecran-section-nouvelle.tsx`     | **Fait 2026-10-17** | Permission `sections.create`, `ordreSuivant`, retour liste                |
+| Écrans : `ecran-section-edition.tsx`      | **Fait 2026-10-17** | Lecture via `listSections`, code figé affiché, confirmation si modifié    |
+| Liste : `table-sections.tsx`              | **Fait 2026-10-17** | Bouton « Nouvelle section » absolu, action « Modifier » par ligne         |
+| Capacités : `capacites.ts`                | **Fait 2026-10-17** | `lire`, `creer`, `modifier` dérivés du contrat partagé                    |
+| Nettoyage                                 | **Fait 2026-10-17** | `use-sections-liste.ts` supprimé, `getSection` hors contrat retiré        |
+| Mise à jour du routeur                    | **Fait**            | Routes `/nouvelle` et `/:sectionId` déjà montées, conservées              |
+| Vérifications lot 2B                      | **Fait 2026-10-17** | 317 tests verts (40 fichiers), tsc 0, eslint 0, build 0                   |
 
 **Objectif du lot** : Permettre la création et l'édition d'une section métier via un formulaire en deux colonnes (identité à gauche, aperçu public à droite), avec validation avant envoi et retour visuel immédiat des erreurs.
+
 - **2C** : arbre des catégories.
 - **2D** : `SectionMetier` + migration additive de `Categorie`.
 - **2E** : projection de navigation publique + dépôt HTTP.

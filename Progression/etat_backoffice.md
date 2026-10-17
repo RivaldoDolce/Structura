@@ -1,8 +1,8 @@
 # Back-office — État à date
 
-> Dernière mise à jour : 2026-10-17 — **Phase 0 + Phase 1** et **lot 2A**
-> (sections : lecture, publication, activation, réordonnancement) livrés et
-> vérifiés. **Lot 2B en cours** : socle vérifié, écrans à réécrire — voir §8.
+> Dernière mise à jour : 2026-10-17 — **Phase 0 + Phase 1** et **lots 2A + 2B**
+> livrés et vérifiés (création et édition des sections, design premium épuré).
+> **Lot 2C à venir** : arbre des catégories — voir §8.
 
 ## 1. Ce que contient le lot
 
@@ -32,10 +32,10 @@ npm run build:admin      # tsc + bundle de production
 
 | Vérification                 | Résultat                                                                      |
 | ---------------------------- | ----------------------------------------------------------------------------- |
-| `npm run test:admin`         | **7 en échec** — lot 2B en cours, voir §8                                     |
+| `npm run test:admin`         | **317 verts** (40 fichiers) — lot 2B livré, voir `evolution` tranche 14       |
 | `npm run typecheck:admin`    | 0 erreur                                                                      |
 | `npm run lint:admin`         | 0 erreur, 0 avertissement                                                     |
-| `npm test` (suite racine)    | **349 tests** verts, inchangés par le lot 2A                                  |
+| `npm test` (suite racine)    | **349 tests** verts, inchangés par le lot 2B (aucun fichier racine touché)    |
 | `npm run typecheck` (racine) | 0 erreur                                                                      |
 | Contraste AA clair + sombre  | vérifié par test sur les valeurs lues dans `admin.css` (22 paires par thème)  |
 | Jetons de thème              | chaque utilitaire de couleur et d'ombre employé correspond à un jeton déclaré |
@@ -48,7 +48,7 @@ npm run build:admin      # tsc + bundle de production
 | Revue visuelle desktop 1440 px et mobile 390 px | **Skipped** | Aucun navigateur connecté à la session : aucune capture n'a été produite, aucune ne sera inventée. |
 | Tests end-to-end navigateur                     | **Skipped** | Hors périmètre du lot (décision A9).                                                               |
 | Axe / Lighthouse                                | **Skipped** | Aucun outil exécuté : aucune note ne doit être revendiquée.                                        |
-| `npm run build:admin` sur le lot 2A             | **Skipped** | Non relancé après le lot : la mesure publiée reste celle du lot précédent.                         |
+| `npm run build:admin` sur le lot 2B             | **Vert**    | `tsc + vite build` 1,71 s, JS 482 Ko (gzip 149 Ko), CSS 23 Ko.                                     |
 
 ## 5. Checklist manuelle de revue visuelle
 
@@ -64,15 +64,15 @@ npm run build:admin      # tsc + bundle de production
 
 ## 6. État des modules
 
-| Module                                       | Écran            | Navigation           |
-| -------------------------------------------- | ---------------- | -------------------- |
-| Tableau de bord                              | livré            | actif                |
-| Sections                                     | livré (lot 2A)   | actif                |
-| Catégories, Contenus, Médiathèque, Portfolio | Phase 2B-2C et 3 | « Bientôt », visible |
-| Plans, Ébénisterie, Immobilier               | Phase 4          | « Bientôt », visible |
-| Leads, Devis, Commandes                      | Phase 5          | « Bientôt », visible |
-| Chantiers                                    | Phase 5          | « Bientôt », visible |
-| Utilisateurs, Activité, Paramètres           | Phase 6          | « Bientôt », visible |
+| Module                                         | Écran                | Navigation           |
+| ---------------------------------------------- | -------------------- | -------------------- |
+| Tableau de bord                                | livré                | actif                |
+| Sections (lecture, actions, création, édition) | livré (lots 2A + 2B) | actif                |
+| Catégories, Contenus, Médiathèque, Portfolio   | Phase 2B-2C et 3     | « Bientôt », visible |
+| Plans, Ébénisterie, Immobilier                 | Phase 4              | « Bientôt », visible |
+| Leads, Devis, Commandes                        | Phase 5              | « Bientôt », visible |
+| Chantiers                                      | Phase 5              | « Bientôt », visible |
+| Utilisateurs, Activité, Paramètres             | Phase 6              | « Bientôt », visible |
 
 Une route saisie pour un module non livré affiche « Écran en préparation » avec
 un retour au tableau de bord — jamais un écran vide. Un test vérifie que tout
@@ -89,21 +89,24 @@ et 2E ne sont pas faits :
 - le dépôt mock rend ses changements **en mémoire** : recharger la page
   restaure l'état de démonstration, et l'interface ne prétend pas le contraire ;
 - le site public ne lit aucune donnée de l'admin ;
-- la création et l'édition d'une section (actions « Modifier » et
-  « Prévisualiser » du §15.1) ne sont pas ouvertes.
+- la création et l'édition d'une section sont **ouvertes** (lots 2B livré) :
+  formulaire deux colonnes avec aperçu vivant, code figé, confirmation avant
+  de quitter un formulaire modifié ; en revanche l'action « Prévisualiser »
+  de la liste reste fermée (projection serveur du lot 2E requise).
 
-## 8. Lot 2B — point de reprise exact
+## 8. Lot 2B — livré le 2026-10-17
 
-> État au moment de la reprise : **arbre non commité, suite rouge.** Ne pas
-> chercher à réparer les écrans existants : ils sont à réécrire (voir §8.3).
+> Suite verte : 317 tests (40 fichiers), `tsc` 0 erreur, `eslint` 0,
+> `vite build` vert. Prochain lot : **2C — arbre des catégories**.
 
-### 8.1 Commandes de reprise
+### 8.1 Commandes de vérification (rejouées à la livraison)
 
 ```bash
 cd apps/admin
-npx vitest run          # 39 fichiers, 303 tests : 7 en échec
-npx tsc --noEmit        # 7 erreurs, toutes dans les fichiers du lot 2B
-npx eslint .            # 3 erreurs, 2 fichiers du lot 2B
+npx vitest run          # 40 fichiers, 317 tests verts
+npx tsc --noEmit        # 0 erreur
+npx eslint .            # 0 erreur
+npm run build           # tsc + vite build verts
 ```
 
 ### 8.2 Ce qui est **livré et vérifié** (base du lot 2B)
