@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { CODES_ERREUR_REPOSITORY } from "@/repositories/erreur-repository";
+import { ErreurRepository, CODES_ERREUR_REPOSITORY } from "@/repositories/erreur-repository";
 
-import { messagePourOperateur } from "../message-erreur";
+import { messagePourOperateur, messageRefusAction } from "../message-erreur";
 
 /**
  * L'opérateur doit recevoir une phrase, jamais un code brut ni un message
@@ -25,5 +25,29 @@ describe("message d'erreur destiné à l'opérateur", () => {
   it("invite toujours à une action concrète", () => {
     expect(messagePourOperateur("INTERNAL")).toMatch(/\S/);
     expect(messagePourOperateur("RATE_LIMITED")).toMatch(/réessayer|réessayez|attends|patiente/i);
+  });
+});
+
+/**
+ * Un refus d'action n'est pas une panne : le service a délibérément refusé,
+ * et c'est lui qui sait pourquoi (« cette section est archivée »). Remplacer
+ * sa phrase par un message générique ferait perdre la seule information qui
+ * permet à l'opérateur de débloquer la situation.
+ */
+describe("message d'un refus d'action", () => {
+  it("relaie la phrase du service quand elle explique un refus métier", () => {
+    const refus = new ErreurRepository("CONFLICT", "Cette section est archivée.");
+    expect(messageRefusAction(refus)).toBe("Cette section est archivée.");
+  });
+
+  it("préfère le catalogue pour une panne de transport", () => {
+    const panne = new ErreurRepository("INTERNAL", "ECONNRESET at 10.0.0.4:5432");
+    expect(messageRefusAction(panne)).toBe(messagePourOperateur("INTERNAL"));
+  });
+
+  it("ne relaie jamais un message vide", () => {
+    expect(messageRefusAction(new ErreurRepository("VALIDATION_ERROR", "   "))).toBe(
+      messagePourOperateur("VALIDATION_ERROR")
+    );
   });
 });

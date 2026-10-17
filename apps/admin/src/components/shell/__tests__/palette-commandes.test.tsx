@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
+import { filtrerEntrees } from "@/permissions/filtrer-navigation";
+import { NAVIGATION } from "@/navigation/table-navigation";
 import { sessionPourRole } from "@/fixtures/session";
 
 import { PaletteCommandes } from "../palette-commandes";
@@ -12,6 +14,8 @@ import { PaletteCommandes } from "../palette-commandes";
  * que ce qui existe : un écran « bientôt » dans une palette de commandes
  * ferait perdre le temps de l'opérateur pour une promesse.
  */
+const entrees = NAVIGATION.flatMap((groupe) => groupe.entrees);
+
 function afficher(role: Parameters<typeof sessionPourRole>[0] = "ADMIN") {
   const onFermer = vi.fn();
   const utils = render(
@@ -47,9 +51,18 @@ describe("PaletteCommandes", () => {
 
   it("respecte les droits du rôle dans ses résultats", () => {
     afficher("CHEF_DE_PROJET");
-    // Aucun module livré n'appartient encore au chef de projet hors tableau
-    // de bord : il ne doit voir que ce qu'il peut réellement ouvrir.
-    expect(screen.getAllByRole("link")).toHaveLength(1);
+
+    // Deux filtres se composent : la livraison réelle, puis les droits du
+    // rôle. La palette ne propose donc que ce que l'opérateur peut ouvrir
+    // maintenant.
+    const attendues = filtrerEntrees(entrees, "CHEF_DE_PROJET").filter(
+      (entree) => entree.disponible
+    );
+    const liens = screen.getAllByRole("link");
+    expect(liens).toHaveLength(attendues.length);
+    for (const entree of attendues) {
+      expect(screen.getByRole("link", { name: entree.libelle })).toBeInTheDocument();
+    }
   });
 
   it("filtre sur la saisie, sans distinction de casse", async () => {

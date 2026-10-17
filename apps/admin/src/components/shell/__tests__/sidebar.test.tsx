@@ -3,10 +3,16 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
+import { NAVIGATION } from "@/navigation/table-navigation";
+import { cheminAdmin } from "@/navigation/chemins";
+
 import type { RoleKey } from "@contracts/roles";
 
 import { sessionPourRole } from "@/fixtures/session";
 import { Sidebar } from "../sidebar";
+
+/** Toutes les entrées de l'architecture, dans l'ordre de la table. */
+const entrees = NAVIGATION.flatMap((groupe) => groupe.entrees);
 
 /**
  * La sidebar est l'architecture du back-office rendue : elle dit ce que le
@@ -52,13 +58,23 @@ describe("Sidebar", () => {
   it("rend un module livré cliquable, et un module non livré visible mais inerte", () => {
     afficher("ADMIN");
 
-    const tableauDeBord = screen.getByRole("link", { name: "Tableau de bord" });
-    expect(tableauDeBord).toHaveAttribute("href", "/admin");
+    const livrees = entrees.filter((entree) => entree.disponible && entree.route !== "/");
+    expect(livrees.length).toBeGreaterThan(0);
+    for (const entree of livrees) {
+      expect(screen.getByRole("link", { name: entree.libelle })).toHaveAttribute(
+        "href",
+        cheminAdmin(entree.route)
+      );
+    }
 
-    const sections = screen.queryByRole("link", { name: "Sections" });
-    expect(sections).not.toBeInTheDocument();
-    expect(screen.getByText("Sections").closest("li")).toHaveAttribute("aria-disabled", "true");
-    expect(screen.getByText("Sections").closest("li")).toHaveTextContent("Bientôt");
+    const nonLivrees = entrees.filter((entree) => !entree.disponible);
+    expect(nonLivrees.length).toBeGreaterThan(0);
+    for (const entree of nonLivrees) {
+      expect(screen.queryByRole("link", { name: entree.libelle })).not.toBeInTheDocument();
+      const ligne = screen.getByText(entree.libelle).closest("li");
+      expect(ligne).toHaveAttribute("aria-disabled", "true");
+      expect(ligne).toHaveTextContent("Bientôt");
+    }
   });
 
   it("annonce la page courante", () => {

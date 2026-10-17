@@ -64,7 +64,7 @@ export const NAVIGATION: GroupeNavigation[] = [
         libelle: "Sections",
         route: "/structure/sections",
         permission: "sections.read",
-        disponible: false,
+        disponible: true,
         icone: FolderTree,
       },
       {

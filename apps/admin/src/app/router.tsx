@@ -4,6 +4,7 @@ import { Outlet, Route, Routes, useNavigate } from "react-router-dom";
 import { CHEMIN_ADMIN } from "@/navigation/chemins";
 import { AdminShell } from "@/components/shell/admin-shell";
 import { EcranTableauDeBord } from "@/features/dashboard/tableau-de-bord";
+import { EcranSections } from "@/features/sections/ecran-sections";
 import {
   EtatChargement,
   EtatErreur,
@@ -15,6 +16,7 @@ import { Bouton } from "@/components/ui";
 import { useSession } from "@/hooks/use-session";
 
 import { useDepot } from "./depot-admin";
+import { FournisseurSession } from "./session-admin";
 
 import type { SessionAdmin } from "@/schemas/admin";
 
@@ -31,6 +33,7 @@ export function RoutesAdmin() {
     <Routes>
       <Route path={CHEMIN_ADMIN} element={<Application />}>
         <Route index element={<EcranTableauDeBord />} />
+        <Route path="structure/sections" element={<EcranSections />} />
         <Route path="*" element={<EcranEnPreparation />} />
       </Route>
       <Route path="*" element={<PageHorsBackOffice />} />
@@ -64,11 +67,20 @@ function Application() {
   return <Shell session={etat.donnees} />;
 }
 
+/**
+ * Coquille de l'application.
+ *
+ * La session validée est posée dans un contexte : chaque écran décide ainsi
+ * de ce qu'il affiche (permissions, capacités) sans refaire la lecture, et
+ * deux écrans d'une même page ne peuvent pas voir deux rôles différents.
+ */
 function Shell({ session }: { session: SessionAdmin }) {
   return (
-    <AdminShell session={session}>
-      <Outlet />
-    </AdminShell>
+    <FournisseurSession session={session}>
+      <AdminShell session={session}>
+        <Outlet />
+      </AdminShell>
+    </FournisseurSession>
   );
 }
 

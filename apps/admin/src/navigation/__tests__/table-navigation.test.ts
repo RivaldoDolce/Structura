@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { NAVIGATION } from "../table-navigation";
@@ -49,9 +52,19 @@ describe("table de navigation", () => {
     }
   });
 
-  it("ne livre que ce qui existe réellement : le tableau de bord, seul, pour l'instant", () => {
-    const livres = entrees.filter((entree) => entree.disponible).map((entree) => entree.id);
-    expect(livres).toEqual(["dashboard"]);
+  it("ne marque livré que ce qui a une route réellement montée", () => {
+    // Marquer un module livré sans monter sa route enverrait l'opérateur vers
+    // « Écran en préparation » depuis un lien actif : le pire des deux mondes.
+    const source = readFileSync(resolve(process.cwd(), "src/app/router.tsx"), "utf8");
+
+    for (const entree of entrees) {
+      if (!entree.disponible || entree.route === "/") {
+        continue;
+      }
+      expect(source, `route non montée pour un module livré : ${entree.id}`).toContain(
+        `path="${entree.route.slice(1)}"`
+      );
+    }
   });
 
   it("donne à chaque groupe au moins une entrée", () => {

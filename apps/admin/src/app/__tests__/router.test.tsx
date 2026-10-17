@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { FournisseurDepot } from "@/app/depot-admin";
 import { MockAdminRepository } from "@/repositories/mock-admin-repository";
+import { NAVIGATION } from "@/navigation/table-navigation";
+import { cheminAdmin } from "@/navigation/chemins";
 import { ErreurRepository } from "@/repositories/erreur-repository";
 import type { AdminRepository } from "@/repositories/admin-repository";
 import type { SessionAdmin } from "@/schemas/admin";
@@ -101,8 +103,18 @@ describe("RoutesAdmin", () => {
   });
 
   it("annonce un module prévu mais non livré, au lieu d'un écran vide", async () => {
-    afficher("/admin/structure/sections");
+    const cible = NAVIGATION.flatMap((groupe) => groupe.entrees).find(
+      (entree) => !entree.disponible
+    );
+    expect(cible, "aucun module non livré à vérifier").toBeDefined();
+
+    afficher(cheminAdmin(cible!.route));
     expect(await screen.findByRole("heading", { name: /en préparation/i })).toBeInTheDocument();
+  });
+
+  it("ouvre l'écran d'un module livré : la route et la table de navigation s'accordent", async () => {
+    afficher(cheminAdmin("/structure/sections"));
+    expect(await screen.findByRole("heading", { level: 1, name: "Sections" })).toBeInTheDocument();
   });
 
   it("renvoie une route inconnue vers le tableau de bord, et le propose", async () => {
