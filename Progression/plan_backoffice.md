@@ -445,3 +445,153 @@ session. La checklist à exécuter est dans `Progression/etat_backoffice.md` §5
 
 Écarts au cahier : voir `docs/Guide/STRUCTURA_BACKOFFICE_IMPLEMENTATION.md`,
 Annexe C.2 — ils sont écrits, pas implicites.
+
+---
+
+# Phase 2 — Sections + Catégories (lot cœur du produit)
+
+## 16. Cadrage de la phase
+
+Le cahier (§54) fait de cette phase le cœur fonctionnel. État réel constaté dans
+`prisma/schema.prisma` :
+
+| Modèle          | État                                                             | Conséquence                                                                                |
+| --------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `SectionMetier` | **absent** (32 modèles, aucun)                                   | création de modèle + migration                                                             |
+| `Categorie`     | présent mais minimal : `id`, `nom` unique, `slug` unique, `type` | il manque `sectionId`, `parentId`, `ordre`, `actif`, `publie`, `menu`, et toute hiérarchie |
+
+### Frontend d'abord, backend ensuite
+
+Le cahier demande « sans modification de code du site public ». C'est une
+propriété d'**architecture**, pas une étape : elle s'obtient en isolant la
+projection côté serveur. Conformément à la règle du projet — le frontend avant
+le backend — la phase se découpe ainsi :
+
+| Lot    | Contenu                                                                                                                         | Dépense        |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| **2A** | Front des sections : lecture dense, publication, activation, réordonnancement — écran, règles métier, contrat repository, tests | admin          |
+| **2B** | Création et édition d'une section (deux colonnes, aperçu public, onglets)                                                       | admin          |
+| **2C** | Front des catégories : arbre, profondeur limitée, règles de publication                                                         | admin          |
+| **2D** | `SectionMetier` + migration additive de `Categorie` (§6.2, cycle A→H)                                                           | base           |
+| **2E** | Projection de navigation publique + dépôt HTTP + suppression du fallback statique (§11.2)                                       | serveur + site |
+
+Le critère de réussite du §54 ne sera **atteignable qu'en 2E**. Tant qu'elle
+n'est pas faite, aucun écran ne prétend publier « pour de vrai » : le dépôt
+mock rend ses changements en mémoire et l'interface l'annonce.
+
+### Décisions de cadrage
+
+| #   | Décision                                                                                 | Raison                                                                                                                            |
+| --- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| B1  | Compteurs `nbCategories` / `nbContenus` dans le DTO admin                                | Le tableau §15.1 les affiche ; les calculer côté client obligerait à charger toutes les catégories.                               |
+| B2  | `reorderSections` reçoit **l'ordre complet**, jamais un déplacement unitaire             | §11.3 : le serveur réécrit les positions dans une transaction. Le contrat ne doit pas permettre un état intermédiaire incohérent. |
+| B3  | Réordonnancement refusé si le payload ne contient pas exactement les identifiants connus | Échec par défaut : un réordonnancement partiel laisserait deux sections à la même position.                                       |
+| B4  | Le code technique est généré à la création puis **verrouillé**                           | §15.2 : `code` est l'identité technique stable, elle ne doit pas suivre un renommage.                                             |
+| B5  | Profondeur d'arbre limitée à 3 niveaux côté interface                                    | §6.2 : le modèle reste récursif, l'interface ne doit pas laisser créer une forêt illisible.                                       |
+| B6  | Confirmation explicite avant dépublication                                               | Une dépublication retire une page du site public : conséquence énoncée avant action, jamais de mutation silencieuse.              |
+
+## 17. Lot 2A — Front des sections
+
+### Contrat repository (ajouté avec l'écran qui le consomme)
+
+```text
+listSections()                        : SectionMetier[]        triée par ordre
+publishSection(id)                    : SectionMetier
+unpublishSection(id)                  : SectionMetier
+setSectionActive(id, actif)           : SectionMetier
+reorderSections(ordreComplet)         : SectionMetier[]
+```
+
+Toutes ré-validées à la frontière : une réponse de transport ne passe jamais
+sans passer les schémas Zod.
+
+### Règles métier pures, testées sans interface
+
+```text
+slugValide(slug)          : URL-safe, minuscules, non vide, borné
+peutPublierSection(s)     : nom + slug valide + code + non archivée
+ordreEstComplet(ordre, connus) : ensemble exact, sans doublon
+```
+
+### Colonne de la table dense (§15.1)
+
+```text
+Ordre | Section | Statut | Navigation | Catégories | Contenus | Dernière modification | Actions
+```
+
+- `Statut` = publié / brouillon, écrit en toutes lettres, jamais par la couleur seule.
+- `Navigation` = oui / non, avec la raison quand le backend la refuse (§11.2).
+- Actions disponibles selon la permission de l'opérateur : un rôle qui ne peut
+  pas publier ne voit pas le bouton, pas un bouton qui échoue en 403.
+
+### Matrice d'états de l'écran
+
+| État         | Rendu                                                                       |
+| ------------ | --------------------------------------------------------------------------- |
+| chargement   | squelettes alignés sur les lignes du tableau                                |
+| succès       | table dense, une ligne par section, ordre d'affichage                       |
+| vide         | « Aucune section » + raison, **sans action** (voir ci-dessous)              |
+| erreur       | cause + relance                                                             |
+| interdit     | page de permissions motivée, **sans bouton Réessayer**                      |
+| confirmation | boîte de confirmation avant dépublication ou archivage, conséquence énoncée |
+
+Un écran vide qui proposerait « Créer une section » avant que l'écran de
+création (2B) n'existe serait un mensonge de plus : le vide dit ce qui manque
+et pourquoi il n'y a rien à cliquer.
+| erreur | cause + relance |
+| interdit | page de permissions motivée |
+| confirmation | boîte de confirmation avant dépublication, avec conséquence |
+
+## 18. Tests du lot 2A
+
+```text
+Unitaires
+  slug valide / invalide (accents, espaces, tirets, longueur, vide)
+  peutPublier : chaque cas de refus, nommément
+  ordre complet : refus d'un ordre partiel, dupliqué, inconnu
+  schémas : DTO section, refus d'un code vide, d'un slug invalide, compteurs négatifs
+
+Composants
+  table dense : en-têtes, ordre des lignes, chiffres tabulaires
+  action absente quand la permission manque — testée, pas supposée
+  badge de statut écrit en toutes lettres
+
+Écran
+  chargement → données, données → ligne publiée, refus → page de permissions
+  dépublication : confirmation, puis refus explicite en cas d'échec
+  réordonnancement : refus d'un ordre partiel remonté à l'opérateur
+  garde-fous : aucun accès direct aux fixtures, aucun `fetch` dans l'écran
+
+Intégration
+  suite racine intacte, tsc et lint des deux côtés
+```
+
+## 19. Lot 2A — livré : décisions prises pendant l'implémentation
+
+| #   | Décision                                                                                                                        | Raison                                                                                                                                                                                        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| B7  | Toute mutation écrit **la réponse du service** dans la liste affichée                                                           | Affichage optimiste interdit : une ligne ne dit « publiée » que si le service l'a dit. Et pas de relecture complète après chaque clic, qui ferait clignoter la file de travail.               |
+| B8  | Les actions non permises ne sont pas rendues ; la colonne « Actions » disparaît si aucune capacité                              | Un bouton qui échoue en 403 apprend à ne plus croire aux boutons. Une colonne vide de toute action n'a pas lieu d'être.                                                                       |
+| B9  | Réordonnancement par commandes « Monter » / « Descendre », pas de glisser-déposer dans ce lot                                   | Un glisser-déposer seul est inaccessible au clavier. Les commandes livrées rendent la fonction utilisable par tous ; le glisser-déposer viendra **en plus**, jamais à la place.               |
+| B10 | Une seule région `aria-live` par écran : chargement, résultat d'action et refus y passent                                       | Deux régions concurrentes se coupent la parole au lecteur d'écran. La région est montée avant le premier message, sinon aucun n'est annoncé.                                                  |
+| B11 | Le refus de lecture est produit par l'écran, sans appeler le service                                                            | Un rôle sans `sections.read` n'obtiendrait qu'un 403 en échange d'un aller-retour. L'état produit est celui de la machine commune, donc identique à un refus venu du serveur en Phase 6.      |
+| B12 | Un refus métier (`VALIDATION_ERROR`, `NOT_FOUND`, `CONFLICT`) affiche **la phrase du service** ; une panne affiche le catalogue | C'est le service qui sait pourquoi il refuse (« cette section est archivée »), et sa phrase est la seule qui débloque la situation. Un code de transport, lui, n'a rien à dire à l'opérateur. |
+| B13 | Garde-fou : tout utilitaire de couleur ou d'ombre employé doit exister dans le pont de thème                                    | Tailwind ignore en silence un jeton absent : `bg-overlay` ne produisait aucune règle et le voile des couches modales restait invisible. Le test transforme une panne muette en échec.         |
+
+### Mesures du lot 2A
+
+| Mesure                            | Valeur                    |
+| --------------------------------- | ------------------------- |
+| Tests admin                       | 244 (35 fichiers)         |
+| Tests ajoutés par le lot          | 71                        |
+| Suite racine                      | 349, inchangée            |
+| Règles statiques (garde-fous)     | 11 (9 + 2 sur les jetons) |
+| `tsc` et ESLint, admin et racine  | 0 erreur                  |
+| Défauts réels trouvés et corrigés | 3 (voir `evolution`)      |
+
+### Reste à faire dans la phase
+
+- **2B** : création et édition d'une section (deux colonnes, aperçu public, onglets) — les actions « Modifier » et « Prévisualiser » du §15.1 en dépendent.
+- **2C** : arbre des catégories.
+- **2D** : `SectionMetier` + migration additive de `Categorie`.
+- **2E** : projection de navigation publique + dépôt HTTP.

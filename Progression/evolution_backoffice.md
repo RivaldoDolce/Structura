@@ -141,3 +141,84 @@ manuelle à exécuter est écrite dans `etat_backoffice.md` §5.
 - Aucune preuve inventée : ce qui n'a pas été exécuté est marqué `Skipped`.
 - Chaque écart au cahier est écrit quelque part — ici ou en Annexe C — jamais
   laissé implicite.
+
+---
+
+# Phase 2 — Sections (lot 2A)
+
+## Tranche 09 — Domaine et contrat des sections
+
+Avant l'écran : ce que « publier une section » veut dire, et ce que le service
+doit accepter ou refuser.
+
+**Règles déplacées au domaine, pas dans la feature.** `peutPublierSection`,
+`slugValide` et `ordreEstComplet` ont d'abord été écrites dans
+`features/sections/`. Le garde-fou de séparation des couches les a refusées :
+le magasin de données les importait, et un module de feature dans le socle est
+précisément ce qu'il interdit. Elles vivent donc dans `src/domaine/sections.ts`
+— qui est leur place : « cette section est-elle publiable ? » doit répondre
+pareil pour l'écran, pour le dépôt et, demain, pour le service. **Correction,
+pas contournement** : la règle de layering n'a pas été assouplie.
+
+**Le magasin ne lit plus de fixture.** `SectionsEnMemoire` recevait
+`SECTIONS_DEMO` par défaut ; le second garde-fou l'a refusé (les fixtures sont
+la propriété du dépôt mock). La donnée est maintenant injectée par
+`MockAdminRepository` : le magasin est générique, le mock câble la
+démonstration. Meilleure architecture, obtenue en obéissant au garde-fou.
+
+**Aucune surface morte.** `archiveSection` est au contrat parce que la colonne
+d'actions la consomme ; `reorderSections` parce que les commandes de
+déplacement l'appellent ; le contrat ne contient rien d'autre que ce que
+l'écran utilise.
+
+## Tranche 10 — Écran des sections
+
+**Un faux de test recopié à la main casse à chaque ajout.** Cinq tests
+construisaient un `AdminRepository` littéral ; l'arrivée de six méthodes les a
+tous cassés d'un coup. Ils dérivent maintenant du dépôt réel
+(`Object.assign(new MockAdminRepository(), { … })`) : le contrat est toujours
+satisfait sans être recopié, et un test ne peut plus mentir sur sa forme.
+
+**Contexte de session.** Les écrans doivent décider ce qu'ils affichent avant
+de le demander au service. `FournisseurSession` porte la session validée, et
+le routeur l'installe autour du shell — sans ce câblage, l'écran des sections
+levait une erreur de contexte. Le test de route l'a révélé : un écran vide à
+l'écran, faute d'erreur visible.
+
+**Trois boutons par ligne, deux confirmations.** Publier/dépublier, activer et
+archiver selon les capacités du rôle ; dépublier et archiver passent par une
+confirmation qui énonce la conséquence, activer et déplacer s'exécutent
+directement. Tout confirmer reviendrait à ne plus rien confirmer.
+
+**Piège Radix dans un test.** `Dialog` marque le reste de l'application
+`aria-hidden` : pendant qu'une confirmation est ouverte, le tableau n'est plus
+accessible et `getByRole("table")` échoue. L'assertion a été déplacée avant
+l'ouverture. Le comportement, lui, est correct — c'est le test qui était faux.
+
+## Tranche 11 — Jeton de voile manquant, et le garde-fou qui l'attrape
+
+`bg-overlay` était employé par le tiroir, la palette et la nouvelle
+confirmation depuis le début du lot précédent : **le jeton n'existait pas**.
+Tailwind ignore en silence une classe dont le thème ne définit pas la valeur —
+aucune règle générée, voile invisible, aucun avertissement. Les trois couches
+modales s'affichaient sans séparation avec la page.
+
+- `--couleur-overlay` ajouté aux deux thèmes, `--color-overlay` au pont.
+- Deux règles statiques ajoutées : tout utilitaire de couleur ou d'ombre
+  employé doit correspondre à un jeton déclaré. Vérifié **en le faisant
+  échouer** : retirer le jeton fait échouer le test avec la liste exacte des
+  trois fichiers coupables. Un garde-fou qui ne peut pas échouer est une
+  décoration.
+
+## Tranche 12 — Tests d'inventaire dégelés
+
+Quatre tests verrouillaient « seul le tableau de bord est livré ». Livrer les
+sections les a fait échouer — non par régression, mais parce qu'ils
+affirmaient une **liste** au lieu d'une **règle**.
+
+Ils dérivent désormais de `NAVIGATION` : une entrée livrée est un lien, une
+entrée non livrée est visible mais inerte, la palette compose les droits avec
+la livraison, et — règle nouvelle — **tout module marqué livré doit avoir sa
+route réellement montée** (vérifié sur `router.tsx`). Marquer un module livré
+sans monter sa route enverrait l'opérateur vers « Écran en préparation » depuis
+un lien actif. Ce défaut ne pourra plus arriver en silence.
