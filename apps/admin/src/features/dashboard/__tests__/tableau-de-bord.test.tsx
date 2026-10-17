@@ -30,10 +30,7 @@ function afficher(depot: AdminRepository = new MockAdminRepository({ role: "ADMI
 
 /** Dépôt dont seule la lecture du tableau de bord est pilotée par le test. */
 function depotDontDashboard(lire: () => Promise<TableauDeBord>): AdminRepository {
-  return {
-    getSession: () => new MockAdminRepository().getSession(),
-    getDashboard: lire,
-  };
+  return Object.assign(new MockAdminRepository(), { getDashboard: lire });
 }
 
 const VIDE: TableauDeBord = {

@@ -26,8 +26,13 @@ function afficher(route: string, depot: AdminRepository = new MockAdminRepositor
   );
 }
 
+/**
+ * Dépôt dont seule la lecture de la session est pilotée par le test : les
+ * autres méthodes restent celles du dépôt réel, pour que le contrat soit
+ * toujours satisfait sans avoir à le recopier.
+ */
 function depotDontSession(lire: () => Promise<SessionAdmin>): AdminRepository {
-  return { getSession: lire, getDashboard: () => Promise.reject(new Error("inutilisé")) };
+  return Object.assign(new MockAdminRepository(), { getSession: lire });
 }
 
 describe("RoutesAdmin", () => {

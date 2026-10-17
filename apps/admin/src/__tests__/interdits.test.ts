@@ -43,9 +43,16 @@ const chemins = (predicate: (chemin: string) => boolean): string[] =>
 
 /** Socle non visuel : données, règles, formats. */
 const estSocle = (chemin: string) =>
-  ["lib/", "types/", "hooks/", "repositories/", "schemas/", "permissions/", "navigation/"].some(
-    (prefixe) => chemin.startsWith(prefixe)
-  );
+  [
+    "domaine/",
+    "lib/",
+    "types/",
+    "hooks/",
+    "repositories/",
+    "schemas/",
+    "permissions/",
+    "navigation/",
+  ].some((prefixe) => chemin.startsWith(prefixe));
 
 describe("garde-fous : séparation des couches", () => {
   it("n'autorise aucun composant visuel dans le socle non visuel", () => {
@@ -162,5 +169,94 @@ describe("garde-fous : discipline des tokens", () => {
       (bloc) => !bloc.includes("--couleur-") && couleurEnDur.test(bloc)
     );
     expect(horsThemes).toEqual([]);
+  });
+
+  /**
+   * Tailwind ignore silencieusement un utilitaire dont le jeton n'existe pas :
+   * `bg-overlay` sans `--color-overlay` ne produit aucune règle et le voile
+   * d'une couche modale reste invisible, sans le moindre avertissement. Ce
+   * contrôle transforme cette panne muette en échec de test.
+   */
+  describe("les utilitaires employés existent réellement", () => {
+    const feuille =
+      FICHIERS.find((fichier) => fichier.chemin === "styles/admin.css")?.contenu ?? "";
+
+    const jetons = (prefixe: string): Set<string> =>
+      new Set(
+        Array.from(
+          feuille.matchAll(new RegExp(`--${prefixe}-([a-z0-9-]+)\\s*:`, "g")),
+          (m) => m[1]!
+        )
+      );
+
+    const COULEURS = jetons("color");
+    const OMBRES = jetons("shadow");
+
+    /** Valeurs d'utilitaire qui ne désignent pas une couleur du thème. */
+    const NON_COULEUR = new Set([
+      "transparent",
+      "current",
+      "inherit",
+      "white",
+      "black",
+      "none",
+      "auto",
+      "full",
+      "hidden",
+      "collapse",
+      "collapsed",
+      "separate",
+      "dashed",
+      "dotted",
+      "solid",
+      ..."b t r l x y s e".split(" "), // côtés d'une bordure
+      ..."xs sm base lg xl 2xl 3xl 4xl 5xl 6xl".split(" "), // corps de texte
+      ..."left right center justify start end pretty balance wrap nowrap ellipsis clip".split(" "),
+    ]);
+
+    const PREFIXES_COULEUR =
+      "bg|text|border|divide|ring|outline|fill|stroke|placeholder|decoration|caret|accent|from|to|via";
+
+    /** Utilitaire → jeton manquant, dans tout le code source. */
+    function utilitairesInconnus(): string[] {
+      const motif = new RegExp(`(?:^|["'\`\\s:])(${PREFIXES_COULEUR})-([a-z][a-z0-9-]*)`, "g");
+      const fautes: string[] = [];
+
+      for (const { chemin, contenu } of FICHIERS) {
+        if (chemin.endsWith(".css")) {
+          continue;
+        }
+        // Les valeurs entre crochets (`transition-[background-color,…]`) ne
+        // sont pas des utilitaires : elles sont retirées avant l'analyse.
+        for (const trouve of contenu.replace(/\[[^\]]*\]/g, " ").matchAll(motif)) {
+          const valeur = trouve[2]!;
+          if (COULEURS.has(valeur) || NON_COULEUR.has(valeur) || /^\d+$/.test(valeur)) {
+            continue;
+          }
+          fautes.push(`${chemin} : ${trouve[1]}-${valeur}`);
+        }
+      }
+      return fautes;
+    }
+
+    it("n'emploie aucune couleur absente du pont de thème", () => {
+      expect(utilitairesInconnus()).toEqual([]);
+    });
+
+    it("n'emploie aucune ombre absente de l'échelle d'élévation", () => {
+      const fautes: string[] = [];
+      for (const { chemin, contenu } of FICHIERS) {
+        if (chemin.endsWith(".css")) {
+          continue;
+        }
+        for (const trouve of contenu.matchAll(/(?:^|["'`\s:])shadow-([a-z][a-z0-9-]*)/g)) {
+          const valeur = trouve[1]!;
+          if (!OMBRES.has(valeur) && valeur !== "none") {
+            fautes.push(`${chemin} : shadow-${valeur}`);
+          }
+        }
+      }
+      expect(fautes).toEqual([]);
+    });
   });
 });

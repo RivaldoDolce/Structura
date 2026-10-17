@@ -22,7 +22,9 @@ describe("useDashboard", () => {
 
   it("relit le dépôt après une relance, sans changer de dépôt", async () => {
     const lecture = vi.fn().mockResolvedValue(TABLEAU_DE_BORD);
-    const repository = { getSession: vi.fn(), getDashboard: lecture };
+    const repository: AdminRepository = Object.assign(new MockAdminRepository(), {
+      getDashboard: lecture,
+    });
     const { rerender } = renderHook(({ tentative }) => useDashboard(repository, tentative), {
       initialProps: { tentative: 0 },
     });
@@ -38,10 +40,9 @@ describe("useDashboard", () => {
 
   it("conserve l'erreur de transport pour l'état « erreur »", async () => {
     const indisponible = new ErreurRepository("INTERNAL", "Service indisponible");
-    const repository: AdminRepository = {
-      getSession: () => Promise.reject(indisponible),
+    const repository: AdminRepository = Object.assign(new MockAdminRepository(), {
       getDashboard: () => Promise.reject(indisponible),
-    };
+    });
 
     const { result } = renderHook(() => useDashboard(repository, 0));
     await waitFor(() => expect(result.current.statut).toBe("erreur"));

@@ -3,16 +3,18 @@ import { describe, expect, it } from "vitest";
 
 import { FournisseurDepot, useDepot } from "../depot-admin";
 import type { AdminRepository } from "@/repositories/admin-repository";
+import { MockAdminRepository } from "@/repositories/mock-admin-repository";
 
 /**
  * Le dépôt est le seul point d'injection de la couche données. Deux
  * propriétés doivent tenir : un écran branché reçoit bien le dépôt, et un
  * écran orphelin échoue bruyamment plutôt que d'afficher un écran vide.
  */
-const depotFactice: AdminRepository = {
+/** Dépôt factice : seules les méthodes réellement utilisées sont remplacées. */
+const depotFactice: AdminRepository = Object.assign(new MockAdminRepository(), {
   getSession: () => Promise.reject(new Error("inutilisé")),
   getDashboard: () => Promise.reject(new Error("inutilisé")),
-};
+});
 
 function EcranDepot() {
   const depot = useDepot();

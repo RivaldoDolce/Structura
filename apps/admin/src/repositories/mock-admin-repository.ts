@@ -1,9 +1,14 @@
-import type { RoleKey } from "@contracts/roles";
+import { copier } from "@/lib/copier-json";
 
+import { SECTIONS_DEMO } from "@/fixtures/sections";
 import { TABLEAU_DE_BORD } from "@/fixtures/tableau-de-bord";
 import { sessionPourRole } from "@/fixtures/session";
 import { schemaSession, schemaTableauDeBord } from "@/schemas/admin";
+import { SectionsEnMemoire } from "./sections-en-memoire";
+
+import type { RoleKey } from "@contracts/roles";
 import type { SessionAdmin, TableauDeBord } from "@/schemas/admin";
+import type { SectionMetier } from "@/schemas/section";
 
 import type { AdminRepository } from "./admin-repository";
 
@@ -20,15 +25,22 @@ export interface OptionsMockRepository {
  * Elle se comporte comme le fera l'API : les données sont validées une fois à
  * la frontière, puis recopiées à chaque lecture — un écran qui modifierait la
  * valeur reçue ne corrompt pas la source, au prix d'un objet figé.
+ *
+ * Les sections ont leur propre magasin (`SectionsEnMemoire`) : les règles de
+ * publication et de réordonnancement sont des décisions de gestion, et elles
+ * n'ont rien à faire dans un dépôt qui se contente de livrer la session et le
+ * tableau de bord.
  */
 export class MockAdminRepository implements AdminRepository {
   private readonly session: SessionAdmin;
   private readonly tableauDeBord: TableauDeBord;
+  private readonly sections: SectionsEnMemoire;
   private readonly latenceMs: number;
 
   constructor(options: OptionsMockRepository = {}) {
     this.session = schemaSession.parse(sessionPourRole(options.role ?? "ADMIN"));
     this.tableauDeBord = schemaTableauDeBord.parse(TABLEAU_DE_BORD);
+    this.sections = new SectionsEnMemoire(SECTIONS_DEMO);
     this.latenceMs = Math.max(0, options.latenceMs ?? 0);
   }
 
@@ -42,15 +54,40 @@ export class MockAdminRepository implements AdminRepository {
     return copier(this.tableauDeBord);
   }
 
+  async listSections(): Promise<SectionMetier[]> {
+    await this.attendre();
+    return this.sections.lister();
+  }
+
+  async publishSection(id: string): Promise<SectionMetier> {
+    await this.attendre();
+    return this.sections.publier(id);
+  }
+
+  async unpublishSection(id: string): Promise<SectionMetier> {
+    await this.attendre();
+    return this.sections.depublier(id);
+  }
+
+  async setSectionActive(id: string, actif: boolean): Promise<SectionMetier> {
+    await this.attendre();
+    return this.sections.definirActif(id, actif);
+  }
+
+  async archiveSection(id: string): Promise<SectionMetier> {
+    await this.attendre();
+    return this.sections.archiver(id);
+  }
+
+  async reorderSections(ordreComplet: string[]): Promise<SectionMetier[]> {
+    await this.attendre();
+    return this.sections.reordonner(ordreComplet);
+  }
+
   private async attendre(): Promise<void> {
     if (this.latenceMs === 0) {
       return;
     }
     await new Promise<void>((resolve) => setTimeout(resolve, this.latenceMs));
   }
-}
-
-/** Les DTO sont JSON : la copie paraller neutre toute référence résiduelle. */
-function copier<T>(valeur: T): T {
-  return JSON.parse(JSON.stringify(valeur)) as T;
 }

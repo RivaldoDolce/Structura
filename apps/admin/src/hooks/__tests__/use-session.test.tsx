@@ -23,10 +23,10 @@ describe("useSession", () => {
   });
 
   it("signale l'interdit quand le service refuse la session", async () => {
-    const repository: AdminRepository = {
-      getSession: () => Promise.reject(new ErreurRepository("FORBIDDEN", "Refusé")),
-      getDashboard: () => Promise.reject(new ErreurRepository("FORBIDDEN", "Refusé")),
-    };
+    const refus = new ErreurRepository("FORBIDDEN", "Refusé");
+    const repository: AdminRepository = Object.assign(new MockAdminRepository(), {
+      getSession: () => Promise.reject(refus),
+    });
 
     const { result } = renderHook(() => useSession(repository, 0));
     await waitFor(() => expect(result.current.statut).toBe("interdit"));

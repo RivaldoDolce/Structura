@@ -6,6 +6,8 @@ import type { RoleKey } from "@contracts/roles";
 
 import { MODULES } from "@/types/navigation";
 
+import { schemaCompteur as schemaCompteurPartage, schemaDateIso, schemaIdentifiant } from "./base";
+
 /**
  * Frontière de validation de l'application admin.
  *
@@ -16,16 +18,6 @@ import { MODULES } from "@/types/navigation";
  */
 
 const rolesConnus = Object.keys(ROLES) as [RoleKey, ...RoleKey[]];
-
-/** Un identifiant d'entrée d'activité, du domaine applicatif. */
-const schemaIdentifiant = z
-  .string()
-  .regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, "Identifiant invalide");
-
-/** Date au format ISO 8601 : refusée si le moteur de date ne la comprend pas. */
-const schemaDateIso = z
-  .string()
-  .refine((valeur) => !Number.isNaN(Date.parse(valeur)), { message: "Date ISO invalide" });
 
 /** Permission du catalogue partagé : toute clé inconnue échoue (fail closed). */
 const schemaPermission = z
@@ -82,7 +74,7 @@ export const schemaTypeAction = z.enum(["LEAD", "DEVIS", "COMMANDE", "CONTENU"])
 export const schemaOriginePublication = z.enum(["SECTION", "CONTENU", "PLAN", "PRODUIT", "BIEN"]);
 
 /** Compteurs du tableau de bord : des entiers, jamais négatifs, jamais fractionnaires. */
-const schemaCompteur = z.number().int().min(0);
+const schemaCompteur = schemaCompteurPartage;
 
 export const schemaCompteurs = z.object({
   leadsNouveaux: schemaCompteur,
