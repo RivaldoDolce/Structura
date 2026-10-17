@@ -592,6 +592,82 @@ Intégration
 ### Reste à faire dans la phase
 
 - **2B** : création et édition d'une section (deux colonnes, aperçu public, onglets) — les actions « Modifier » et « Prévisualiser » du §15.1 en dépendent.
+
+### Lot 2B — Début des travaux
+
+| Tâche                                      | Statut      | Fichiers/Notes                     |
+| ------------------------------------------ | ----------- | ----------------------------------- |
+| Mise à jour du plan                        | **En cours**| `plan_backoffice.md`                |
+| Écrans : `ecran-section-nouvelle.tsx`      | À faire     | `/features/sections/`               |
+| Écrans : `ecran-section-edition.tsx`       | À faire     | `/features/sections/`               |
+| Formulaire : `formulaire-section.tsx`      | À faire     | `/features/sections/`               |
+| Tests : `ecran-section-nouvelle.test.tsx`  | À faire     | `/features/sections/__tests__/`     |
+| Tests : `ecran-section-edition.test.tsx`   | À faire     | `/features/sections/__tests__/`     |
+| Tests : `formulaire-section.test.tsx`      | À faire     | `/features/sections/__tests__/`     |
+| Mise à jour du routeur                     | À faire     | `router.tsx`                        |
+| Lien "Nouvelle section" dans le tableau  | À faire     | `table-sections.tsx`                |
+
+**Objectif du lot** : Permettre la création et l'édition d'une section métier via un formulaire en deux colonnes (identité à gauche, aperçu public à droite), avec validation avant envoi et retour visuel immédiat des erreurs.
 - **2C** : arbre des catégories.
 - **2D** : `SectionMetier` + migration additive de `Categorie`.
 - **2E** : projection de navigation publique + dépôt HTTP.
+
+## 20. Lot 2B — création et édition d'une section
+
+### Périmètre livré
+
+| Surface            | Route                            | Contenu                                                          |
+| ------------------ | -------------------------------- | ---------------------------------------------------------------- |
+| Création           | `/structure/sections/nouvelle`   | Deux colonnes : identité / aperçu public                         |
+| Édition            | `/structure/sections/:sectionId` | Mêmes colonnes, onglet « Général » (le seul qui ait un contenu)  |
+| Liste des sections | `/structure/sections`            | Action « Modifier » par ligne ; l'écran vide propose la création |
+| Contrat            | `AdminRepository`                | `createSection(saisie)`, `updateSection(id, saisie)`             |
+
+### Champs réellement livrés
+
+| Champ                    | Règle                                                                             |
+| ------------------------ | --------------------------------------------------------------------------------- |
+| Nom                      | Requis, 2 à 80 caractères                                                         |
+| Code                     | Généré depuis le nom (majuscules, sans accent, `_`), affiché, **jamais éditable** |
+| Slug                     | Proposé depuis le nom, éditable, kebab-case, unique                               |
+| Résumé                   | Optionnel, une phrase, 1 à 200 caractères                                         |
+| Description              | Optionnel, texte long                                                             |
+| Ordre                    | Entier ≥ 0, proposé à `max + 1`                                                   |
+| Afficher dans navigation | Case à cocher, cochée par défaut                                                  |
+
+### Ce qui est volontairement absent, et pourquoi
+
+| Élément                                               | Raison                                                                                                                                                                                                                    |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Couverture                                            | Elle se choisit dans la médiathèque, qui n'existe pas encore (Phase 3). Un champ d'identifiant média serait inutilisable.                                                                                                 |
+| Template, thème                                       | Le cahier §6.1 les déclare `String?` **sans définir de valeurs de référence**. Une liste fermée serait inventée ; un champ libre produirait un repli silencieux sur le site. Reporté à la phase qui les rend observables. |
+| Onglets Catégories, Contenus, Médias, SEO, Historique | Ce sont les modules de 2C et 3. Sept onglets dont cinq vides seraient une promesse non tenue ; l'onglet apparaît avec son contenu.                                                                                        |
+| Action « Prévisualiser » de la liste                  | Elle ouvre la page publique d'une section non publiée : impossible avant la projection serveur (2E). L'aperçu de l'écran d'édition occupe la place.                                                                       |
+
+### Décisions
+
+| #   | Décision                                                                                          | Raison                                                                                                                                                  |
+| --- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C1  | Le code est généré depuis le nom à la création, puis figé                                         | Identité technique stable (§6.1) : renommer ne casse pas les liens. En édition il est affiché désactivé, pas caché — un champ qui disparaît se cherche. |
+| C2  | Le slug est proposé depuis le nom mais reste éditable, et son unicité est vérifiée par le service | L'unicité n'est pas une règle de formulaire : deux opérateurs peuvent créer le même slug en même temps. Le service renvoie `CONFLICT`.                  |
+| C3  | La création ne publie **jamais** : elle crée un brouillon                                         | Publier met une page en ligne. C'est un geste délibéré depuis la liste, avec confirmation — jamais un effet de bord d'un formulaire.                    |
+| C4  | L'ordre est proposé à `max + 1` et modifiable                                                     | Une nouvelle section se place à la fin par défaut ; forcer un rang existant obligerait à réordonner mentalement toute la file.                          |
+| C5  | Le formulaire refuse localement ce que le service refuserait, mais le service reste l'autorité    | Les mêmes règles de domaine servent les deux : une règle écrite deux fois finit par diverger.                                                           |
+| C6  | L'aperçu est rendu depuis la donnée réelle (nom, résumé, route, navigation)                       | Un aperçu décoratif qui ne correspond pas à ce que le site affichera est pire que pas d'aperçu.                                                         |
+| C7  | En édition, quitter avec des modifications non enregistrées demande confirmation                  | Perdre un texte long parce qu'on a cliqué sur « Retour » n'est pas réparable.                                                                           |
+
+### Tests prévus
+
+```text
+domaine  : codeDepuisNom (accents, espaces, ponctuation, longueur, vide)
+           slugDepuisNom (accents, apostrophes, tirets multiples, casse)
+           raisonRefusSaisie (nom vide, slug invalide, résumé trop long, ordre négatif)
+schémas  : DTO de saisie création (code requis) / modification (code absent),
+           refus d'un résumé vide vs absent, bornes de longueur
+dépôt    : création -> brouillon, ordre max + 1, code et slug uniques (CONFLICT),
+           modification -> misAJourLe avancé, code inchangé malgré une saisie
+écran    : chargement, préremplissage en édition, aperçu vivant,
+           refus de validation local, CONFLICT de slug remonté,
+           enregistrement -> annonce + retour à la liste, permissions,
+           confirmation avant de quitter un formulaire modifié
+```

@@ -222,3 +222,53 @@ la livraison, et — règle nouvelle — **tout module marqué livré doit avoir
 route réellement montée** (vérifié sur `router.tsx`). Marquer un module livré
 sans monter sa route enverrait l'opérateur vers « Écran en préparation » depuis
 un lien actif. Ce défaut ne pourra plus arriver en silence.
+
+---
+
+# Phase 2 — Sections (lot 2B), en cours
+
+## Tranche 13 — Socle du lot 2B : règles, schémas, dépôt
+
+Livré et vérifié (34 tests de domaine, 63 de schémas, 92 de dépôt au total sur
+ces trois modules) :
+
+- `domaine/sections.ts` : `codeDepuisNom`, `slugDepuisNom`, `ordreSuivant`,
+  `raisonRefusCode`, `codeValide`, `erreursSaisie`.
+- `schemas/section.ts` : `schemaSaisieSection` et `schemaSaisieCreationSection`.
+  Le second porte le `code`, le premier non : **le type lui-même** interdit de
+  changer l'identité technique d'une section, pas une garde Added après coup.
+- `SectionsEnMemoire.creer` / `.modifier` : unicité du code, du slug et de la
+  position ; refus de modifier une section archivée ; `CONFLICT` nommant la
+  section qui occupe la place.
+- `AdminRepository.createSection` / `.updateSection`.
+
+**Une seule règle, deux consommateurs.** `erreursSaisie` rend un message par
+champ (le formulaire l'affiche sous le libellé) ; `raisonRefusSaisie` en
+dérive la phrase unique qu'attend une réponse d'erreur (le dépôt la renvoie).
+Écrire les deux séparément aurait produit deux verdicts qui divergent — l'un
+acceptant ce que l'autre refuse.
+
+## Tranche 14 — Écrans de création et d'édition : **réécriture en cours**
+
+Une première version des écrans a été écrite puis **abandonnée avant commit** :
+elle ne compilait pas et ne respectait pas les contrats déjà en place. Elle est
+remplacée, et le motif est consigné ici parce qu'il est réutilisable.
+
+Défauts de la version abandonnée, tous détectables sans exécuter l'interface :
+
+| Défaut                                                                               | Règle violée                                            |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| `jest.fn()` / `jest.spyOn()` dans les tests                                          | Vitest est le runner (`globals: false`)                 |
+| Session fabriquée à la main, incomplète                                              | Les fixtures de session vivent dans `@/fixtures/`       |
+| `depot.getSection()` appelé, méthode inexistante au contrat                          | Le contrat est la seule source de vérité                |
+| `raisonRefusSaisie(...).split(":")[0]` pour retrouver le champ fautif                | On sait déjà le faire : `erreursSaisie` est par champ   |
+| `useEffect` + `setValeurs` pour dériver le slug, en écrasant l'adresse déjà corrigée | Cascade de rendus, et perte d'une saisie de l'opérateur |
+| `<Champ label error description multiline>`                                          | Les primitives de `components/ui` ont un autre contrat  |
+| Colonne « APERÇU » absente                                                           | §15.2 : l'écran est en deux colonnes                    |
+| `useSectionsListe` : hook mort, et `etat.donnees` inexistant                         | Type qui ne compile pas, code jamais consommé           |
+| `navigate("nouvelle")` depuis la liste                                               | Relatif au segment : l.operator atterr elsewhere        |
+
+Règle à retenir : une primitive d'interface déjà livrée a un contrat écrit et
+testé. Réinventer un jeu de props parallèle n'est pas du travail : c'est un
+contrat de plus à tenir, et un `Champ` qui accepte deux conventions ne peut
+plus être modifié sans casse.

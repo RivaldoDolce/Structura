@@ -1,8 +1,8 @@
 # Back-office — État à date
 
-> Dernière mise à jour : 2026-10-17 — lot **Phase 0 + Phase 1** livré, puis
-> **Phase 2 lot 2A** (sections : lecture, publication, activation,
-> réordonnancement) livré et vérifié.
+> Dernière mise à jour : 2026-10-17 — **Phase 0 + Phase 1** et **lot 2A**
+> (sections : lecture, publication, activation, réordonnancement) livrés et
+> vérifiés. **Lot 2B en cours** : socle vérifié, écrans à réécrire — voir §8.
 
 ## 1. Ce que contient le lot
 
@@ -32,7 +32,7 @@ npm run build:admin      # tsc + bundle de production
 
 | Vérification                 | Résultat                                                                      |
 | ---------------------------- | ----------------------------------------------------------------------------- |
-| `npm run test:admin`         | **244 tests / 35 fichiers** verts                                             |
+| `npm run test:admin`         | **7 en échec** — lot 2B en cours, voir §8                                     |
 | `npm run typecheck:admin`    | 0 erreur                                                                      |
 | `npm run lint:admin`         | 0 erreur, 0 avertissement                                                     |
 | `npm test` (suite racine)    | **349 tests** verts, inchangés par le lot 2A                                  |
@@ -91,3 +91,60 @@ et 2E ne sont pas faits :
 - le site public ne lit aucune donnée de l'admin ;
 - la création et l'édition d'une section (actions « Modifier » et
   « Prévisualiser » du §15.1) ne sont pas ouvertes.
+
+## 8. Lot 2B — point de reprise exact
+
+> État au moment de la reprise : **arbre non commité, suite rouge.** Ne pas
+> chercher à réparer les écrans existants : ils sont à réécrire (voir §8.3).
+
+### 8.1 Commandes de reprise
+
+```bash
+cd apps/admin
+npx vitest run          # 39 fichiers, 303 tests : 7 en échec
+npx tsc --noEmit        # 7 erreurs, toutes dans les fichiers du lot 2B
+npx eslint .            # 3 erreurs, 2 fichiers du lot 2B
+```
+
+### 8.2 Ce qui est **livré et vérifié** (base du lot 2B)
+
+| Fichier                               | Contenu                                                                                                                 | Testé          |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------- |
+| `domaine/sections.ts`                 | `codeDepuisNom`, `slugDepuisNom`, `ordreSuivant`, `codeValide`, `raisonRefusCode`, `erreursSaisie`, `raisonRefusSaisie` | 34 tests       |
+| `schemas/section.ts`                  | `schemaSaisieSection`, `schemaSaisieCreationSection`                                                                    | 20 tests       |
+| `repositories/sections-en-memoire.ts` | `creer`, `modifier`, unicités code / slug / position, refus d'une section archivée                                      | inclus dans 92 |
+| `repositories/admin-repository.ts`    | `createSection`, `updateSection`                                                                                        | —              |
+| `components/ui/zone.tsx`, `case.tsx`  | `Zone` (texte long), `Case` (case à cocher)                                                                             | 6 tests, verts |
+
+`tsc` et ESLint sont propres sur **tout le dépôt** ; les erreurs ci-dessus ne
+concernent que les écrans du lot 2B.
+
+### 8.3 Ce qui est **à réécrire**, et pourquoi
+
+Quatre fichiers ont été amorcés puis abandonnés. Ils ne respectent pas les
+contrats déjà livrés et ne compilent pas. Les supprimer et repartir des tests :
+
+| Fichier                                        | Défaut bloquant                                                                                                                                                                                  |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `features/sections/formulaire-section.tsx`     | Props inexistantes (`error`, `description`, `multiline`), `valeurs.code` absent du type, champ fautif retrouvé par `raison.split(":")`, `setState` dans un `useEffect`, aperçu du §15.2 manquant |
+| `features/sections/ecran-section-nouvelle.tsx` | Idem, plus une session fabriquée à la main                                                                                                                                                       |
+| `features/sections/ecran-section-edition.tsx`  | Appelle `depot.getSection()`, méthode absente du contrat ; `etat.donnees` inexistant                                                                                                             |
+| `features/sections/use-sections-liste.ts`      | Hook mort : `etat.donnees` n'existe pas et personne ne le consomme                                                                                                                               |
+| `__tests__/ecran-section-*.test.tsx`           | `jest.*` au lieu de `vi.*`, session invalide, assertions sur des textes que le formulaire n'écrit pas                                                                                            |
+
+### 8.4 Ordre de reprise recommandé
+
+1. Garde-fou : `outline-offset-2` est pris pour une couleur absente du pont
+   (faux positif du garde-fou des utilitaires, dans `case.tsx`). Exclure
+   explicitement `outline-offset-*` de la famille `outline`.
+2. `formulaire-section.tsx` + ses tests : logique de valeurs pures
+   (`valeursInitiales`, `versSaisie`, `erreursSaisie` par champ) puis rendu sur
+   `Champ` / `Zone` / `Case`, **avec la colonne APERÇU** du §15.2.
+3. `ecran-section-nouvelle.tsx` : charge la liste pour proposer `ordreSuivant`,
+   refuse d'entrer sans `sections.create`, redirige vers la liste après création.
+4. `ecran-section-edition.tsx` : lit la liste et cherche par identifiant
+   (**pas de méthode de contrat supplémentaire** : le fichier des sections est
+   borné, et une seconde voie de lecture créerait un second jeu d'erreurs).
+5. Liste : bouton « Nouvelle section », action « Modifier » par ligne, et
+   l'action de l'écran vide rétablie (elle avait été retirée à raison).
+6. Vérifications complètes, formatage, commits, puis mise à jour de ces pages.
