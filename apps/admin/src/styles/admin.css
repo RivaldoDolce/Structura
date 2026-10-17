@@ -105,6 +105,9 @@
   --couleur-succes: #0f7a4d;
   --couleur-attention: #8a5a00;
   --couleur-danger: #b3261e;
+
+  /* Voile des couches modales : il sépare sans rien raconter. */
+  --couleur-overlay: rgb(14 22 38 / 0.45);
 }
 
 /* ------------------------------------------------------------------ */
@@ -135,6 +138,8 @@
   --couleur-succes: #4ade80;
   --couleur-attention: #fbbf24;
   --couleur-danger: #ff8787;
+
+  --couleur-overlay: rgb(3 7 15 / 0.6);
 }
 
 /* Pont vers les utilitaires Tailwind : le composant écrit `bg-surface`,
@@ -155,6 +160,7 @@
   --color-succes: var(--couleur-succes);
   --color-attention: var(--couleur-attention);
   --color-danger: var(--couleur-danger);
+  --color-overlay: var(--couleur-overlay);
 }
 
 /* ------------------------------------------------------------------ */
