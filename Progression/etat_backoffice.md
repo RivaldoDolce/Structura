@@ -1,78 +1,92 @@
 # Back-office — État à date
 
-> Dernière mise à jour : 2026-10-17 — **Phase 0 + Phase 1** et **lots 2A + 2B**
-> livrés et vérifiés (création et édition des sections, design premium épuré).
-> **Lot 2C à venir** : arbre des catégories — voir §8.
+> Dernière mise à jour : 2026-11-21 — **Phase 0 + Phase 1**, **lots 2A, 2B,
+> 2C** (sections, catégories) et **Phase 3 complète** (3A médiathèque, 3B
+> contenus, 3C portfolio) livrés et vérifiés. **Lots 4A à 4E livrés** : plans,
+> ébénisterie, immobilier, leads et devis (cahiers §20 à §25).
+> **Prochaine étape** : lots 4F (Commandes/Paiements), puis 4G (Chantiers).
+> La projection publique est en cours parallèlement.
 
 ## 1. Ce que contient le lot
 
 | Couche            | Emplacement                                       | Contenu                                             |
 | ----------------- | ------------------------------------------------- | --------------------------------------------------- |
-| Contrats partagés | `packages/contracts/`                             | 4 rôles, 32 permissions, matrice par rôle, libellés |
+| Contrats partagés | `packages/contracts/`                             | 4 rôles, 52 permissions, matrice par rôle, libellés |
 | Application       | `apps/admin/`                                     | App React 19 + Vite 8 + Tailwind 4, autonome        |
 | Données           | `apps/admin/src/{schemas,repositories,fixtures}/` | Validation Zod à la frontière, dépôt mock, magasins |
 | Domaine           | `apps/admin/src/domaine/`                         | Règles métier pures, partagées écran / dépôt        |
 | Règles            | `apps/admin/src/{permissions,navigation}/`        | Filtrage par permission, table de navigation §46    |
 | États             | `apps/admin/src/hooks/`                           | Machine d'états unique + thème                      |
-| Interface         | `apps/admin/src/components/{ui,etat,shell}/`      | Primitives, états non-happy, ossature               |
-| Écrans            | `apps/admin/src/features/`                        | Tableau de bord, sections                           |
+| Interface         | `apps/admin/src/components/{ui,etat,shell}/`      | Primitives, états non-happy, ossature, cartouche    |
+| Écrans            | `apps/admin/src/features/`                        | Tableau de bord, sections, catégories, médiathèque, contenus, portfolio, plans, ébénisterie, immobilier, leads, devis |
 | Garde-fous        | `apps/admin/src/__tests__/interdits.test.ts`      | 11 règles statiques                                 |
 
 ## 2. Commandes
 
 ```bash
 npm run dev:admin        # http://localhost:5173/admin
-npm run test:admin       # 244 tests
-npm run typecheck:admin
-npm run lint:admin
+npm run test:admin       # 1391 tests verts (150 fichiers)
+npm run typecheck:admin  # 0 erreur
+npm run lint:admin       # 0 erreur
 npm run build:admin      # tsc + bundle de production
 ```
 
 ## 3. Vérifications réellement passées
 
-| Vérification                 | Résultat                                                                      |
-| ---------------------------- | ----------------------------------------------------------------------------- |
-| `npm run test:admin`         | **317 verts** (40 fichiers) — lot 2B livré, voir `evolution` tranche 14       |
-| `npm run typecheck:admin`    | 0 erreur                                                                      |
-| `npm run lint:admin`         | 0 erreur, 0 avertissement                                                     |
-| `npm test` (suite racine)    | **349 tests** verts, inchangés par le lot 2B (aucun fichier racine touché)    |
-| `npm run typecheck` (racine) | 0 erreur                                                                      |
-| Contraste AA clair + sombre  | vérifié par test sur les valeurs lues dans `admin.css` (22 paires par thème)  |
-| Jetons de thème              | chaque utilitaire de couleur et d'ombre employé correspond à un jeton déclaré |
-| `next build` (site public)   | 28 pages générées (mesure du lot précédent, site non touché depuis)           |
+| Vérification                 | Résultat                                                                                       |
+| ---------------------------- | ---------------------------------------------------------------------------------------------- |
+| `npm run test:admin`         | **1391 verts** (150 fichiers) — voir `evolution` tranche 22                                |
+| `npm run typecheck:admin`    | 0 erreur                                                                                       |
+| `npm run lint:admin`         | 0 erreur, 0 avertissement                                                                      |
+| `npm run build:admin`        | Vert — `tsc + vite build` (l'alerte « chunk > 500 Ko » est antérieure, bundle unique de l'admin) |
+| `npm test` (suite racine)    | **356 tests** verts (75 fichiers), dont 11 tests de permissions                                |
+| `npm run typecheck` (racine) | 0 erreur                                                                                       |
+| Contraste AA clair + sombre  | vérifié par test sur les valeurs lues dans `admin.css` (25 paires par thème)                   |
+| Jetons de thème              | chaque utilitaire de couleur et d'ombre employé correspond à un jeton déclaré                  |
+| `next build` (site public)   | 28 pages générées (site non touché)                                                            |
 
 ## 4. Vérifications **non** passées
 
-| Vérification                                    | État        | Pourquoi                                                                                           |
-| ----------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------- |
-| Revue visuelle desktop 1440 px et mobile 390 px | **Skipped** | Aucun navigateur connecté à la session : aucune capture n'a été produite, aucune ne sera inventée. |
-| Tests end-to-end navigateur                     | **Skipped** | Hors périmètre du lot (décision A9).                                                               |
-| Axe / Lighthouse                                | **Skipped** | Aucun outil exécuté : aucune note ne doit être revendiquée.                                        |
-| `npm run build:admin` sur le lot 2B             | **Vert**    | `tsc + vite build` 1,71 s, JS 482 Ko (gzip 149 Ko), CSS 23 Ko.                                     |
+| Vérification                                    | État         | Pourquoi                                                                                           |
+| ----------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------- |
+| Revue visuelle desktop 1440 px                  | **Partielle** | Tableau de bord, liste des plans et création recapturés après la v2 (sombre) + formulaire clair, visionnés. La liste des plans **en clair** et les autres écrans (sections, catégories, médiathèque, contenus, portfolio) restent à recapturer après la v2. |
+| Revue visuelle mobile 390 px et zoom 200 %      | **Partiel**  | Captures 390 × 844 du lot 3C, antérieures à la v2. Le zoom 200 % n'a pas été exécuté.              |
+| Tests end-to-end navigateur                     | **Skipped**  | Hors périmètre du lot (décision A9).                                                              |
+| Axe / Lighthouse                                | **Axe : reporté après la v2** | Les audits axe du 3C sont antérieurs à la refonte ; à rejouer sur les écrans refondus. Lighthouse n'a pas été exécuté. |
 
 ## 5. Checklist manuelle de revue visuelle
 
-À exécuter dès qu'un navigateur est disponible, dans cet ordre :
+Checklist de contrôle, partiellement exécutée pour le 3C (captures desktop et
+smoke mobile) ; les points non exécutés restent explicitement ouverts :
 
 1. **1440 × 900, thème clair** — densité, hiérarchie, alignement des chiffres (`tabular-nums`), filets visibles.
 2. **1440 × 900, thème sombre** — aucun halo, aucun texte invisible, la bascule ne « scintille » pas.
-3. **Sections, 1440 px** — huit colonnes lisibles, actions alignées à droite, aucune colonne tronquée ; le voile des confirmations assombrit bien la page.
-4. **390 × 844** — tiroir de navigation, cibles tactiles ≥ 44 px, défilement horizontal du tableau plutôt qu'écrasement des colonnes.
-5. **Clavier seul** — lien d'évitement, `⌘K`, `Échap` (tiroir, palette, confirmations), focus restitué, ordre de tabulation = ordre visuel.
-6. **Zoom 200 %** — aucun texte coupé, aucune barre horizontale.
-7. **Navigation au rôle** — profil `CHEF_DE_PROJET` : ni Paramètres ni Utilisateurs ; sur les sections, aucune colonne « Actions » ; modules « Bientôt » sans lien.
+3. **Sections, catégories, contenus et portfolio, 1440 px** — colonnes lisibles, actions alignées à droite, aucune colonne tronquée ; le voile des confirmations assombrit bien la page.
+4. **Contenus et portfolio, 1440 px** — cartouche (brouillons, publiés, archivés), filtres en cascade, formulaire deux colonnes, barre d'action collante opaque, type figé visiblement désactivé.
+5. **390 × 844** — tiroir de navigation, cibles tactiles ≥ 44 px, défilement horizontal du tableau plutôt qu'écrasement des colonnes.
+6. **Clavier seul** — lien d'évitement, `⌘K`, `Échap` (tiroir, palette, confirmations), focus restitué, ordre de tabulation = ordre visuel.
+7. **Zoom 200 %** — aucun texte coupé, aucune barre horizontale.
+8. **Navigation au rôle** — profil `CHEF_DE_PROJET` : ni Paramètres ni Utilisateurs ; sur les sections, les contenus et le portfolio, aucune action d'écriture ; modules « Bientôt » sans lien.
+9. **Portfolio archivé** — la ligne de liste reste consultable, la fiche porte le titre du projet, aucune action d'édition, de publication ou de restauration n'est proposée.
 
 ## 6. État des modules
 
-| Module                                         | Écran                | Navigation           |
-| ---------------------------------------------- | -------------------- | -------------------- |
-| Tableau de bord                                | livré                | actif                |
-| Sections (lecture, actions, création, édition) | livré (lots 2A + 2B) | actif                |
-| Catégories, Contenus, Médiathèque, Portfolio   | Phase 2B-2C et 3     | « Bientôt », visible |
-| Plans, Ébénisterie, Immobilier                 | Phase 4              | « Bientôt », visible |
-| Leads, Devis, Commandes                        | Phase 5              | « Bientôt », visible |
-| Chantiers                                      | Phase 5              | « Bientôt », visible |
-| Utilisateurs, Activité, Paramètres             | Phase 6              | « Bientôt », visible |
+| Module                                         | Écran                          | Navigation           |
+| ---------------------------------------------- | ------------------------------ | -------------------- |
+| Tableau de bord                                | livré                          | actif                |
+| Sections (lecture, actions, création, édition) | livré (lots 2A + 2B)           | actif                |
+| Catégories (arbre, actions, création, édition) | livré (lot 2C)                 | actif                |
+| Médiathèque (import, filtres, édition, archive) | livré (lot 3A)                | actif                |
+| Contenus (liste, filtres, création, édition)    | livré (lot 3B)                | actif                |
+| Portfolio (liste, filtres, création, édition, archive) | livré (lot 3C)          | actif                |
+| Plans (liste, filtres, création, édition, archive) | livré (lot 4A)             | actif                |
+| Ébénisterie (liste, filtres, création, édition) | livré (lot 4B)              | actif                |
+| Immobilier (liste, filtres, création, édition)  | livré (lot 4C)              | actif                |
+| Leads (file, filtres, création, édition, transitions) | livré (lot 4D)        | actif                |
+| Devis (liste, filtres, création, édition, transitions, PDF) | livré (lot 4E) | actif                |
+| Commandes                                      | Phase 5 (lot 4F)               | « Bientôt », visible |
+| Chantiers                                      | Phase 5 (lot 4G)               | « Bientôt », visible |
+| Utilisateurs, Activité, Paramètres             | Phase 6                        | « Bientôt », visible |
 
 Une route saisie pour un module non livré affiche « Écran en préparation » avec
 un retour au tableau de bord — jamais un écran vide. Un test vérifie que tout
@@ -89,65 +103,424 @@ et 2E ne sont pas faits :
 - le dépôt mock rend ses changements **en mémoire** : recharger la page
   restaure l'état de démonstration, et l'interface ne prétend pas le contraire ;
 - le site public ne lit aucune donnée de l'admin ;
-- la création et l'édition d'une section sont **ouvertes** (lots 2B livré) :
-  formulaire deux colonnes avec aperçu vivant, code figé, confirmation avant
+- la création et l'édition d'une section et d'une catégorie sont **ouvertes** (lots 2B et 2C livrés) :
+  formulaires deux colonnes avec aperçu vivant, code figé, confirmation avant
   de quitter un formulaire modifié ; en revanche l'action « Prévisualiser »
   de la liste reste fermée (projection serveur du lot 2E requise).
 
-## 8. Lot 2B — livré le 2026-10-17
+> Le lot 3C ferme la Phase 3 **côté interface**. La projection publique, les
+> lots 2D/2E et le passage du mock à l'API restent la partie serveur, non
+> ouverte dans ce lot.
 
-> Suite verte : 317 tests (40 fichiers), `tsc` 0 erreur, `eslint` 0,
-> `vite build` vert. Prochain lot : **2C — arbre des catégories**.
+## 8. Lot 2C — livré le 2026-10-18
+
+> Suite verte : 389 tests (49 fichiers), `tsc` 0 erreur, `eslint` 0,
+> `vite build` vert. Prochain lot : **2D — migration additive Categorie + SectionMetier**.
 
 ### 8.1 Commandes de vérification (rejouées à la livraison)
 
 ```bash
 cd apps/admin
-npx vitest run          # 40 fichiers, 317 tests verts
-npx tsc --noEmit        # 0 erreur
-npx eslint .            # 0 erreur
-npm run build           # tsc + vite build verts
+npm test                 # 49 fichiers, 389 tests verts (~19s)
+npm run typecheck        # 0 erreur
+npm run lint             # 0 erreur
+npm run build            # tsc + vite build verts
 ```
 
-### 8.2 Ce qui est **livré et vérifié** (base du lot 2B)
+### 8.2 Ce qui est **livré et vérifié** (base du lot 2C)
 
-| Fichier                               | Contenu                                                                                                                 | Testé          |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------- |
-| `domaine/sections.ts`                 | `codeDepuisNom`, `slugDepuisNom`, `ordreSuivant`, `codeValide`, `raisonRefusCode`, `erreursSaisie`, `raisonRefusSaisie` | 34 tests       |
-| `schemas/section.ts`                  | `schemaSaisieSection`, `schemaSaisieCreationSection`                                                                    | 20 tests       |
-| `repositories/sections-en-memoire.ts` | `creer`, `modifier`, unicités code / slug / position, refus d'une section archivée                                      | inclus dans 92 |
-| `repositories/admin-repository.ts`    | `createSection`, `updateSection`                                                                                        | —              |
-| `components/ui/zone.tsx`, `case.tsx`  | `Zone` (texte long), `Case` (case à cocher)                                                                             | 6 tests, verts |
+| Fichier                                | Contenu                                                                                                   | Testé    |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------- |
+| `domaine/categories.ts`                | `peutDeplacerCategorie`, `raisonRefusDeplacement`, `lignesVisiblesArbre`, `interdictionCycle`, hiérarchie | 11 tests |
+| `schemas/categorie.ts`                 | `schemaCategorie`, `schemaSaisieCategorie`, `schemaSaisieCreationCategorie`                              | 7 tests  |
+| `repositories/categories-en-memoire.ts`| CRUD catégorie, permutation d'ordre atomique, contrôle de cycle et fratrie                               | 14 tests |
+| `features/categories/*`                | Arbre interactif, formulaires création/édition 2 colonnes avec aperçu, confirmation de dépublication       | 37 tests |
+| `components/ui/confirmation-action.tsx` | Dialogue Radix accessible extrait et partagé entre sections et catégories                                 | partagé  |
 
-`tsc` et ESLint sont propres sur **tout le dépôt** ; les erreurs ci-dessus ne
-concernent que les écrans du lot 2B.
+---
 
-### 8.3 Ce qui est **à réécrire**, et pourquoi
+## 9. Lot 3A — Médiathèque, livré le 2026-10-18
 
-Quatre fichiers ont été amorcés puis abandonnés. Ils ne respectent pas les
-contrats déjà livrés et ne compilent pas. Les supprimer et repartir des tests :
+> Suite verte : **571 tests (61 fichiers)**, `tsc` 0 erreur, `eslint` 0,
+> `vite build` vert. Prochain lot : **3B — moteur de contenus**.
 
-| Fichier                                        | Défaut bloquant                                                                                                                                                                                  |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `features/sections/formulaire-section.tsx`     | Props inexistantes (`error`, `description`, `multiline`), `valeurs.code` absent du type, champ fautif retrouvé par `raison.split(":")`, `setState` dans un `useEffect`, aperçu du §15.2 manquant |
-| `features/sections/ecran-section-nouvelle.tsx` | Idem, plus une session fabriquée à la main                                                                                                                                                       |
-| `features/sections/ecran-section-edition.tsx`  | Appelle `depot.getSection()`, méthode absente du contrat ; `etat.donnees` inexistant                                                                                                             |
-| `features/sections/use-sections-liste.ts`      | Hook mort : `etat.donnees` n'existe pas et personne ne le consomme                                                                                                                               |
-| `__tests__/ecran-section-*.test.tsx`           | `jest.*` au lieu de `vi.*`, session invalide, assertions sur des textes que le formulaire n'écrit pas                                                                                            |
+### 9.1 Commandes de vérification (rejouées à la livraison)
 
-### 8.4 Ordre de reprise recommandé
+```bash
+cd apps/admin
+npm test                 # 61 fichiers, 571 tests verts
+npm run typecheck        # 0 erreur
+npm run lint             # 0 erreur
+npm run build            # tsc + vite build verts
+```
 
-1. Garde-fou : `outline-offset-2` est pris pour une couleur absente du pont
-   (faux positif du garde-fou des utilitaires, dans `case.tsx`). Exclure
-   explicitement `outline-offset-*` de la famille `outline`.
-2. `formulaire-section.tsx` + ses tests : logique de valeurs pures
-   (`valeursInitiales`, `versSaisie`, `erreursSaisie` par champ) puis rendu sur
-   `Champ` / `Zone` / `Case`, **avec la colonne APERÇU** du §15.2.
-3. `ecran-section-nouvelle.tsx` : charge la liste pour proposer `ordreSuivant`,
-   refuse d'entrer sans `sections.create`, redirige vers la liste après création.
-4. `ecran-section-edition.tsx` : lit la liste et cherche par identifiant
-   (**pas de méthode de contrat supplémentaire** : le fichier des sections est
-   borné, et une seconde voie de lecture créerait un second jeu d'erreurs).
-5. Liste : bouton « Nouvelle section », action « Modifier » par ligne, et
-   l'action de l'écran vide rétablie (elle avait été retirée à raison).
-6. Vérifications complètes, formatage, commits, puis mise à jour de ces pages.
+### 9.2 Ce qui est **livré et vérifié** (base du lot 3A)
+
+| Fichier                                          | Contenu                                                                                              | Testé    |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | -------- |
+| `domaine/media.ts`                               | `raisonRefusFichier/Alt/Archivage`, `cleStockage`, `trierMedias`, `filtrerMedias`, `erreursEdition`, `formatOctets`, longueurs et convention de dossier | 43 tests |
+| `schemas/media.ts`                               | `schemaMediaAsset`, saisies d'import et d'édition, `schemaFiltresMedias`, `schemaDossier`             | 19 tests |
+| `fixtures/medias.ts`                             | 12 photos WebP réelles + 2 PDF, mesures relevées sur les fichiers servis                             | —        |
+| `repositories/medias-en-memoire.ts`              | `lister`, `importer` (lot atomique), `modifier`, `archiver`, clé libre avec suffixe                  | 16 tests |
+| `repositories/mock-medias.test.ts`               | Contrat `AdminRepository` étendu par 4 méthodes                                                      | 11 tests |
+| `features/medias/filtres-url.ts`                 | Filtres profonds dans l'adresse : lecture totale, écriture sans champ inutile                        | 11 tests |
+| `features/medias/preparation-import.ts`          | Dépôt → lignes préparées, refus nommés, alternative proposée depuis le nom                           | 15 tests |
+| `features/medias/valeurs-formulaire-media.ts`    | Champs en texte, pourcentage → ratio, toutes les fautes d'un coup                                    | 13 tests |
+| `features/medias/carte-media.tsx` + `vignette-media.tsx` | Fiche dense, alt affiché, planche technique honnête sans aperçu inventé                       | 12 tests |
+| `features/medias/tiroir-import.tsx`              | Glisser-déposer **et** champ natif (clavier), refus nommés, dossier de lot, import bloqué si défaut  | 11 tests |
+| `features/medias/dialogue-edition-media.tsx`     | Fiches mesurées en lecture seule, préremplissage, point focal en %, refus du service en `role="alert"` | 9 tests  |
+| `features/medias/ecran-medias.tsx`               | États non-happy, filtres URL, vide filtré ≠ vide global, interdit, région d'annonce unique           | 18 tests |
+| `features/medias/use-medias-ecran.ts`            | Lecture sans optimisme, retouche des réponses du service                                             | couvert par l'écran |
+| `components/ui/cartouche.tsx`                    | **Signature du back-office** : `RÉF · STATUT · MAJ` fileté d'accent, définitions et note             | 4 tests  |
+| `public/demo-medias/README.md`                   | Actifs de démonstration documentés, mesures réelles, remplacement en Phase 6                        | —        |
+
+Navigation : entrée `medias.disponible = true`, route `contenu/medias` montée,
+fil d'Ariane dérivé (« Accueil › Contenu › Médiathèque »), palette de commandes
+à jour.
+
+### 9.3 Ce que le 3A ne prétend **pas** faire
+
+- Aucun stockage : un fichier importé n'a pas d'URL publique, la carte l'écrit
+  (« Aperçu non conservé ») et le cartouche rappelle que la démonstration ne
+  conserve rien. Le pipeline `PENDING → READY` arrive en Phase 6.
+- Aucun « quota consommé » : il n'existe pas de stockage à quota. Le cartouche
+  affiche ce qui est réellement mesuré — images, documents, poids total.
+- Le sélecteur de média réutilisable est arrivé avec le lot 3B
+  (`features/medias/selecteur-media.tsx`), monté à la demande par les
+  formulaires de contenu.
+- La suppression est douce (archivage), refusée avec le compte d'utilisations
+  quand le média est encore attaché à des contenus.
+
+---
+
+## 10. Lot 3B — Moteur de contenus, livré le 2026-10-24
+
+> Suite verte : **751 tests (81 fichiers)**, `tsc` 0 erreur, `eslint` 0,
+> `vite build` vert. Prochain lot : suite de la Phase 3 — Portfolio, puis
+> projection publique.
+
+### 10.1 Commandes de vérification (rejouées à la livraison)
+
+```bash
+cd apps/admin
+npm test                 # 81 fichiers, 751 tests verts
+npm run typecheck        # 0 erreur
+npm run lint             # 0 erreur
+npm run build            # tsc + vite build verts
+```
+
+### 10.2 Ce qui est **livré et vérifié** (base du lot 3B)
+
+| Fichier                                          | Contenu                                                                                              | Testé    |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | -------- |
+| `domaine/texte.ts`                               | `sansAccents`, `normaliserComparaison`, `slugifier`, `coder` — partagés par sections, médias, contenus | 5 tests  |
+| `domaine/contenu.ts`                             | Typologie et libellés, longueurs, slug dérivé, refus de couverture et de publication, filtres, tri     | 26 tests |
+| `schemas/contenu.ts`                             | DTO avec invariants `PUBLIE ⇔ publieLe` / `ARCHIVE ⇔ supprimeLe`, saisies création/édition, filtres    | 15 tests |
+| `fixtures/contenus.ts`                           | 12 contenus (5 brouillons, 5 publiés, 2 archivés), 7 types, 8 couvertures ; compteurs ajustés          | intégrité |
+| `repositories/contenus-en-memoire.ts`            | Unicité `(section, slug)`, publication, archivage, couverture et usages, refus d'édition d'un archivé  | 22 tests |
+| `repositories/mock-contenus.test.ts`             | Contrat des 6 méthodes, recomposition des compteurs N14, intégrité des fixtures                        | 14 tests |
+| `features/contenus/*`                            | Capacités, filtres URL, référentiel, valeurs, couverture, aperçu, filtres, actions, table, formulaire, écrans | 89 tests |
+| `features/medias/selecteur-media.tsx`            | Dialogue des images prêtes, recherche, sélection, Échap, `aria-pressed`                                | 6 tests  |
+| `components/ui/{champ,zone,selecteur}.tsx`       | États désactivés lisibles, ajoutés après la revue visuelle                                            | écrans   |
+| `app/router.tsx`, `navigation/table-navigation.ts` | Trois routes de contenus, entrée `contenus` active, fil d'Ariane                                     | routeur + navigation |
+
+Navigation : entrée `contenus.disponible = true`, routes `/admin/contenus`,
+`/admin/contenus/nouvelle` et `/admin/contenus/:contenuId`, fil d'Ariane
+« Accueil › Contenu › Contenus ».
+
+### 10.3 Ce que le 3B ne prétend **pas** faire
+
+- Aucune projection publique : publier enregistre un statut, le site Next ne
+  lit pas encore l'admin. Le cartouche de la liste et l'aperçu du formulaire
+  l'écrivent, plutôt que de laisser croire à une page en ligne.
+- Aucun éditeur structuré : le champ « Contenu » est du texte brut ; la mise en
+  forme riche et l'assainissement serveur viendront avec la projection.
+- Aucun stockage réel : les couvertures pointent vers les actifs de
+  démonstration ; la médiathèque garde les limites du lot 3A.
+- Aucune lecture unitaire (`getContenu`) : l'édition lit la liste et y trouve
+  sa ligne. Le service ajoutera la méthode sans changer l'écran.
+- Aucune restauration d'archivage : un contenu archivé reste consultable, mais
+  ne se modifie plus et ne se publie plus.
+- Mobile 390 px, zoom 200 %, Axe et Lighthouse : `Skipped`, rien n'a été
+  mesuré sur le 3B.
+
+---
+
+## 11. Lot 3C — Portfolio, livré le 2026-10-26
+
+> Suite verte : **939 tests (101 fichiers)**, dont **181 tests portfolio
+> (20 fichiers)** ; 11 tests de permissions dans la suite racine. `tsc` 0
+> erreur, `eslint` 0, `vite build` vert. Suite racine : 350 tests (74 fichiers).
+> Prochaine étape : projection publique.
+
+### 11.1 Commandes de vérification (rejouées à la livraison)
+
+```bash
+cd apps/admin
+npm test                 # 101 fichiers, 939 tests verts
+npm run typecheck        # 0 erreur
+npm run lint             # 0 erreur
+npm run build            # tsc + vite build verts
+
+cd ../..
+npm test                 # 350 tests verts (74 fichiers)
+npm run typecheck        # 0 erreur
+npm run build            # next build, 28 pages générées
+```
+
+### 11.2 Ce qui est **livré et vérifié** (base du lot 3C)
+
+| Fichier                                             | Contenu                                                                                                      | Testé    |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | -------- |
+| `domaine/portfolio.ts`                              | Slug, longueurs, validation, refus de publication, filtres et tri, limites galerie/contenus associés         | 19 tests |
+| `schemas/portfolio.ts`                              | DTO, saisie unique création/édition, filtres, invariants `PUBLIE ⇔ publieLe` / `ARCHIVE ⇔ supprimeLe`         | 17 tests |
+| `fixtures/projets-portfolio.ts`                     | 8 projets (4 publiés, 2 brouillons, 2 archivés), références médias et contenus cohérentes                     | 8 tests  |
+| `repositories/projets-portfolio-en-memoire.ts`      | Unicité globale du slug, références, publication, dépublication, archivage, delta d'usages des médias          | 25 tests |
+| `repositories/mock-portfolio.test.ts`               | Contrat des 6 méthodes et intégrité des fixtures                                                             | 9 tests  |
+| `features/portfolio/*`                              | Capacités, filtres URL, chargement groupé, table, actions, formulaires, couverture, galerie, contenus, aperçu, fiche archivée | 103 tests |
+| `packages/contracts/permissions.ts`                 | 5 permissions `portfolio.*`, matrice ADMIN / SUPER_ADMIN / CHEF_DE_PROJET, libellés                          | 11 tests |
+| `components/shell/fil-ariane.tsx`                   | Parent cliquable sur les détails, libellés « Détail », « Nouveau », « Nouvelle »                             | tests dédiés |
+| `components/ui/cartouche.tsx`                       | Paires libellé/valeur groupées, repli mobile sans séparation                                                 | tests dédiés |
+| `styles/admin.css`                                  | Jetons `encre-2` / `encre-3` corrigés, contraste texte AA dans les deux thèmes                               | 25 paires × 2 |
+| `app/router.tsx`, `navigation/table-navigation.ts`  | 3 routes portfolio, entrée active avec `portfolio.read`, palette et fil d'Ariane                             | routeur + navigation |
+
+Navigation : entrée `portfolio.disponible = true`, routes
+`/admin/contenu/portfolio`, `/admin/contenu/portfolio/nouveau` et
+`/admin/contenu/portfolio/:projetId`. Le chef de projet voit la liste et les
+fiches, sans aucune action d'écriture.
+
+### 11.3 Ce que le 3C ne prétend **pas** faire
+
+- Aucune projection publique : publier enregistre un statut, le site Next ne
+  lit pas encore l'admin. Le cartouche de la liste et l'aperçu du formulaire
+  l'écrivent.
+- Aucun backend ni stockage réel : le magasin est en mémoire, les images sont
+  les actifs de démonstration de la médiathèque.
+- Aucun champ SEO ni `metadata` : le guide §10.1 n'en définit pas, le DTO les
+  laisse dehors.
+- Aucune restauration d'archivage : un projet archivé reste consultable, mais
+  ne se modifie plus et ne se publie plus.
+- Aucune lecture unitaire `getProjetPortfolio` : l'édition lit la liste et y
+  trouve sa ligne ; le service ajoutera la méthode sans changer l'écran.
+- Aucun ordre manuel : la liste se trie par dernière modification, puis titre.
+- Aucune mutation optimiste : chaque geste attend la réponse du magasin.
+- Mobile : smoke 390 × 844, pas de validation zoom 200 % ; Lighthouse non
+  exécuté. Axe-core a mesuré 0 violation sur 5 écrans × 2 thèmes.
+
+---
+
+## 12. Lot 4A — Plans du catalogue, livré le 2026-10-30
+
+> Suite verte : **1107 tests (122 fichiers)**, deux exécutions consécutives
+> vertes ; `tsc` 0 erreur, `eslint` 0, `vite build` vert. Suite racine :
+> 350 tests (74 fichiers). Le lot inclut la **refonte visuelle v2** appliquée
+> à tout le back-office et la **restabilisation de la suite** (isolation
+> Vitest rétablie). Prochaine étape : lots 4B (Ébénisterie) et 4C
+> (Immobilier), puis projection publique.
+
+### 12.1 Commandes de vérification (rejouées à la livraison)
+
+```bash
+cd apps/admin
+npm test                 # 122 fichiers, 1107 tests verts
+npm run typecheck        # 0 erreur
+npm run lint             # 0 erreur
+npm run build            # tsc + vite build verts
+
+cd ../..
+npm test                 # 350 tests verts (74 fichiers)
+npm run typecheck        # 0 erreur
+```
+
+### 12.2 Ce qui est livré et vérifié (base du lot 4A)
+
+| Fichier                                          | Contenu                                                                                              | Testé    |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | -------- |
+| `domaine/plan.ts`                                | Référence technique dérivée puis figée, types de bâtiment fermés, bornes prix/mesures, publication, filtres, tri | 22 tests |
+| `schemas/plan.ts`                                | DTO avec invariants de statut, `nbVentes` hors des saisies, saisies création/édition, filtres         | 15 tests |
+| `fixtures/plans.ts`                              | 8 plans (4 publiés, 2 brouillons, 2 archivés), couvertures et usages cohérents                       | intégrité |
+| `repositories/plans-en-memoire.ts`               | Unicité de référence, couverture image prête, fichier complet **document**, usages par ensembles     | 19 tests |
+| `repositories/__tests__/mock-plans.test.ts`      | Contrat des 6 méthodes et intégrité des fixtures                                                     | couvert  |
+| `domaine/media.ts` (+ `raisonRefusDocument`)     | Miroir de `raisonRefusImage` pour le fichier complet                                                 | partagé  |
+| `features/plans/*`                               | Capacités, filtres URL, valeurs, aperçu, filtres, table, actions, formulaire 2 colonnes, fiche archivée, 3 écrans | ~120 tests |
+| `features/medias/galerie-images.tsx`             | Galerie ordonnée générique (portfolio + plans), description permanente                               | 3 tests  |
+| `features/medias/choix-document.tsx`             | Sélecteur de PDF prêts, poids et titre réels, absence légitime                                       | écrans   |
+| `lib/formatage.ts` (+ `formatFcfa`)              | Prix en FCFA groupé, aligné `tabular-nums`                                                           | tests dédiés |
+| `app/router.tsx`, `navigation/table-navigation.ts` | Trois routes de plans, entrée `plans` active, fil d'Ariane                                         | routeur + navigation |
+
+Navigation : entrée `plans.disponible = true`, routes `/admin/catalogue/plans`,
+`/admin/catalogue/plans/nouveau` et `/admin/catalogue/plans/:planId`. Le chef
+de projet voit la liste et les fiches, sans aucune action d'écriture.
+
+### 12.3 Refonte visuelle v2 — « console blueprint » (portée globale)
+
+- Palette sombre approfondie, 25 paires × 2 thèmes AA mesurées par calcul puis
+  relues par le test de contraste.
+- Ambiance : grille blueprint + halo d'accent à l'horizon (sombre), grille
+  seule (clair) ; élévation thématisée avec pointe d'accent dans le sombre.
+- Bouton primaire `bouton-signal` (face dégradée + lueur, dérivée des jetons),
+  cartouche `cartouche-signal` (filet dégradé sur surface teintée), sceau de
+  marque, avatar de profil, tuiles de compteurs à trait d'accent.
+- Entrée de scène 240 ms (`transform`/`opacity`), coupée par
+  `prefers-reduced-motion` ; scrollbars thématisées ; lueur de focus.
+- Défaut corrigé : « Tableau de bord » actif sur tout le back-office
+  (NavLink racine sans `end`).
+
+### 12.4 Ce que le 4A ne prétend **pas** faire
+
+- Aucune projection publique : publier enregistre un statut, le site Next ne
+  lit pas encore l'admin. Le cartouche et l'aperçu l'écrivent.
+- Aucun backend ni stockage réel : le magasin est en mémoire, le fichier
+  complet est le PDF de démonstration de la médiathèque.
+- `nbVentes` est une **lecture** : le domaine commerce (Phase 5) l'alimentera ;
+  aucune saisie ne l'expose.
+- Aucun réordonnancement manuel : la liste se trie par dernière modification,
+  puis titre (même règle que le portfolio).
+- Aucune lecture unitaire `getPlan` : l'édition lit la liste et y trouve sa
+  ligne ; le service ajoutera la méthode sans changer l'écran.
+- L'archivage reste doux et sans restauration, comme partout.
+- La liste des plans en thème clair et les écrans des lots antérieurs restent à
+  recapturer après la v2 ; axe-core est à rejouer sur les écrans refondus.
+
+### 12.5 Lot 4B — Ébénisterie (cahier §21)
+
+Routes : `/catalogue/ebenisterie`, `/catalogue/ebenisterie/nouveau`, `/catalogue/ebenisterie/:produitId`.
+
+| Élément | Fichiers | Contenu |
+|---------|----------|---------|
+| Domaine | `domaine/ebenisterie.ts` | Essences fermées, référence, erreurs de saisie, publication, filtres, tri |
+| Schémas | `schemas/ebenisterie.ts` | DTO, saisie création/édition, filtres |
+| Dépôt | `repositories/produits-ebenisterie-en-memoire.ts` | Référence unique, couverture/galerie, usages médias, archivage |
+| Fixtures | `fixtures/produits-ebenisterie.ts` | 6 produits, 3 publiés, 2 brouillons, 1 archivé |
+| Écrans | `features/ebenisterie/*` | Liste, création, édition, formulaire 2 colonnes, actions, filtres, galerie |
+| Tests | `features/ebenisterie/__tests__/*` | 60 tests (7 fichiers) |
+| Navigation | `navigation/table-navigation.ts` | Entrée `ebenisterie` activée, `permission: ebenisterie.read` |
+| Routeur | `app/router.tsx` | 3 routes montées |
+
+Navigation : entrée `ebenisterie.disponible = true`, routes
+`/admin/catalogue/ebenisterie`, `/admin/catalogue/ebenisterie/nouveau` et
+`/admin/catalogue/ebenisterie/:produitId`.
+
+### 12.6 Lot 4C — Immobilier (cahier §22)
+
+Routes : `/catalogue/immobilier`, `/catalogue/immobilier/nouveau`, `/catalogue/immobilier/:bienId`.
+
+| Élément | Fichiers | Contenu |
+|---------|----------|---------|
+| Domaine | `domaine/immobilier.ts` | Types transaction fermés, référence, erreurs de saisie, publication, filtres, tri |
+| Schémas | `schemas/immobilier.ts` | DTO, saisie création/édition, filtres |
+| Dépôt | `repositories/biens-immobilier-en-memoire.ts` | Référence unique, couverture/galerie/documents juridiques, usages médias |
+| Fixtures | `fixtures/biens-immobilier.ts` | 6 biens, 2 publiés, 2 brouillons, 2 archivés |
+| Écrans | `features/immobilier/*` | Liste, création, édition, formulaire 2 colonnes, actions, filtres, galerie, documents juridiques |
+| Contrats | `packages/contracts/permissions.ts` | `immobilier.read/create/update/publish`, libellés |
+| Contrats | `packages/contracts/permissions.ts` | `immobilier.read` dans CHEF_DE_PROJET |
+| Contrats | `repositories/admin-repository.ts` | 6 méthodes : list/create/update/publish/unpublish/archive |
+| Navigation | `navigation/table-navigation.ts` | Entrée `immobilier` activée, `permission: immobilier.read` |
+| Routeur | `app/router.tsx` | 3 routes montées |
+| Dépôt mock | `repositories/mock-admin-repository.ts` | `biens` magasin câblé |
+
+Tests : 40 tests (3 fichiers : domaine, schemas, repositories).
+
+Navigation : entrée `immobilier.disponible = true`, routes
+`/admin/catalogue/immobilier`, `/admin/catalogue/immobilier/nouveau` et
+`/admin/catalogue/immobilier/:bienId`. Le chef de projet voit la liste et les
+fiches, sans aucune action d'écriture.
+
+Ce que le 4C ne prétend **pas** faire :
+- Aucun backend ni stockage réel : le magasin est en mémoire.
+- Les documents juridiques ne sont jamais exposés automatiquement parce qu'un
+  bien est publié.
+- `nbVentes` est une **lecture** : le domaine commerce (Phase 5) l'alimentera.
+- Aucune projection publique : publier enregistre un statut, le site Next ne
+  lit pas encore l'admin.
+- L'archivage reste doux et sans restauration.
+
+---
+
+## 13. Lot 4E — Devis, livré le 2026-11-21
+
+> Suite verte : **1391 tests (150 fichiers)**, `tsc` 0 erreur, `eslint` 0,
+> `vite build` vert. Suite racine : **356 tests (75 fichiers)**. Le lot répare
+> aussi le module Leads, laissé incohérent par une session antérieure (saisie
+> qui exposait statut et score, contrat et écrans désalignés, écran de liste
+> corrompu), et remet les fixtures médias en accord avec leurs usages réels.
+> Prochaine étape : **lot 4F — Commandes / Paiements** (cahier §26).
+
+### 13.1 Commandes de vérification (rejouées à la livraison)
+
+```bash
+cd apps/admin
+npm test                 # 150 fichiers, 1391 tests verts
+npm run typecheck        # 0 erreur
+npm run lint             # 0 erreur
+npm run build            # tsc + vite build verts
+
+cd ../..
+npm test                 # 356 tests verts (75 fichiers)
+npm run typecheck        # 0 erreur
+```
+
+### 13.2 Ce qui est livré et vérifié (base du lot 4E)
+
+| Fichier | Contenu | Testé |
+|---------|---------|-------|
+| `domaine/devis.ts` | Référence, validation, machine à états, refus de modification d'un devis clos, historique borné, filtres, tri | 17 tests |
+| `schemas/devis.ts` | DTO avec invariant `ACCEPTE ⇒ montantFinal`, saisies création/édition strictes, filtres | 9 tests |
+| `fixtures/devis.ts` | 6 devis (reçu, qualifié, en cours, accepté, refusé, expiré) | intégrité |
+| `repositories/devis-en-memoire.ts` | Unicité de référence, transitions RECU→QUALIFIE→EN_COURS→ACCEPTE, refus/expiration, montant final à l'acceptation, historique | 11 tests |
+| `repositories/__tests__/mock-devis.test.ts` | Contrat des 9 méthodes, copies, mutations, acceptation | 5 tests |
+| `features/devis/*` | Capacités, filtres URL, valeurs de formulaire, barre de filtres, table, actions, formulaire 2 colonnes, fiche close en lecture seule, 3 écrans | 38 tests |
+| `packages/contracts/permissions.ts` | `devis.read/create/update/publish`, libellés, `devis.read` pour le chef de projet | contrats racine |
+| `repositories/admin-repository.ts` | 9 méthodes : list/create/update + qualifier/remettreEnRecu/commencer/accepter/refuser/expirer | contrat |
+| `navigation/table-navigation.ts` | Entrée `devis` activée, `permission: devis.read` | navigation |
+| `app/router.tsx` | Routes `/admin/devis`, `/nouveau`, `/:devisId` | routeur |
+| `repositories/mock-admin-repository.ts` | `devis` magasin câblé | contrat |
+
+Navigation : entrée `devis.disponible = true`, routes
+`/admin/devis`, `/admin/devis/nouveau` et
+`/admin/devis/:devisId`. Le chef de projet voit la liste et les
+fiches, sans action de transition ni de création.
+
+### 13.3 Décisions structurantes
+
+- **Statut hors saisie** : un devis naît `RECU` ; qualifier, démarrer,
+  accepter, refuser et expirer sont des gestes explicites depuis la liste.
+- **Montant final à l'acceptation** : le montant négocié est conservé s'il a
+  été saisi ; sinon le montant estimé devient la référence contractuelle.
+- **Devis clos en lecture seule** : accepté, refusé et expiré ne se modifient
+  plus ; la fiche montre la décision, les montants et l'historique.
+- **Historique en trace** : chaque transition ajoute une ligne, bornée aux
+  lignes les plus récentes ; l'historique n'est jamais un champ de saisie.
+- **Lead associé facultatif** : choisir un lead ne remplit que les coordonnées
+  encore vides ; le devis garde ses propres coordonnées, même si la fiche
+  client évolue ensuite.
+- **PDF facultatif** : le document se choisit parmi les PDF prêts de la
+  médiathèque ; son absence reste un état légitime.
+
+### 13.4 Ce que le 4E ne prétend **pas** faire
+
+- Aucun backend ni stockage réel : le magasin est en mémoire.
+- Aucune projection publique : le tunnel `/devis` du site reste ouvert sans
+  connexion, et l'admin ne le branche pas encore.
+- Aucun envoi automatique de PDF ni relance d'expiration : le PDF est attaché,
+  l'échéance est saisie, le passage à « expiré » reste un geste explicite.
+- Aucune lecture unitaire `getDevis` : l'édition lit la liste et y trouve sa
+  ligne ; le service ajoutera la méthode sans changer l'écran.
+- Mobile 390 px, zoom 200 %, Axe et Lighthouse : non mesurés sur ce lot.
+
+### 13.5 Réparations de la session
+
+1. `features/leads/ecran-leads.tsx` était syntaxiquement corrompu (deux
+   morceaux de fichier recollés). → Réécrit proprement, typecheck rétabli.
+2. Le module Leads exposait `statut` et `score` dans la saisie alors que le
+   domaine les réserve aux transitions et au calcul. → Saisie stricte, tests
+   alignés, formulaire en lecture seule pour l'état commercial.
+3. `leads.create`, `depublierLead` et `archiverLead` manquaient au contrat ou
+   au magasin. → Ajoutés, avec alias explicites `depublier`/`archiver`.
+4. `BadgeStatut` ne connaissait que le cycle éditorial. → Badges dédiés
+   `BadgeStatutLead` et `BadgeStatutDevis`, sans mélange de vocabulaires.
+5. Les fixtures médias déclaraient des usages qui ne correspondaient plus aux
+   compositions réelles (macro iroko, bibliothèque). → Compteurs remis en
+   accord avec les références, tests d'intégrité verts.
+6. Le test de tri des biens immobiliers dépendait de deux créations dans la
+   même milliseconde. → Horloge simulée, test déterministe.

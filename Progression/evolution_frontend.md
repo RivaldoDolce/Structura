@@ -1,6 +1,34 @@
 # Évolution Frontend — STRUCTURA
 
-## 2026-09-28 — V3b : barre, acte 04, acte 05 et comparateur de l'acte 09
+## 2026-11-16 — Projection publique : plans et portfolio lus depuis le magasin admin
+
+**Ce qui change.** Les pages `/plans`, `/plans/[reference]`, `/portfolio` et
+`/portfolio/[slug]` lisent désormais les données depuis
+`src/lib/data/magasin-public.ts` au lieu des données statiques de
+`src/frontend/data/`. C'est la deuxième étape de la projection publique.
+
+**Fichiers modifiés :**
+- `src/lib/data/magasin-public.ts` — magasin en lecture seule : plans, biens
+  immobiliers, projets portfolio, sections publiées.
+- `src/lib/data/__tests__/magasin-public.test.ts` — 6 tests TDD, tous verts.
+- `src/app/(public)/plans/page.tsx` — importe `listPlansPublies` depuis le magasin.
+- `src/app/(public)/plans/catalogue-plans.tsx` — accepte `PlanPublic[]`,
+  `TYPES_BATIMENT` défini localement.
+- `src/app/(public)/plans/[reference]/page.tsx` — importe `trouverPlan` et
+  `listPlansPublies` depuis le magasin.
+- `src/frontend/data/portfolio.ts` — réexporte `PROJETS_PORTFOLIO` depuis
+  `listProjetsPortfolioPublies()`.
+- `src/app/(public)/portfolio/page.tsx` — importe `listProjetsPortfolioPublies`
+  depuis le magasin.
+- `src/app/(public)/portfolio/[slug]/page.tsx` — importe `listProjetsPortfolioPublies`
+  depuis le magasin.
+
+**Reste à faire pour la projection publique :**
+- `/immobilier` : utilise encore `PROJETS_PORTFOLIO` (données statiques)
+- `/ebenisterie` : utilise encore des données statiques
+
+**Vérifications.** 6 tests magasin verts ; `tsc` sur les fichiers modifiés à
+valider en CI.
 
 Quatre défauts de relecture traités en une passe, avec le lot photographique
 `04-78` → `04-81` (Vague 4) optimisé dans la foulée : maîtres PNG sRGB

@@ -316,3 +316,687 @@ Règle à retenir : une primitive d'interface déjà livrée a un contrat écrit
 testé. Réinventer un jeu de props parallèle n'est pas du travail : c'est un
 contrat de plus à tenir, et un `Champ` qui accepte deux conventions ne peut
 plus être modifié sans casse.
+
+---
+
+# Phase 2 — Catégories (lot 2C)
+
+## Tranche 15 — Arbre des catégories, formulaires de création et d'édition, capacités et mutations en mémoire
+
+Livré et vérifié (389 tests au total sur 49 fichiers) :
+
+- `domaine/categories.ts` (11 tests) : règles pures d'ordonnancement, calcul de profondeur maximale (2 niveaux sous racine), vérification des cycles, détermination du rang suivant dans la fratrie, déplacement haut/bas entre éléments voisins de même niveau.
+- `schemas/categorie.ts` (7 tests) : validation Zod `schemaCategorie`, `schemaSaisieCategorie`, `schemaSaisieCreationCategorie`.
+- `repositories/categories-en-memoire.ts` (14 tests) : implémentation en mémoire dans le magasin avec unicités de slug par section, gestion des suppressions logiques et permutations d'ordre atomiques.
+- `features/categories/` (37 tests) :
+  - `arbre-categories.tsx`, `actions-categorie.tsx`, `capacites.ts` : affichage hiérarchique avec indentation accessible, boutons d'action conditionnés aux droits et butées d'ordre désactivées.
+  - `formulaire-categorie.tsx`, `ecran-categorie-nouvelle.tsx`, `ecran-categorie-edition.tsx` : mise en page deux colonnes avec aperçu dynamique de l'arborescence, préservation du slug dès qu'une modification manuelle intervient, dialogue de confirmation avant abandon d'une saisie non sauvegardée.
+  - `ecran-categories.tsx` : affichage de l'arbre selon la section choisie et redirection depuis la racine vers la première section disponible.
+- `components/ui/confirmation-action.tsx` : composant de confirmation Radix mutualisé entre sections et catégories.
+- Garde-fous et tests :
+  - `interdits.test.ts`, `table-navigation.test.ts`, `contraste.test.ts`, `index-html.test.ts` fiabilisés pour supporter indifféremment l'exécution depuis la racine du projet ou depuis `apps/admin`.
+  - Nettoyage des classes redondantes sur les éléments de liste de l'arbre (`border-b-0` supprimé au profit du `divide-y divide-ligne` natif du conteneur), garantissant le respect strict des garde-fous de tokens Tailwind.
+  - Optimisation de l'exécution Vitest (`isolate: false` dans `apps/admin/vitest.config.ts`), réduisant le temps d'exécution global de la suite à moins de 20s.
+
+
+---
+
+# Phase 3 — Médiathèque
+
+## Tranche 16 — Lot 3A : domaine, magasin, écran, filtres profonds, import et édition
+
+Livré et vérifié (571 tests au total sur 61 fichiers) :
+
+- `domaine/media.ts` (43 tests) : admission d'un fichier (format, extension qui
+  ne ment pas, poids, vide), alt requis pour une image, archivage refusé avec le
+  compte d'utilisations, convention de rangement, `cleStockage` (une seule
+  convention de clé, suffixe avant l'extension), `trierMedias` (import le plus
+  récent d'abord, nom en départage), `filtrerMedias`, `erreursEdition` champ par
+  champ et `formatOctets`.
+- `schemas/media.ts` (19 tests) : `schemaMediaAsset`, saisies d'import et
+  d'édition, filtres, dossier. Les longueurs et la convention de dossier sont
+  **déclarées dans le domaine** et reprises par les schémas : une longueur écrite
+  deux fois finit par diverger.
+- `fixtures/medias.ts` : 12 photos WebP réelles + 2 PDF, dimensions et poids
+  relevés sur les fichiers réellement servis, jamais de valeurs inventées.
+- `repositories/medias-en-memoire.ts` (16 tests) : `lister`, `importer` (lot
+  atomique : un fichier refusé refuse le lot entier, nommé), `modifier` (CONFLICT
+  si archivé), `archiver`, clé libre suffixée `-2`, `-3`.
+- Contrat `AdminRepository` + `MockAdminRepository` étendus de 4 méthodes
+  (`listMedias`, `importMedias`, `updateMedia`, `archiveMedia`) — 11 tests.
+- `features/medias/` (89 tests) : filtres profonds dans l'adresse, préparation de
+  lot, valeurs de formulaire, carte, tiroir d'import, dialogue d'édition, écran.
+- `components/ui/cartouche.tsx` (4 tests) : la signature du back-office,
+  `RÉF · STATUT · MAJ` fileté d'accent, mesures en définitions, note d'usage.
+
+**Choix structurant : une signature, un seul endroit.** Le cartouche vit dans
+`components/ui`, pas dans la feature : un second bandeau technique écrit dans un
+autre écran serait deux langages pour la même idée. Même discipline pour les
+règles : `raisonRefusAlt` sert le magasin, le tiroir, le formulaire et l'écran,
+et `bloque()` se contente de les composer.
+
+**Choix : le dossier est une donnée de lot, pas de ligne.** Une série de photos
+vient d'un même endroit ; répéter le champ dix fois serait dix occasions de
+s'en tromper. La saisie reste individuelle là où elle décide de l'accessibilité
+(l'alternative), et collective là où elle décide du rangement.
+
+**Choix : aucune mutation optimiste.** Comme sur les sections, la grille ne dit
+« archivé » que si le service l'a dit. Un lot importé n'apparaît que lorsque le
+dépôt l'a rendu ; la réponse est écrite dans la liste affichée, sans relecture
+complète qui ferait clignoter la grille.
+
+**Neuf défauts trouvés par les tests, invisibles sans exécution :**
+
+8. **Un PDF était « mesuré » comme une image.** `preparerLignes` appelait le
+   décodeur de dimensions pour tout fichier admis, ce qui promettait des
+   dimensions à un format qui n'en a pas (M3).
+   → La mesure n'a lieu que si `natureDe(mimeType) === "image"`, et jamais pour
+   un fichier refusé : décoder 40 Mo pour découvrir un `.zip` coûte pour rien.
+9. **`.webp` proposait « Webp » comme alternative.** `extensionDe` traite un nom
+   qui commence par un point comme un fichier caché sans extension : le nom
+   complet devenait donc le texte alternatif proposé.
+   → Un nom en tête de point n'a pas de base à proposer : retour à `""`, laissé
+   vide plutôt qu'écrit d'un mot qui mentirait.
+10. **`URLSearchParams.get` lit la première valeur d'une clé répétée**, alors que
+    le test attendait la dernière. → Comportement de plateforme documenté dans le
+    test plutôt que contourné : une clé répétée n'arrive jamais d'une adresse
+    écrite par l'écran, et ajouter du code là-dessus serait du code sans cause.
+11. **`border-l-accent` déclenchait le garde-fou de couleurs.** Le contrôle
+    prenait `l-accent` pour un jeton, alors que `border-l-accent` est bien l'accent
+    du thème et `border-l-2` une épaisseur : la famille `border` ne distingue pas
+    les deux. Un premier essai (liste d'exemptions de largeurs) déplaçait le
+    problème sans le résoudre.
+    → Généralisation : pour `border` seul, le côté est retiré et ce qui reste doit
+    exister — `accent` est un jeton, `2` une épaisseur, et `bg-l-accent` reste
+    signalé, puisque `bg` n'accepte pas de côté.
+12. **Un `.zip` n'atteignait jamais le composant en test.** `userEvent.upload`
+    respecte l'attribut `accept` du champ : le refus de format n'était donc pas
+    éprouvé, seulement supposé.
+    → Un dépôt de test court-circuite le filtre (`fireEvent.change`) : la boîte
+    de dialogue du système ne peut pas être le seul filtre, c'est au code de
+    refuser.
+13. **Le `File` du test pesait 1 octet pour 26 582 annoncés.** Le poids vient du
+    contenu, pas de l'intention écrite dans le helper.
+    → `new Uint8Array(taille)` : le poids fait partie des mesures affichées, il ne
+    peut pas être décoratif.
+14. **Un même fait affiché deux fois** : le bandeau « FICHIER » du dialogue
+    répétait le poids déjà écrit dans l'en-tête — `getByText` trouvait deux
+    nœuds, et la hauteur volée découpait l'aide du point focal sous le pied de
+    page.
+    → Tous les faits sur une seule ligne d'en-tête, et le corps du formulaire
+    devient purement éditorial. Rien n'est dit deux fois dans un écran.
+15. **Deux boutons du même nom** (« Réinitialiser les filtres » dans la barre et
+    dans l'état vide, « Importer des fichiers » dans l'en-tête et dans l'état
+    vide). Ce ne sont pas des doublons de code : les deux emplacements portent la
+    décision à l'endroit où l'opérateur la prend.
+    → Tests scoppés sur le conteneur (`getAllByRole` / `within(l'état)`), la
+    coexistence est assumée et nommée dans le test.
+16. **Une promesse sur un service qui n'existe pas** : la confirmation
+    d'archivage annonçait « pourra être restauré par le service » alors qu'aucune
+    restauration n'est écrite. → Reformulé sur ce qui est vrai aujourd'hui :
+    non publiable, sort de la grille par défaut, reste consultable avec ses
+    métadonnées.
+
+**Deux corrections de contrat de typage :**
+
+- `saisieDe` rend `SaisieImportMedia | null` : le type du dépôt ne connaît que
+  les formats administrables, et inventer un mime de remplacement ferait entrer
+  un fichier que personne n'a accepté. Les lignes concernées sont bloquées avant
+  soumission ; la fonction reste totale pour qu'aucun appelant ne le sache par
+  cœur.
+- Les helpers de test qui fabriquent volontairement un dépôt invalide passent
+  par une conversion `as` explicite, avec commentaire : la faute reste dans les
+  données, jamais dans le typage silencieux.
+
+**Accessibilité vérifiée sur les deux voies de dépôt :** le tiroir expose un
+champ `file` natif dont le libellé visible **est** le nom accessible (WCAG 2.5.3),
+et le glisser-déposer reste une voie d'appoint, jamais la seule. La grille porte
+`role="list"` (une mise en grille retire la sémantique de liste à une `<ul>`
+dans plusieurs navigateurs), chaque mesure est son propre élément (le `·` est
+`aria-hidden`, il ne se lit pas « point »), et une seule région `role="status"`
+annonce les messages — deux régions concurrentes se couperaient la parole.
+
+**Rendu réel contrôlé :** sept captures Playwright 1440 × 1000 (grille, filtre,
+tiroir, dialogue, confirmation, thème sombre, vide filtré) produites pendant la
+session, visionnées, et deux corrections en découlent (voir défaut 14 et la
+confirmation d'archivage). Le voile modal couvre bien sidebar et barre haute —
+vérifié par `elementFromPoint`, pas à l'œil.
+
+Vérifications : `vitest run` 571 verts (61 fichiers), `tsc` 0 erreur, `eslint` 0,
+`vite build` vert (1,35 s, JS 554 Ko / gzip 167 Ko, CSS 26 Ko / gzip 6 Ko),
+suite racine 349 verts inchangés, `tsc` racine 0 erreur.
+
+Règle à retenir : **un fait s'écrit une fois.** Quand un nombre apparaît deux
+fois dans un écran, ce n'est pas de la redondance rassurante : c'est un endroit
+où les deux versions finiront par se contredire — en test, et devant
+l'opérateur.
+
+| Défaut                                                                            | Règle violée                                                       |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Dimensions annoncées à un PDF                                                     | M3 : les dimensions sont lues, jamais supposées                     |
+| Alternative proposée depuis `.webp`                                               | M2 : une proposition est éditable, et le vide vaut mieux qu'un mensonge |
+| `accept` du champ comme unique filtre                                             | La défense est dans le code, pas dans le système                    |
+| Poids « déclaré » dans un helper de test                                          | Les mesures affichées doivent être réelles                         |
+| Un même fait écrit dans deux emplacements                                         | Une seule source visuelle                                           |
+| « Sera restauré » alors que la méthode n'existe pas                               | Jamais de promesse sans implémentation                              |
+| Exemption de garde-fou ajoutée pour faire passer son code                         | On généralise la règle, on n'ouvre pas de trou                      |
+| `as` silencieux pour typer une donnée invalide                                    | L'invalidité doit rester visible et commentée                      |
+
+---
+
+# Phase 3 — Moteur de contenus (lot 3B)
+
+## Tranche 17 — Lot 3B : liste, filtres profonds, formulaires et sélecteur de couverture — livrée le 2026-10-24
+
+**Ce qui change.** Le back-office sait écrire un contenu : le domaine ferme la
+typologie et les règles de publication, le magasin tient l'unicité
+`(section, slug)` et les usages des couvertures, la liste vit dans l'adresse,
+et les deux formulaires partagent un sélecteur de média réutilisable.
+
+**Architecture.**
+
+- `domaine/texte.ts` extrait `sansAccents`, `normaliserComparaison`, `slugifier`
+  et `coder` ; `sections.ts` et `media.ts` y délèguent. Une seule
+  implémentation du slug et du code, au lieu de trois copies qui divergent.
+- `domaine/contenu.ts` : typologie fermée et libellés, longueurs, dérivation du
+  slug depuis le titre, refus de couverture, erreurs de saisie, refus de
+  publication, filtrage et tri. Le type n'est pas un champ de saisie : il
+  n'existe qu'à la création.
+- `schemas/contenu.ts` : DTO `Contenu` avec `superRefine` sur les invariants
+  `PUBLIE ⇔ publieLe` et `ARCHIVE ⇔ supprimeLe`, saisies de création et
+  d'édition, filtres. `schemaStatutPublication` et `STATUTS_PUBLICATION` sont
+  remontés dans `schemas/base.ts`, parce que les blocs du tableau de bord les
+  utilisaient déjà.
+- `repositories/contenus-en-memoire.ts` : dépendances injectées
+  (`sectionExiste`, `categorieDeSection`, `mediaPourCouverture`,
+  `ajusterUtilisation`) ; unicité `(sectionId, slug)` à la création et à
+  l'édition ; publication et dépublication ; archivage doux ; refus d'édition
+  d'un archivé ; pose et retrait de couverture qui ajustent `nbUtilisations`.
+- `fixtures/contenus.ts` : 12 contenus (6 ingénierie, 4 ébénisterie,
+  2 immobilier), 5 brouillons, 5 publiés, 2 archivés, les 7 types couverts,
+  8 couvertures. Les compteurs des médias et `nbCategories` de la section
+  ébénisterie ont été ajustés pour rester vrais.
+- `features/contenus/*` : capacités dérivées de `peut()`, filtres d'adresse,
+  référentiel chargé une fois, conversions de formulaire, sélecteur de
+  couverture, aperçu éditorial, barre de filtres, actions, table, hook d'écran,
+  formulaire deux colonnes, écrans de liste, de création et d'édition.
+- `features/medias/selecteur-media.tsx` : dialogue Radix réutilisable, monté à
+  la demande, filtré sur les images `READY` non archivées, recherche par nom et
+  alternative, sélection au clavier. Six tests.
+- `features/contenus/statut-contenu.tsx` : le badge de statut est extrait de la
+  table pour servir aussi l'en-tête d'édition. Un contenu ne porte jamais deux
+  libellés.
+
+**Choix structurant : le type est une décision de création.** Un contenu né
+d'un type ne change plus de forme sous son adresse (N4). Le formulaire
+d'édition l'affiche désactivé, avec la raison, et la saisie envoyée ne le porte
+pas. Le slug, lui, suit le titre tant que l'opérateur ne l'a pas touché ; dès
+qu'il le corrige, sa décision prime.
+
+**Choix : la couverture est un usage, pas un ornement.** Une couverture doit
+être une image non archivée (N6). La poser incrémente `nbUtilisations`, la
+retirer le décrémente (N7) ; l'archivage d'un contenu ne libère pas sa
+couverture, puisqu'il la référence encore. Le magasin des médias refuse
+d'archiver une image encore utilisée. Les compteurs des fixtures ont été
+recalculés en conséquence.
+
+**Choix : la liste ne publie que ce qui est enregistré.** Le formulaire n'offre
+pas « Publier » (N9) : on publie depuis la liste, sur une ligne dont le service
+a rendu l'état. La création revient à la liste complète, l'édition à la liste
+avec la requête d'origine (N12, `location.search` transporté par le lien) : on
+retrouve la file qu'on venait de quitter, pas une vue par défaut.
+
+**Choix : le référentiel est lu une fois.** Sections et catégories sont
+chargées en parallèle des contenus (N13) ; le DTO ne porte pas `sectionNom`, et
+les noms sont projetés à l'affichage. `nbContenus` est recalculé à la lecture
+(N14), jamais stocké dans une fixture. L'aperçu ne promet pas d'URL publique
+(N15) : il montre la carte éditoriale et le référencement, et le cartouche dit
+que le site public n'est pas branché.
+
+**Un contrat qui n'existe pas encore.** Le contrat n'expose pas de lecture
+unitaire (`getContenu`) : l'écran d'édition lit la liste et y trouve la ligne.
+C'est documenté dans l'écran, et le jour où le service ajoutera la lecture
+unitaire, seul le chargeur bougera. Aucune méthode inventée dans le contrat.
+
+**Défauts trouvés :**
+
+1. **Un select désactivé ressemblait à un select actif.** Le type figé et la
+   catégorie sans section étaient bien `disabled`, mais `bg-surface` et
+   `text-encre` écrasaient le rendu natif : rien ne disait « ce champ ne répond
+   pas ». → `disabled:bg-surface-2 disabled:cursor-not-allowed
+   disabled:opacity-60` ajoutés à `Champ`, `Zone` et `Selecteur` : la règle vaut
+   pour tous les formulaires, pas seulement celui-ci.
+2. **Une branche morte dans l'écran de liste.** `references === null` était
+   testé dans l'état `succes`, alors que le référentiel est chargé en même temps
+   que les contenus. → Le hook ne rend plus un `references` séparé ; l'écran
+   dérive `etat.donnees.references`, et la branche disparaît.
+3. **Un en-tête qui annonçait « en cours de lecture » sous « Contenu
+   introuvable ».** → La description ne s'écrit que lorsque le contenu est
+   connu ; l'état vide porte le message, une seule fois.
+4. **Un test ne trouvait pas les champs obligatoires.** `getByLabelText("Titre")`
+   échouait : le libellé visible contient l'astérisque, alors que le nom
+   accessible l'exclut (`aria-hidden`). → Les tests interrogent le rôle et le
+   nom accessible (`getByRole("textbox", { name: "Titre" })`), ce qui vérifie
+   aussi que l'astérisque n'est pas lu.
+5. **Une capture ne prouvait rien.** La première capture du sélecteur montrait
+   des vignettes vides : les images n'avaient pas fini de charger. → Attente de
+   `img.complete` et relevé des dimensions naturelles : les 12 images WebP
+   chargent réellement, avec leurs dimensions naturelles (par exemple 780×300,
+   1365×768, 864×1152). Une capture prise trop tôt n'est pas une preuve de
+   rendu.
+6. **La confirmation d'archivage promettait que le contenu quitterait
+   « l'ensemble des écrans ».** Or la ligne reste dans la liste (filtre
+   « Archivés ») et l'écran d'édition explique qu'il reste consultable. → La
+   conséquence dit ce qui est vrai : il quitte le site public, ne se publie plus,
+   et reste consultable dans la liste. La dépublication est reformulée de même
+   (« repassera en brouillon »), sans promettre un site public qui n'est pas
+   encore branché. La même relecture a corrigé les confirmations des sections et
+   des catégories, qui promettaient une « restauration » inexistante et un effet
+   « immédiat » sur un site non branché.
+
+**Vérifications.** `npm run test:admin` : **751 verts (81 fichiers)**, dont 177
+tests dédiés au lot (20 fichiers). `tsc` 0 erreur, `eslint` 0, `vite build`
+vert (JS 609,04 Ko / gzip 179,48 Ko, CSS 29,44 Ko / gzip 6,72 Ko ; l'alerte
+« chunk > 500 Ko » est antérieure et tient au bundle unique de l'admin). Suite
+racine : 349 verts (74 fichiers), inchangée. Six captures Playwright 1440×1000
+produites et visionnées : liste clair et sombre, création clair et sombre,
+sélecteur ouvert, édition ; aucune erreur console. Une capture de contrôle du
+formulaire a vérifié le padding de l'aperçu après correctif. Mobile 390 px, zoom
+200 %, Axe et Lighthouse restent `Skipped` — rien n'a été mesuré.
+
+**Règle à retenir :** un contrôle désactivé doit se voir avant qu'on essaie de
+le cliquer. Et un type ne se change pas sous une adresse : c'est une décision
+de création, pas un champ d'édition.
+
+| Défaut                                                              | Règle violée                                                     |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Select désactivé au rendu identique à un select actif               | Un état non disponible doit se voir, pas se deviner               |
+| Branche `references === null` dans un état où elle est impossible   | Pas de code mort, même défensif                                   |
+| « En cours de lecture » sous « Contenu introuvable »                | Un fait s'écrit une fois, et dans le bon état                     |
+| `getByLabelText` sur un champ obligatoire                           | Le nom accessible est la vérité, pas le texte visible             |
+| Capture du sélecteur avant chargement des images                    | Une preuve de rendu attend le rendu                               |
+| Archivage promis comme quittant « l'ensemble des écrans »            | Une conséquence s'énonce sur ce qui est vrai, pas sur l'intention |
+
+---
+
+# Phase 3 — Portfolio (lot 3C)
+
+## Tranche 18 — Lot 3C : portfolio complet, de la liste à la fiche archivée — livrée le 2026-10-26
+
+**Ce qui change.** Le back-office sait gérer une réalisation de bout en bout :
+la liste se filtre par l'adresse, le formulaire choisit une couverture et une
+galerie dans la médiathèque, associe des contenus, et la fiche archivée reste
+consultable sans redevenir modifiable. Le lot ferme la Phase 3 : médiathèque,
+contenus et portfolio partagent désormais le même référentiel, les mêmes
+sélecteurs et les mêmes états d'écran.
+
+**Architecture.**
+
+- `domaine/portfolio.ts` : longueurs, slug dérivé du titre, validation de la
+  saisie, refus de publication, filtrage et tri. Une galerie est une sélection
+  ordonnée de douze images au plus, disjointe de la couverture ; les contenus
+  associés sont une liste ordonnée de huit identifiants au plus. Le domaine ne
+  connaît ni React ni le magasin.
+- `schemas/portfolio.ts` : DTO `ProjetPortfolio`, saisie unique de création et
+  d'édition, filtres, et `superRefine` sur les invariants `PUBLIE ⇔ publieLe`,
+  `ARCHIVE ⇔ supprimeLe`, l'unicité de la galerie et la disjonction
+  couverture/galerie. Le statut et les dates ne sont jamais acceptés depuis le
+  formulaire.
+- `fixtures/projets-portfolio.ts` : huit réalisations, dont quatre sujets
+  publics avec leur photo réelle, deux brouillons et deux archivés. Les
+  compteurs d'usages des médias incluent couvertures et galeries ; l'image
+  `macro-iroko.webp` reste volontairement libre.
+- `repositories/projets-portfolio-en-memoire.ts` : unicité globale du slug,
+  vérification de la section, de la catégorie, des images prêtes et des
+  contenus non archivés, publication, dépublication, archivage doux, et delta
+  d'usages des médias calculé sur des ensembles. Aucune mutation optimiste :
+  l'écran attend la réponse du service.
+- `features/portfolio/*` : capacités dérivées de `peut()`, filtres d'adresse,
+  chargement groupé du référentiel, des médias et des contenus, conversions de
+  formulaire, barre de filtres, table dense, actions de ligne, formulaires de
+  création et d'édition, galerie ordonnée, contenus associés, aperçu éditorial
+  et fiche archivée en lecture seule.
+- Mutualisations : `features/references-editoriales.ts` projette sections et
+  catégories pour les lots 3B et 3C ; `features/medias/choix-couverture.tsx`
+  extrait le choix de couverture ; `components/ui/badge-statut.tsx` et les
+  composants d'état (`Annonce`, `SqueletteFormulaire`, `SqueletteListe`) sont
+  partagés. `selecteur-media` reçoit `exclus`, `titre`, `description` et
+  `messageVide` au lieu de dupliquer un second dialogue.
+- Contrat, navigation et routage : les cinq permissions `portfolio.*` sont
+  ajoutées au catalogue partagé (39 permissions au total), l'entrée Portfolio
+  n'est active qu'avec `portfolio.read`, et les routes
+  `/admin/contenu/portfolio`, `/admin/contenu/portfolio/nouveau` et
+  `/admin/contenu/portfolio/:projetId` sont montées. Le fil d'Ariane des
+  écrans de détail garde le parent cliquable et nomme la page « Détail »,
+  « Nouveau » ou « Nouvelle ».
+
+**Choix structurant : une seule saisie pour créer et modifier (N17).** Le
+portfolio n'a pas de champ immuable comparable au type d'un contenu. Une seule
+`SaisieProjetPortfolio` alimente les deux formulaires ; le serveur ajoute le
+statut et les dates. Le slug suit le titre tant que l'opérateur ne l'a pas
+touché, puis sa décision prime (N18). L'unicité reste globale et vérifiée par
+le magasin, pas par le navigateur.
+
+**Choix : la couverture est exigée pour publier, pas pour enregistrer (N19).**
+Un brouillon peut attendre son image ; une carte publique ne peut pas s'en
+passer. Le bouton de publication de la liste est donc désactivé avec la raison
+affichée, et le formulaire dit ce qui manque sans promettre une publication
+qu'il ne fait pas. La galerie est disjointe de la couverture, ordonnée, sans
+doublon et limitée à douze images (N20). Les contenus associés suivent les
+mêmes règles, avec un plafond de huit et un refus des contenus archivés (N21).
+
+**Choix : le portfolio n'a pas d'ordre manuel (N22).** Une réalisation ne se
+classe pas comme une catégorie : la liste se trie par dernière modification,
+puis par titre. Aucun champ `ordre` n'est inventé. Les filtres — recherche,
+section, catégorie, statut — vivent dans l'adresse et se partagent tels quels.
+
+**Choix : l'archive est un état de lecture (N28).** Un projet archivé reste
+consultable depuis la liste et garde sa fiche ; il ne se modifie plus, ne se
+publie plus et ne se restaure pas dans cette version. Les images ne sont pas
+libérées : la référence subsiste, comme le fera le service.
+
+**Choix : le mock tient les invariants du futur service (N24).** Le magasin
+refuse une couverture ou une image de galerie absente, archivée ou non prête,
+un contenu archivé, une catégorie hors section, un slug déjà pris et une
+publication sans couverture. Le formulaire peut toujours envoyer une référence
+périmée — une image archivée dans un autre onglet — et le service ne le croit
+pas sur parole.
+
+**Rien d'inventé.** Le guide §10.1 ne définit aucun champ SEO pour le
+portfolio : le formulaire n'en ajoute pas (N26). `metadata` reste hors du DTO
+tant qu'aucun schéma typé ne le borne (N27). L'aperçu ne promet pas d'URL
+publique : il montre la carte éditoriale et rappelle que le site public n'est
+pas branché.
+
+**Défauts trouvés :**
+
+1. **Un projet archivé n'était pas consultable depuis la liste.** Le titre
+   était du texte brut et la ligne n'offrait aucune action : la fiche existait
+   mais restait introuvable. → Le titre devient un lien et une action
+   « Consulter » apparaît ; les actions de mutation restent absentes. Un test
+   couvre le lien et l'absence de modification.
+2. **La fiche archivée annonçait « Projet archivé » à la place du titre.** Un
+   opérateur qui ouvre une fiche doit d'abord lire de quel projet il s'agit.
+   → Le titre du projet devient le `h1`, la mention « Projet archivé le … —
+   lecture seule. » passe en description. Le test vérifie le titre et la
+   mention.
+3. **Le texte tertiaire clair ne passait pas 4,5:1 sur toutes les surfaces.**
+   L'audit axe-core a relevé les nœuds concernés ; les jetons
+   `--couleur-encre-2` et `--couleur-encre-3` du thème clair ont été assombris,
+   et `--couleur-encre-3` du thème sombre éclairci. Le test de contraste
+   contrôle désormais 25 paires par thème, `encre-3` compris, au seuil texte.
+4. **Le fil d'Ariane disparaissait sur les écrans de détail.** Le parent
+   n'était plus cliquable et la page courante n'était pas nommée. → Le parent
+   reste un lien, la page courante reçoit « Détail », « Nouveau » ou
+   « Nouvelle ». Les routes de catégories imbriquées restent sans fil
+   d'Ariane, par décision documentée.
+5. **Les paires du cartouche se séparaient sur mobile.** Libellé et valeur
+   pouvaient se retrouver sur deux lignes différentes. → Chaque paire est
+   groupée et se replie ensemble ; un test le vérifie.
+6. **Les titres des contenus associés étaient tronqués sans recours.** → Le
+   titre complet est exposé en `title` et le libellé accessible reste lisible.
+7. **L'ordre des champs était dupliqué entre le domaine et le formulaire.**
+   Une liste `CHAMPS_AFFICHES` recopiait `CHAMPS_SAISIE_PROJET`. → Le
+   formulaire dérive ses champs de la liste du domaine : une seule source, et
+   les raisons de refus suivent le même ordre que l'écran.
+8. **Une couverture référencée mais illisible s'affichait « Sans
+   couverture ».** Cela confondait absence et panne. → La fiche dit
+   « Couverture non consultable ».
+9. **La barre d'action collante laissait voir le contenu au travers.** Le
+   `bg-surface/95` et le flou produisaient un texte fantôme sous les boutons,
+   et la barre n'avait pas de respiration basse. → La barre devient opaque et
+   reçoit `py-3` ; la correction est appliquée aux formulaires 3B et 3C pour
+   que le motif reste unique.
+
+**Vérifications.** `npm run test:admin` : **939 verts (101 fichiers)**, dont
+**181 tests portfolio (20 fichiers)** ; `tsc` 0 erreur, `eslint` 0, `vite build`
+vert (JS 672,82 Ko / gzip 192,80 Ko, CSS 29,39 Ko / gzip 6,78 Ko ; l'alerte
+« chunk > 500 Ko » est antérieure et tient au bundle unique de l'admin). Suite
+racine : **350 verts (74 fichiers)**, dont 11 tests de permissions. Le lot a
+produit **14 captures desktop** en 1440 × 1000 — liste en pleine page, création,
+sélecteur de couverture, sélecteur de galerie, contenus associés, édition et
+fiche archivée, en clair et en sombre — et **4 captures mobile** en 390 × 844
+(liste, tiroir de navigation, création, galerie). Toutes ont été visionnées,
+aucune erreur console n'a été relevée. L'audit axe-core (tags WCAG 2 A/AA) sur
+la liste, la couverture, la galerie, l'édition et la fiche archivée, dans les
+deux thèmes, rend **0 violation sur 10 audits**. Lighthouse, le zoom 200 % et
+une revue clavier exhaustive restent `Skipped` : rien n'a été mesuré sur ces
+points. La table mobile défile horizontalement par conception.
+
+**Règle à retenir :** une fiche archivée reste une fiche : elle garde son
+titre et un chemin de consultation. Et un texte tertiaire reste du texte : il
+doit passer 4,5:1, pas seulement être discret.
+
+| Défaut                                                              | Règle violée                                                     |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Projet archivé sans lien ni action de consultation                  | Un état conservé doit rester atteignable                         |
+| `h1` générique « Projet archivé » à la place du titre               | Une fiche commence par le nom de ce qu'elle montre               |
+| Texte tertiaire sous 4,5:1 en thème clair                           | Le contraste est un seuil, pas une impression                    |
+| Fil d'Ariane absent sur les écrans de détail                        | Le chemin ne doit pas disparaître au moment où il sert           |
+| Libellé et valeur du cartouche séparés sur mobile                   | Une paire d'information se lit ensemble                          |
+| Titre de contenu associé tronqué sans titre complet                 | Une troncature visuelle ne doit pas cacher l'information         |
+| Ordre des champs recopié entre domaine et formulaire                | Une seule source pour une seule décision                         |
+| Couverture illisible annoncée comme absente                         | Absence et panne ne sont pas le même état                        |
+| Barre d'action translucide laissant voir le contenu                 | Un élément qui recouvre doit être lisible comme un élément        |
+
+---
+
+# Phase 4 — Catalogue des plans (lot 4A) + refonte visuelle v2
+
+## Tranche 19 — Stabilisation de la suite, lot 4A complet, design v2 — livrée le 2026-10-30
+
+### Ce qui change
+
+Le back-office sait gérer son premier produit vendu : la liste se filtre par
+l'adresse, le formulaire deux colonnes dérive la référence depuis le titre et
+la fige à l'édition, la couverture et le fichier complet se choisissent dans la
+médiathèque, et la fiche archivée reste consultable. Le lot ferme le premier
+module de la Phase 4 ; Ébénisterie et Immobilier suivent.
+
+La suite de tests a aussi été **restabilisée** : l'optimisation `isolate: false`
+(ajoutée à l'époque des 49 fichiers) polluait l'environnement jsdom partagé
+entre 122 fichiers et faisait échouer des tests au hasard de l'ordre
+d'exécution — 2, puis 4, puis 16 échecs entre trois exécutions identiques.
+L'isolation par fichier est rétablie avec `pool: vmThreads` et `maxWorkers: 4`
+(Vitest 5 : `maxThreads` n'existe plus), et `testTimeout: 20000` reconnaît le
+coût réel des tests d'intégration qui saisissent des formulaires lettre à
+lettre. Deux exécutions consécutives 100 % vertes avant d'écrire une ligne de
+module.
+
+### Architecture du lot 4A
+
+- `domaine/plan.ts` : référence technique (motif majuscules-chiffres-tirets,
+  dérivée du titre, figée après création), types de bâtiment en liste fermée
+  avec libellés, bornes de prix et de mesures, erreurs de saisie champ par
+  champ, refus de publication (archivé, sans titre, sans type, sans prix, sans
+  couverture), filtres et tri (dernière modification, puis titre).
+- `schemas/plan.ts` : DTO avec invariants de statut et `nbVentes` **hors des
+  saisies** — le compteur appartient au domaine commerce. Deux saisies, comme
+  les sections : la création seule porte la référence. `raisonRefusDocument`
+  complète `domaine/media.ts` : le miroir de `raisonRefusImage` pour le
+  fichier complet.
+- `fixtures/plans.ts` : huit plans (4 publiés, 2 brouillons, 2 archivés),
+  couvertures, galerie et fichiers cohérents ; les compteurs d'usages des
+  médias recalculés, vérifiés par test d'intégrité.
+- `repositories/plans-en-memoire.ts` : unicité de la référence (CONFLICT
+  nommant l'occupant), refus d'éditer un archivé, couverture image prête,
+  fichier complet **document** prêt (une image y est refusée), usages des
+  médias ajustés par différence d'ensembles.
+- Contrat `AdminRepository` étendu de six méthodes (`listPlans`, `createPlan`,
+  `updatePlan`, `publishPlan`, `unpublishPlan`, `archivePlan`).
+- `features/plans/*` : capacités, filtres URL, valeurs de formulaire (référence
+  dérivée puis figée, nombres en texte), choix de document, aperçu public,
+  barre de filtres, table dense, actions, formulaire deux colonnes, fiche
+  archivée, trois écrans.
+- Mutualisations : `GalerieImages` (galerie ordonnée générique),
+  `ChoixDocument` (sélecteur de PDF), `formatFcfa`. Le sélecteur de médias
+  reçoit une `nature` pour ne proposer que des PDF au champ fichier.
+- Navigation : entrée `plans.disponible = true`, routes
+  `/admin/catalogue/plans`, `/nouveau` et `/:planId` montées, fil d'Ariane
+  « Accueil › Catalogue › Plans », palette à jour.
+
+### Refonte visuelle v2 — « console blueprint »
+
+Direction : instrument de précision sombre d'abord, un seul accent signal,
+profondeur par élévation et non par décoration. Le cahier §44 demandait de
+réutiliser la palette du site ; le porteur a explicitement donné carte blanche
+pour une direction futuriste, premium et épurée propre au back-office. Les
+écarts sont assumés ici plutôt que laissés implicites :
+
+- **Palette sombre approfondie** : page `#070d18`, surfaces `#0e1626` /
+  `#172238`, encre recalibrée. Les 25 paires × 2 thèmes passent le seuil AA,
+  mesurées par calcul avant écriture, relues par le test de contraste.
+- **Ambiance à deux couches** : grille de points blueprint (28 px, 9-13 %
+  d'encre) et halo d'accent à l'horizon — une lumière de fond, jamais une
+  décoration de composant.
+- **Élévation thématisée** : `--elevation-repos` / `--elevation-haut` par
+  thème ; le sombre gagne une pointe d'accent cyan dans ses ombres.
+- **Bouton primaire « signal »** : face lumineuse dégradée et lueur d'accent,
+  dérivée des jetons d'accent par `color-mix` — la classe `bouton-signal` vit
+  dans la feuille de thème, le composant n'écrit aucune couleur.
+- **Cartouche signature amplifié** : filet d'accent dégradé sur surface
+  teintée (`cartouche-signal`), arrondi — le bandeau se lit comme un bord
+  d'instrument.
+- **Sidebar** : sceau de marque dégradé + « Structura / Back-office » en tête,
+  avatar d'initiales en pied ; l'entrée active porte un rail d'accent et une
+  icône accent. Défaut corrigé au passage : « Tableau de bord » restait actif
+  sur tout le back-office (NavLink racine sans `end`).
+- **Compteurs du tableau de bord** : icône accent, grand chiffre, trait
+  d'accent en tête de tuile, élévation au survol.
+- **Entrée de scène** : chaque écran arrive par une montée de 240 ms
+  (`transform`/`opacity` uniquement), coupée par `prefers-reduced-motion`.
+- **Scrollbars thématisées** et **lueur de focus** (halo d'accent derrière
+  l'anneau).
+
+### Défauts trouvés
+
+1. **La suite entière était devenue instable** (`isolate: false` + 122
+   fichiers) : les tests portfolio échouaient au hasard, à 5 s pile — le
+   timeout par défaut, sous contention CPU de huit workers. → Isolation par
+   fichier rétablie, parallélisme borné, timeout aligné. Un garde-fou qui
+   échoue au hasard est pire qu'un garde-fou absent : il apprend à ne plus
+   lire les rouges.
+2. **Le nom du fichier complet s'écrivait deux fois** (champ + aperçu). L'aperçu
+   montre la carte du visiteur : il dit « Fichier complet fourni », pas le nom
+   interne du PDF — ce nom appartient au champ qui le choisit.
+3. **La description de la galerie disparaissait dès la première image.** Un
+   texte d'aide qui ne sert qu'à l'état vide ne sert à rien : elle est rendue
+   en permanence, le vide garde son appel à l'action.
+4. **Le test de la barre de filtres observait la mauvaise instance** (double
+   rendu dans un même test, callback de la première instance observé, clic sur
+   la seconde). → Le test observe le callback de l'instance cliquée.
+5. **La fiche d'un plan archivé ne disait pas de quel plan il s'agit.** → Le
+   titre ouvre la fiche (règle de la tranche 18), la mention d'archivage la
+   suit ; l'écran, lui, garde un libellé générique pour ne pas l'écrire deux
+   fois.
+6. **Le message d'erreur du prix apparaissait à deux endroits légitimes** (champ
+   + readiness de publication). → `getAllByText`, même convention que le
+   formulaire de projet.
+7. **« Tableau de bord » actif partout** (NavLink racine sans `end`). → `end`
+   sur la seule racine ; les modules gardent le préfixe pour que une fiche de
+   détail laisse son module allumé.
+8. **Le compteur d'usages affiché par la médiathèque ne disait plus la vérité**
+   après recalcul des fixtures : le test suit la donnée réelle, avec le
+   pourquoi écrit.
+
+### Vérifications
+
+- `npm run test:admin` : **1107 verts (122 fichiers)**, deux exécutions
+  consécutives vertes avant livraison.
+- `npm run typecheck` / `npm run lint` / `npm run build` (admin) : 0 erreur.
+- Suite racine : **350 verts (74 fichiers)**, `tsc` racine propre.
+- Contraste : 25 paires × 2 thèmes relues depuis `admin.css`, AA aux seuils
+  texte (4,5:1), graphique (3:1) et séparation (1,25:1).
+- Captures réelles 1440 × 1000 : tableau de bord sombre, liste des plans
+  sombre, création sombre, formulaire clair — toutes visionnées, aucune erreur
+  console. La liste des plans en clair n'a pas été recapturée après la v2 ;
+  elle reste à contrôler.
+
+**Règle à retenir :** une suite instable ne prouve plus rien — on la stabilise
+avant d'écrire la moindre ligne par-dessus. Et une classe composite du thème
+(`bouton-signal`, `cartouche-signal`) vaut mille utilitaires épars : la
+signature reste une seule écriture.
+
+---
+
+## Tranche 21 — Lot 4D : Leads / CRM (cahier §24)
+
+**Ce qui change.** Module Leads complet : domaine, schémas Zod, dépôt mock,
+fixtures, écrans (liste, création, édition), formulaire, actions de ligne,
+barre de filtres, capacités, navigation et routeur. Huit méthodes ajoutées au
+contrat `AdminRepository` (`listLeads`, `createLead`, `updateLead`,
+`qualifierLead`, `depublierLead`, `convertirLead`, `perdreLead`,
+`archiverLead`). Entrée navigation activée, 3 routes montées.
+
+**Décisions structurantes.**
+- Score calculé par le domaine (source + budget), jamais saisi manuellement.
+- Machine à états stricte : NOUVEAU→QUALIFIE→CONVERTI, QUALIFIE→NOUVEAU,
+  tout→PERDU (sauf CONVERTI et PERDU bloqués).
+- Un lead converti ne se modifie plus.
+- Pas de lecture unitaire : l'édition lit la liste et y trouve sa ligne.
+
+**Vérifications.** 33 tests verts (3 fichiers : domaine, schemas, repositories)
+; tous les autres lots inchangés.
+
+**Règle à retenir :** un module CRM suit la même cadence qu'un module
+catalogue — mêmes invariants de référence, même cadence de publication,
+même séparation média/entité.
+
+
+---
+
+## Tranche 22 — Lot 4E : Devis, et remise en état de Leads — livrée le 2026-11-21
+
+**Ce qui change.** Module Devis complet (cahier §25) : domaine et machine à
+états, schémas Zod, magasin en mémoire, fixtures, écrans liste/création/
+édition, fiche close en lecture seule, formulaire deux colonnes, actions de
+ligne, filtres URL, capacités, navigation et routeur. Neuf méthodes ajoutées
+au contrat `AdminRepository` (`listDevis`, `createDevis`, `updateDevis`,
+`qualifierDevis`, `remettreDevisEnRecu`, `commencerDevis`, `accepterDevis`,
+`refuserDevis`, `expirerDevis`). Quatre permissions `devis.*` ajoutées, dont
+`devis.read` accordée au chef de projet.
+
+Le lot répare aussi ce que la tranche 21 n'avait pas stabilisé : l'écran de
+liste des leads était syntaxiquement corrompu ; la saisie exposait `statut` et
+`score` ; `leads.create`, `depublierLead` et `archiverLead` manquaient ; le
+badge éditorial servait à afficher des statuts commerciaux.
+
+**Décisions structurantes.**
+- Le statut d'un devis ne se saisit pas : il se gagne par une transition
+  explicite. Un devis clos ne se modifie plus et s'affiche en lecture seule.
+- L'acceptation fixe le montant final : montant négocié s'il existe, sinon
+  montant estimé. Un devis accepté sans prix serait une acceptation vide.
+- Chaque transition écrit une ligne d'historique bornée aux plus récentes :
+  l'historique est une trace, jamais un champ de formulaire.
+- Le lead associé complète les coordonnées vides, sans écraser une correction
+  manuelle ; le devis garde ses propres coordonnées.
+- Les badges commerciaux sont dédiés (`BadgeStatutLead`, `BadgeStatutDevis`) :
+  un statut de vente n'est pas un statut éditorial.
+
+**Défauts corrigés.**
+1. `ecran-leads.tsx` recollé en deux morceaux incohérents → réécriture complète
+   et typecheck rétabli.
+2. Saisie de lead trop large (`statut`, `score`) → schéma strict, formulaire
+   sans ces champs, tests alignés sur le domaine.
+3. Contrat de leads incomplet → `leads.create` et alias `depublier`/`archiver`
+   ajoutés au magasin.
+4. Fixtures médias incohérentes (macro iroko déclaré utilisé alors qu'aucune
+   composition ne le référence ; bibliothèque déclarée deux fois) → compteurs
+   recalculés depuis les compositions, tests d'intégrité verts.
+5. Test de tri immobilier dépendant de la milliseconde → horloge simulée.
+6. Test de la fiche plan public encore branché sur l'ancien type `Plan` →
+   migré vers `PlanPublic`, typecheck racine propre.
+
+### Vérifications
+
+- `npm test` (admin) : **1391 verts (150 fichiers)**.
+- `npm run typecheck` / `npm run lint` / `npm run build` (admin) : 0 erreur.
+- Suite racine : **356 verts (75 fichiers)**, `tsc` racine 0 erreur.
+- `vite build` vert ; l'alerte « chunk > 500 Ko » reste antérieure (bundle
+  unique de l'admin), elle n'est pas introduite par ce lot.
+
+**Règle à retenir :** un module commercial ne se juge pas à ses champs mais à
+ses transitions. Écrire la machine à états dans le domaine, puis la faire
+consommer par le magasin, le formulaire et les actions de ligne, empêche trois
+vocabulaires de diverger. Et avant d'empiler un lot, on répare la suite : une
+base rouge ne prouve plus rien.

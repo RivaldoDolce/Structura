@@ -79,10 +79,13 @@ Le projet entre dans la mise en œuvre de la V3 structurée en 7 lots (Lots 0 à
 - **Lot 6** : Progressive enhancement (View Transitions facultatives).
 
   Le tunnel `/devis` reste public : le réserver aux connectés tuerait la conversion.
-- **Pages** : accueil, `/plans` + `/plans/[reference]`, `/portfolio` + `/portfolio/[slug]`,
-  `/ingenierie`, `/ebenisterie`, `/immobilier`, `/a-propos`, `/contact`, `/devis`, légal
-  (mentions, CGV, confidentialité), `not-found.tsx`, `error.tsx`. Données de démonstration
-  isolées dans `src/frontend/data/`, tests des pages dans `src/frontend/app-tests/`.
+- **Pages** : accueil, `/plans` + `/plans/[reference]` (lus depuis le magasin
+  public `@/lib/data/magasin-public`), `/portfolio` + `/portfolio/[slug]` (lus
+  depuis le magasin public), `/ingenierie`, `/ebenisterie`, `/immobilier`,
+  `/a-propos`, `/contact`, `/devis`, légal (mentions, CGV, confidentialité),
+  `not-found.tsx`, `error.tsx`. Projection publique en cours : `/plans` et
+  `/portfolio` basculés sur le magasin admin, `/immobilier` et `/ebenisterie`
+  utilisent encore les données statiques de `src/frontend/data/`.
 - **Hero GSAP + SEO (chantier E)** : `PlanDessin` (isométrie SVG statique sans JS, ~30 tracés
   `data-trace`) rejoué au scroll par `HeroScenario` (`import()` GSAP + ScrollTrigger, scrub,
   parallax 3 couches 0.94/1.0/1.06, coupé sous 768 px et en mouvement réduit). SEO :

@@ -593,7 +593,24 @@ Intégration
 
 - **2B** : création et édition d'une section (deux colonnes, aperçu public, onglets) — les actions « Modifier » et « Prévisualiser » du §15.1 en dépendent.
 
-### Lot 2B — Début des travaux
+### Lot 2C — Arbre des catégories par section (à faire, TDD d'abord)
+
+Architecture retenue avec l'opérateur : **arbre par section**, fidèle au
+cahier §16 — route `/structure/sections/:sectionId/categories`, sélecteur
+de section en tête d'écran, entrée « Catégories » de la navigation globale
+redirigée vers la première section lue.
+
+| Tâche                                            | Statut                | Fichiers/Notes                                                             |
+| ------------------------------------------------ | --------------------- | -------------------------------------------------------------------------- |
+| Mise à jour du plan                              | **En cours**          | `plan_backoffice.md` § présent                                             |
+| Schémas : `schemas/categorie.ts`                 | À faire (d'abord)     | `Categorie`, `SaisieCategorie`, `SaisieCreationCategorie`, tests Zod        |
+| Domaine : `domaine/categories.ts`                | À faire               | Arbre pur, cycle interdit, profondeur max 2, `erreursSaisie` par champ      |
+| Magasin : `repositories/categories-en-memoire.ts` | À faire              | Unicités slug/position par parent, REFUSE archivée, tests                   |
+| Contrat : `admin-repository.ts`                  | À étendre             | `listCategories`, `create/move/publish…`, avec l'écran qui les consomme     |
+| Fixtures : `fixtures/categories.ts`              | À faire               | Arbre de démo par section (3 + 2 + 0), lues par le mock uniquement          |
+| Écran : `features/categories/`                   | À faire               | Arbre premium, création, déplacement, publication, garde `categories.read`  |
+| Navigation + routeur                             | À faire               | Route `:sectionId/categories`, entrée globale redirigée                    |
+| Vérifications lot 2C                             | À faire               | Tests verts, tsc 0, eslint 0, build vert, docs à jour                       |
 
 | Tâche                                     | Statut              | Fichiers/Notes                                                            |
 | ----------------------------------------- | ------------------- | ------------------------------------------------------------------------- |
@@ -677,3 +694,692 @@ dépôt    : création -> brouillon, ordre max + 1, code et slug uniques (CONFLI
            enregistrement -> annonce + retour à la liste, permissions,
            confirmation avant de quitter un formulaire modifié
 ```
+
+
+---
+
+# Phase 3 — Media & Content Engine
+
+## 20. Cadrage de la phase 3
+
+La Phase 3 installe la gestion des actifs multimédias et des contenus éditoriaux génériques :
+
+1. **Lot 3A — Médiathèque (`/contenu/medias`)** :
+   - DTO et schéma `MediaAsset` conformes aux spécifications du cahier (§7) : `id`, `storageKey`, `publicUrl`, `nomFichier`, `mimeType`, `tailleOctets`, `largeur`, `hauteur`, `altText`, `titre`, `legende`, `dossier`, `pointFocalX`, `pointFocalY`, `statut` (`PENDING`, `READY`, `ARCHIVED`).
+   - Règles métier pures : validation des types MIME autorisés (images JPEG/PNG/WebP/AVIF/SVG, documents PDF), limites de taille (10 Mo pour images, 25 Mo pour documents), formatage lisible de la taille (`formatOctets`), validation des points focaux (pourcentages normalisés entre 0 et 1).
+   - Magasin en mémoire (`MockAdminRepository`) étendu : `listMedias(filtres)`, `getMedia(id)`, `uploadMedia(saisie)`, `updateMedia(id, saisie)`, `deleteMedia(id)`.
+   - Écran Médiathèque dense :
+     - Cartouche technique : total médias, quota consommé, formats supportés.
+     - Barre de filtre : recherche textuelle par nom/altText, filtre par dossier, filtre par type MIME (Tous, Images, Documents).
+     - Grille d'actifs avec cartes compactes : miniature optimisée, nom, dimensions, taille, badge statut, point focal visuel.
+     - Tiroir d'upload accessible (drag & drop accessible, sélection multiple ou unitaire, saisie obligatoire de texte alternatif pour l'accessibilité RGAA, indication de dossier).
+     - Modale d'édition des métadonnées (titre, alt, légende, ajustement point focal X/Y).
+     - Confirmation de suppression protégeant contre la suppression accidentelle.
+
+2. **Lot 3B — Moteur de contenus génériques (`/contenus`)** :
+   - DTO et schéma `ContentEntry` conformes au cahier (§8).
+   - Typologie fermée : `PRESENTATION`, `SERVICE`, `ARTICLE`, `GALERIE`, `RICH_TEXT`, `FAQ`, `TEMOIGNAGE`.
+   - Table dense avec filtres par section, catégorie et statut (BROUILLON, PUBLIE, ARCHIVE).
+   - Formulaire d'édition à deux colonnes avec aperçu en temps réel et sélecteur de média intégré relié à la médiathèque.
+
+3. **Lot 3C — Portfolio (`/contenu/portfolio`)** :
+   - DTO `ProjetPortfolio`, invariants de publication et archivage doux.
+   - Liste filtrable, création et édition, couverture et galerie ordonnée, contenus associés.
+   - Permissions `portfolio.*`, navigation et palette filtrées ; le chef de projet reste en lecture.
+
+---
+
+# Phase 3 — Médiathèque (lot 3A)
+
+## 21. Cadrage du lot
+
+Premier écran de la Phase 3 : la médiathèque (`/contenu/medias`). C'est la
+source canonique des médias administrables (cahier §7 et §19), et la
+dépendance directe du lot 3B (couverture d'un contenu) comme du lot 2B
+(couverture d'une section, refusée faute de médiathèque).
+
+### Ce que le lot livre, et ce qu'il ne prétend pas
+
+| Livré                                                                                   | Non livré, et pourquoi                                                                                                                    |
+| --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| DTO `MediaAsset`, schémas Zod d'import et d'édition                                     | Upload signé R2, `PENDING → READY` par le serveur : c'est la Phase 6 (§19), il n'existe aucun stockage à qui parler.                       |
+| Règles métier pures : types MIME, limites de taille, formatage, point focal, alt requis | Suppression physique : réservée à `SUPER_ADMIN` après vérification d'usage (§38) ; ici la suppression est douce.                           |
+| Magasin en mémoire + contrat `AdminRepository` étendu                                   | Variantes optimisées, `blurDataUrl`, checksum : produits par le pipeline média serveur.                                                   |
+| Écran dense : cartouche, filtres profonds, grille, tiroir d'import, édition, suppression | Sélecteur de média réutilisable (« media-picker ») : il arrive avec l'écran qui l'ouvre (3B), pas avec une décoration d'avance.            |
+| Aperçu réel des images de démonstration                                                 | Aperçu d'un fichier fraîchement importé : le fichier n'existe que dans la session ; la carte le dit par sa planche technique, sans mentir. |
+
+### Décisions verrouillées
+
+| #   | Décision                                                                                                   | Raison                                                                                                                                                                                             |
+| --- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M1  | Import **par lot atomique** : un fichier refusé refuse le lot entier, en le nommant                             | Un import à moitié réussi laisse l'opérateur devant une grille qui ne correspond pas à ce qu'il a déposé. Même logique que `reorderSections` (B2).                                                  |
+| M2  | Texte alternatif **obligatoire pour une image**, facultatif pour un document                                 | RGAA : une image informative sans alternative est un défaut, pas une préférence. Le champ est pré-rempli depuis le nom du fichier et reste éditable — une proposition n'est pas une invention.      |
+| M3  | Les dimensions sont **lues réellement** (décodage de l'image), `null` pour un document                       | Une dimension inventée se propagerait jusqu'au site public. Le document n'a pas de dimension intrinsèque : `null` est un état, pas un trou.                                                          |
+| M4  | Filtres **dans l'URL** (recherche, type, dossier)                                                            | Un filtre non partageable oblige à rejouer un tri à la main à chaque visite (deep link, §Track A).                                                                                                   |
+| M5  | Vide filtré **distinct** du vide global                                                                      | « Aucun média » et « aucun média ne correspond à ce filtre » n'appellent pas la même action : importer contre réinitialiser.                                                                        |
+| M6  | La suppression est un **archivage doux**, refusé tant que le média est utilisé, avec le compte               | Le back-office doit savoir où un fichier est utilisé avant de le retirer (§38) ; un refus sec sans nombre ne se vérifie pas.                                                                        |
+| M7  | Le **cartouche technique** est construit ici et devient la signature des écrans de données                  | Le plan §9 l'annonce depuis le premier lot et il n'existait pas. Il est extrait en `components/ui/cartouche.tsx` : une seule signature, réutilisable, jamais dupliquée.                              |
+| M8  | Aucune action destructive sans confirmation, aucune confirmation sur une action réversible                   | §20 du pack : la conséquence est énoncée, la portée chiffrée. Archiver un média se confirme ; enregistrer une légende ne se confirme pas.                                                           |
+| M9  | Les jeux de démonstration sont des **photos réelles du site**, copiées dans `apps/admin/public/demo-medias`  | Une grille de rectangles gris ne dit rien de la densité, du cadrage ni du point focal. Ce sont des actifs de démonstration (README dédié), remplacés par le stockage réel en Phase 6.                 |
+| M10 | Ordre d'affichage fixe : import le plus récent d'abord, nom en départage                                      | Une grille qui se réordonne à chaque visite oblige l'opérateur à relire toute la page (même règle que la file du tableau de bord).                                                                  |
+
+### Architecture des fichiers
+
+```text
+apps/admin/src/
+├── domaine/media.ts                      # règles pures : types, tailles, format, point focal
+├── schemas/media.ts                      # DTO + saisies Zod
+├── repositories/medias-en-memoire.ts     # magasin + refus (erreurs typées)
+├── fixtures/medias.ts                    # actifs de démonstration (lus par le seul mock)
+├── public/demo-medias/                   # photos réelles de démonstration + README
+└── features/medias/
+    ├── ecran-medias.tsx                  # écran : cartouche, filtres, grille, états
+    ├── barre-filtres.tsx                 # recherche + type + dossier, écrits dans l'URL
+    ├── grille-medias.tsx                 # grille + squelettes + cartes
+    ├── carte-media.tsx                   # carte : vignette, métadonnées, actions
+    ├── vignette-media.tsx                # image ou planche technique (sans URL)
+    ├── tiroir-import.tsx                 # dépôt de fichiers, alt obligatoire
+    ├── dialogue-edition-media.tsx        # métadonnées + point focal
+    ├── use-medias-ecran.ts               # machine d'états + actions
+    ├── capacites.ts                      # media.read / upload / update / delete
+    ├── filtres-url.ts                    # lecture/écriture des filtres (pur, testé)
+    └── preparation-import.ts             # fichier déposé → saisie validée (pur, testé)
+```
+
+Aucune couleur, aucun rayon, aucune durée hors jetons : la planche technique
+et la grille se composent avec `surface-2`, `ligne`, `bordure` et `accent`.
+
+### Contrat repository (ajouté avec l'écran qui le consomme)
+
+```text
+listMedias(filtres?)          : MediaAsset[]
+importMedias(saisies)         : MediaAsset[]   (lot atomique)
+updateMedia(id, saisie)       : MediaAsset
+archiveMedia(id)              : MediaAsset
+```
+
+### Matrice d'états de l'écran
+
+| État         | Rendu                                                                       |
+| ------------ | --------------------------------------------------------------------------- |
+| chargement   | squelettes de cartes calés sur la grille finale                             |
+| succès       | cartouche + filtres + grille                                                |
+| vide global  | « Aucun média » + raison + action « Importer des fichiers » (si permise)    |
+| vide filtré  | « Aucun média ne correspond » + « Réinitialiser les filtres »                |
+| erreur       | cause + « Réessayer »                                                       |
+| interdit     | page de permissions motivée, sans bouton Réessayer                          |
+| import       | tiroir accessible : dépôt, contrôle fichier par fichier, refus nommés        |
+| confirmation | archivage : conséquence, nombre d'utilisations, sortie possible              |
+
+### Plan de tests (écrits d'abord)
+
+```text
+Domaine     : MIME autorisés/refusés, taille par nature, formatage d'octets,
+              libellé de format, point focal borné, alt requis, refus d'archivage
+Schémas     : DTO (statut inconnu, taille négative, focal hors bornes),
+              saisie d'import, saisie d'édition
+Magasin     : tri, filtres, import atomique, clé unique, refus d'édition d'archive,
+              refus d'archivage d'un média utilisé, archivage doux
+Dépôt mock  : les quatre méthodes traversent le même contrat que l'API
+Écran       : rendu, filtres depuis l'URL, vide filtré, interdit, import refusé,
+              édition, archivage confirmé, annonces en région unique
+Composants  : carte (statut écrit), tiroir (alt obligatoire, refus nommé),
+              dialogue d'édition (préremplissage, point focal)
+Navigation  : entrée « Médiathèque » livrée, route montée, fil d'Ariane
+Non-régression : suite admin complète, `tsc`, `eslint`, `vite build`, suite racine
+```
+
+### Definition of Done du lot 3A — **livré le 2026-10-18**
+
+- [x] `npm test` (admin) : 100 % vert, tests écrits avant le code — **571 tests / 61 fichiers**.
+- [x] `npm run typecheck`, `npm run lint`, `npm run build` : zéro erreur.
+- [x] Grille, filtres profonds, tiroir d'import, édition et archivage fonctionnels sur le mock.
+- [x] Alt requis pour toute image, à l'import comme à l'édition.
+- [x] Archivage refusé avec le nombre d'utilisations quand le média est utilisé.
+- [x] Cartouche technique présent et réutilisable (`components/ui/cartouche.tsx`).
+- [x] Navigation et fil d'Ariane à jour ; aucun module marqué livré sans route montée.
+- [x] `Progression/etat_backoffice.md` et `evolution_backoffice.md` mis à jour.
+
+---
+
+# Phase 3 — Moteur de contenus (lot 3B)
+
+## 22. Cadrage du lot
+
+Deuxième écran de la Phase 3 : les contenus génériques (`/contenus`). Sources :
+cahier §8 (modèle `ContentEntry`, typologie fermée), §18 (éditeur) et §15.2
+(écran à deux colonnes). Le lot consomme la médiathèque livrée en 3A — c'est le
+premier consommateur du sélecteur de média — et rend **réels** les compteurs
+`nbContenus` que les écrans Sections et Catégories affichent depuis la Phase 2.
+
+### Ce que le lot livre, et ce qu'il ne prétend pas
+
+| Livré                                                                                          | Non livré, et pourquoi                                                                                                                                                                            |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DTO `ContentEntry` conforme au cahier §8 (champs scalaires), schémas Zod de saisie et de filtres | `metadata` et `creeParId` : aucun écran ne les lit ni ne les écrit ; le cahier exige un schéma Zod **par type** avant tout usage de `metadata`, et l'auteur n'est affichable qu'avec le module Utilisateurs. Un champ JSON libre serait exactement le page-builder interdit (§8). |
+| Typologie fermée des sept types, libellés et descriptions                                       | Champs propres à un type (galerie ordonnée, paires question/réponse) : ils arriveront avec le schéma de `metadata` du type, pas avant.                                                             |
+| Table dense : recherche, section, catégorie, type, statut — filtres dans l'URL                    | Pagination : le mock rend tout ; le service la recevra avec la Phase 6.                                                                                                                           |
+| Formulaire deux colonnes avec aperçu vivant (carte publique + référencement)                     | Éditeur WYSIWYG : le HTML libre n'est pas proposé ; `contenu` reste une zone de texte, l'assainissement est serveur (§ « contenus riches »).                                                     |
+| Sélecteur de couverture relié à la médiathèque (images prêtes uniquement)                        | Galerie multi-médias (`ContentEntryMedia`, §7) : elle demande la jointure serveur et un ordonnancement, hors de ce lot.                                                                            |
+| Publication, dépublication et archivage explicites, avec confirmation et annonces                 | Restauration d'archive, historique et journal d'audit : constantes des lots précédents (Phase 6).                                                                                                 |
+| Compteurs `nbContenus` des sections et catégories recalculés à la lecture                         | Autres compteurs du tableau de bord : ils restent des valeurs de démonstration tant que le service ne les calcule pas.                                                                            |
+
+### Décisions verrouillées
+
+| #   | Décision                                                                                                                                     | Raison                                                                                                                                                                                                                                     |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| N1  | Typologie **fermée** dans le domaine (sept types), refusée à la frontière Zod                                                                  | Un type libre rendrait impossible tout rendu public prévisible ; la liste est une donnée du domaine, pas une décoration de sélecteur.                                                                                                        |
+| N2  | `metadata` et `creeParId` **absents du DTO admin**                                                                                            | Le contrat s'étend avec l'écran qui le consomme : un conteneur JSON que personne ne lit serait de la dette, et le cahier interdit de l'ouvrir sans schéma par type.                                                                          |
+| N3  | Statut tri-valué `BROUILLON` / `PUBLIE` / `ARCHIVE` avec invariants portés par le schéma                                                       | `PUBLIE ⇔ publieLe` et `ARCHIVE ⇔ supprimeLe` : un statut sans sa date, ou une date sans son statut, est un état que l'écran ne saurait pas décrire. La création naît toujours brouillon.                                                   |
+| N4  | Le **type est figé après création** ; section et catégorie restent modifiables                                                                | Le type décide de la forme publique (et, demain, du schéma de `metadata`) ; le rangement éditorial, lui, se corrige sans casser le contenu.                                                                                                  |
+| N5  | Unicité **`(sectionId, slug)`** : deux sections peuvent porter la même adresse                                                                 | C'est la contrainte du cahier (§8). Le refus nomme le contenu occupant, sinon l'opérateur cherche à l'aveugle.                                                                                                                              |
+| N6  | Couverture **facultative**, et seulement une **image non archivée**                                                                           | Un PDF ne s'affiche pas comme une couverture ; un média archivé n'est plus publiable. Le sélecteur n'offre donc que des images prêtes.                                                                                                       |
+| N7  | Toute pose/retrait de couverture **ajuste `nbUtilisations`** (+1 / −1) via le dépôt                                                            | §7 : le back-office doit savoir où un fichier est utilisé. Archiver un contenu ne libère pas sa couverture (la référence subsiste, la ligne reste consultable) ; l'archivage d'un média utilisé devient réellement refusé avec son compte. |
+| N8  | Filtres **profonds** : recherche, section, catégorie, type, statut dans l'URL                                                                  | Un filtre non partageable oblige à rejouer une sélection à chaque visite (même règle que M4). La catégorie est **en cascade** : une catégorie sans section est ignorée à la lecture, elle appartient à une section.                           |
+| N9  | **Publication depuis la liste uniquement**                                                                                                     | On ne publie que ce qui est enregistré : un formulaire modifié publierait une version que l'aperçu ne montre pas. Le formulaire affiche le statut et renvoie à la liste.                                                                     |
+| N10 | Tri : **dernière modification d'abord**, titre en départage                                                                                    | `ContentEntry` n'a pas de champ `ordre` (cahier §8) : pas de réordonnancement. La file se lit comme une file de travail.                                                                                                                     |
+| N11 | Le **sélecteur de média** est un dialogue de la médiathèque, réutilisable, remonté à la demande                                                | Premier consommateur du « media-picker » annoncé en 3A ; il ne charge rien tant qu'il est fermé, et reçoit les médias lus une fois par l'écran.                                                                                              |
+| N12 | Création → liste **complète** ; édition → liste avec les **filtres d'origine**                                                                 | Un brouillon invisible derrière un filtre ferait croire à un échec ; à l'inverse, revenir d'une édition doit retrouver la file qu'on venait de quitter (les liens d'édition transportent la requête).                                        |
+| N13 | Le **référentiel** sections + catégories est chargé une fois par écran, hors des DTO                                                          | Le DTO reste celui du cahier (pas de `sectionNom` inventé) ; la cascade catégorie est instantanée. Le chargeur partagé changera seul quand le service exposera un arbre unique.                                                               |
+| N14 | Les compteurs **`nbContenus`** des sections et catégories sont **recalculés à la lecture**                                                     | Un compteur figé mentirait dès la première création. Les fixtures sont écrites pour que l'état initial soit identique (6 / 4 / 2 ; 3 / 2 / 1 / 0 ; 4 / 0).                                                                                    |
+| N15 | L'aperçu affiche une **carte publique** et un bloc de référencement, sans URL inventée                                                         | Aucune route publique ne sert encore ces contenus : afficher `/section/slug` serait une promesse que le site ne tient pas. Le cartouche le dit.                                                                                                |
+
+### Architecture des fichiers
+
+```text
+apps/admin/src/
+├── domaine/contenu.ts                     # types, statuts, longueurs, slug, filtres, tri, publication
+├── schemas/contenu.ts                     # DTO + saisies + filtres Zod
+├── repositories/contenus-en-memoire.ts    # magasin + refus typés + usages des couvertures
+├── fixtures/contenus.ts                   # douze contenus de démonstration (lus par le seul mock)
+└── features/contenus/
+    ├── ecran-contenus.tsx                 # liste : cartouche, filtres, table, états
+    ├── barre-filtres.tsx                  # recherche + section + catégorie + type + statut
+    ├── table-contenus.tsx                 # table dense + statut écrit + liens d'édition
+    ├── actions-contenu.tsx                # publier / dépublier / archiver (confirmations)
+    ├── filtres-url.ts                     # lecture/écriture des filtres (pur, testé)
+    ├── use-contenus-ecran.ts              # machine d'états + mutations, jamais optimiste
+    ├── capacites.ts                       # content.read / create / update / publish / archive
+    ├── references.ts                      # chargeur sections + catégories par section
+    ├── ecran-contenu-nouvelle.tsx         # création → brouillon, retour liste complète
+    ├── ecran-contenu-edition.tsx          # édition, type figé, retour avec filtres
+    ├── formulaire-contenu.tsx             # deux colonnes : saisie + aperçu vivant
+    ├── apercu-contenu.tsx                 # carte publique + bloc référencement
+    ├── choix-couverture.tsx               # champ couverture : aperçu, sélecteur, retrait
+    ├── valeurs-formulaire-contenu.ts      # valeurs frappées → saisies + aperçu (pur, testé)
+    └── __tests__/                         # liste, formulaire, écrans, filtres, valeurs
+
+apps/admin/src/features/medias/
+└── selecteur-media.tsx                    # dialogue réutilisable (images prêtes, recherche)
+```
+
+### Contrat repository (ajouté avec l'écran qui le consomme)
+
+```text
+listContenus()                 : Contenu[]
+createContenu(saisie)          : Contenu    (toujours BROUILLON)
+updateContenu(id, saisie)      : Contenu
+publishContenu(id)             : Contenu
+unpublishContenu(id)           : Contenu
+archiveContenu(id)             : Contenu
+```
+
+Les règles inter-entités (section connue, catégorie de la section, couverture
+existante/image/non archivée) sont vérifiées par le dépôt — le service les
+vérifiera par clés étrangères. Le magasin reçoit ces vérifications sous forme
+de dépendances injectées, pour rester testable seul.
+
+### Règles métier du domaine
+
+- **Publication** : refusée si le contenu est archivé, sans titre, sans slug
+  valide ou sans section ; refusée si déjà publié (conflit, pas succès muet).
+- **Dépublication** : réservée à un contenu publié ; efface `publieLe`.
+- **Archivage** : doux et définitif dans cette version ; efface `publieLe`,
+  horodate `supprimeLe`, interdit toute modification ultérieure.
+- **Édition** : refusée sur un contenu archivé ; ré-unicité du slug dans la
+  section d'arrivée si le contenu change de section.
+- **Couverture** : média existant, `image/*`, non archivé ; le retrait remet
+  `couvertureMediaId` à `null` et libère un usage.
+
+### Matrice d'états de l'écran
+
+| État         | Rendu                                                                          |
+| ------------ | ------------------------------------------------------------------------------ |
+| chargement   | squelettes de lignes calés sur la table finale                                 |
+| succès       | cartouche + filtres + table                                                    |
+| vide global  | « Aucun contenu » + raison + action « Créer un contenu » (si permise)          |
+| vide filtré  | « Aucun contenu ne correspond » + « Réinitialiser les filtres »                 |
+| erreur       | cause + « Réessayer »                                                          |
+| interdit     | page de permissions motivée, sans bouton Réessayer                             |
+| confirmation | archivage : conséquence (sort du site, reste consultable, plus modifiable)     |
+| annonces     | région `role="status"` unique ; un refus de service s'y dit, sans optimisme    |
+
+### Plan de tests (écrits d'abord)
+
+```text
+Domaine     : typologie complète et libellés, slug dérivé du titre, erreurs par champ
+              (titre, slug, extrait, contenu, SEO), refus de publication (archivé,
+              titre, slug, section), filtres (recherche sans accents, section,
+              catégorie, type, statut, combinés), tri (MAJ desc, titre en départage)
+Schémas     : DTO (type/statut inconnus, PUBLIE sans date, ARCHIVE sans date, date sur
+              un brouillon, identifiants invalides), saisie de création, saisie
+              d'édition (type absent), filtres
+Magasin     : création brouillon, unicité (section, slug) à la création et à
+              l'édition, références (section inconnue, catégorie d'une autre section,
+              couverture inconnue / non image / archivée), édition d'un archivé
+              refusée, publication (archivé, sans titre, double), dépublication,
+              archivage, usages média (+1/−1, pas de libération à l'archivage), tri
+Dépôt mock  : les six méthodes, recomposition des compteurs sections et catégories,
+              intégrité des fixtures (chaque référence existe), refus propagés
+Écran liste : rendu, filtres depuis l'URL, cascade catégorie, vide global/filtré,
+              interdit, actions permises seulement, publier/dépublier/archiver
+              confirmés, annonces, liens d'édition qui transportent les filtres
+Formulaire  : slug dérivé tant que non touché, type figé en édition, cascade
+              section → catégorie avec réinitialisation, erreurs locales, aperçu
+              vivant (titre, extrait, couverture, référencement), compteurs
+Sélecteur   : images non archivées seulement, recherche, sélection, retrait,
+              état vide, lecture média non permise
+Écrans      : création → liste complète, édition → liste filtrée, préremplissage,
+              conflit de slug remonté dans le formulaire, confirmation avant de quitter
+Navigation  : entrée « Contenus » livrée, route montée, fil d'Ariane
+Non-régression : suite admin complète, `tsc`, `eslint`, `vite build`, suite racine
+```
+
+### Definition of Done du lot 3B — **livré le 2026-10-24**
+
+- [x] `npm test` (admin) : 100 % vert, tests écrits avant le code — **751 tests, 81 fichiers**.
+- [x] `npm run typecheck`, `npm run lint`, `npm run build` : zéro erreur.
+- [x] Liste, filtres profonds, création, édition, publication et archivage fonctionnels sur le mock.
+- [x] Couverture choisie dans la médiathèque, usages des médias tenus à jour.
+- [x] Compteurs `nbContenus` des sections et catégories cohérents après création.
+- [x] Navigation et fil d'Ariane à jour ; aucun module marqué livré sans route montée.
+- [x] Rendu réel contrôlé (captures) et `Progression/etat_backoffice.md` + `evolution_backoffice.md` mis à jour.
+
+---
+
+## 23. Lot 3C — Portfolio
+
+> Cadré le 2026-10-24, avant tout code. Cahier de référence :
+> `docs/Guide/STRUCTURA_BACKOFFICE_IMPLEMENTATION.md` §10.1 et §23.
+> Suite de la Phase 3 après les lots 3A (médiathèque) et 3B (contenus).
+>
+> **Livré et vérifié le 2026-10-26.** Suite admin : 939 tests (101 fichiers),
+> dont 181 tests portfolio (20 fichiers) ; 11 tests de permissions côté racine.
+> `tsc`, `eslint` et `vite build` verts. Captures clair/sombre et audit
+> axe-core : 0 violation sur 5 écrans × 2 thèmes, aucune erreur console.
+
+### 23.1 Périmètre
+
+Le lot livre la gestion complète des réalisations du portfolio dans le
+back-office : liste filtrable, création, édition, couverture, galerie ordonnée,
+contenus associés, publication et archivage. Il ne branche toujours pas le site
+public : la projection Next.js reste un lot ultérieur, et l'interface l'écrit.
+
+Le portfolio public actuel est statique dans `src/frontend/data/portfolio.ts`.
+Le modèle `ProjetPortfolio` est donc introduit côté admin, avec un dépôt mock
+qui tient les mêmes invariants que le futur service. Aucun fichier du site
+public n'est modifié dans ce lot.
+
+### 23.2 Décisions structurantes
+
+- **N16 — La morphologie publique est une référence, pas un moteur de
+  composition.** L'admin gère des champs et des médias ; il ne propose ni HTML
+  libre ni page-builder. L'aperçu montre la carte éditoriale (couverture,
+  titre, résumé, faits, galerie) et dit que le site public n'est pas branché.
+- **N17 — Une seule saisie pour créer et modifier.** Le portfolio n'a pas de
+  champ immuable comparable au `type` d'un contenu : `SaisieProjetPortfolio`
+  sert aux deux opérations. Le service possède le statut et les dates.
+- **N18 — Le slug est unique globalement.** L'adresse publique est
+  `/portfolio/[slug]`, pas une adresse par section. Le magasin refuse un slug
+  déjà pris et nomme le projet occupant. Le slug suit le titre tant que
+  l'opérateur ne l'a pas corrigé.
+- **N19 — La couverture est requise pour publier, facultative pour enregistrer.**
+  Une carte de portfolio sans image n'est pas publiable ; un brouillon peut
+  exister sans couverture. Le bouton Publier est désactivé avec son motif.
+- **N20 — Galerie et couverture sont disjointes.** La couverture illustre la
+  carte et l'en-tête de fiche ; la galerie est une sélection ordonnée d'images
+  supplémentaires. Le schéma et le magasin refusent une couverture présente
+  dans la galerie, les doublons et plus de 12 images. Les usages médias
+  comptent les deux.
+- **N21 — Les contenus associés sont une projection, pas un nouveau type de
+  contenu.** Le DTO porte `contenusAssocies: string[]` (identifiants ordonnés,
+  maximum 8). Le magasin refuse un contenu inconnu ou archivé. L'écran projette
+  les titres depuis la liste des contenus ; le service utilisera une table de
+  liaison.
+- **N22 — La liste est une file de travail, pas un ordonnanceur.** Tri par
+  `misAJourLe` décroissant puis titre. Filtres dans l'URL : recherche (titre,
+  résumé, localisation, slug), section, catégorie, statut. Cascade
+  section → catégorie appliquée à la lecture de l'URL. Aucun champ `ordre`
+  n'est inventé.
+- **N23 — Les permissions sont explicites.** Le catalogue partagé reçoit
+  `portfolio.read`, `portfolio.create`, `portfolio.update`, `portfolio.publish`
+  et `portfolio.archive`. `CHEF_DE_PROJET` ne reçoit que `portfolio.read` ;
+  `ADMIN` reçoit tout sauf `users.manageRoles` ; `SUPER_ADMIN` tout ;
+  `CLIENT` rien. L'entrée de navigation passe de `permission: null` à
+  `portfolio.read` et devient disponible. C'est une extension assumée du
+  §28.1, décidée avec le module qui la consomme — pas une permission inventée
+  pour contourner une absence.
+- **N24 — Le mock tient les invariants du futur service.** Validation des
+  références, unicité du slug, publication, archivage, refus d'édition d'un
+  archivé, diff des usages médias. Aucune mutation optimiste : la ligne affichée
+  est la réponse du dépôt.
+- **N25 — Les fixtures restent vraies.** Huit projets, dont quatre réalisations
+  du site public dont la médiathèque possède la photo réelle ; quatre lignes
+  exercent les états brouillon et archivé. Toutes les couvertures et images de
+  galerie sont des images `READY` non archivées, les catégories appartiennent à
+  leur section, les contenus associés existent et ne sont pas archivés. Les
+  compteurs d'usages des médias sont ajustés ; un test vérifie qu'aucune
+  référence n'est oubliée.
+- **N26 — Pas de champs SEO inventés.** Le guide §10.1 ne définit pas de
+  `seoTitre`/`seoDescription` pour `PortfolioProject`. Le formulaire ne les
+  invente pas. La projection utilisera le titre, le résumé et la description
+  avec les règles du site public ; un lot ultérieur pourra ajouter des champs
+  dédiés avec leur schéma.
+- **N27 — `metadata` reste hors du DTO.** Le guide le liste comme un conteneur
+  borné et typé ; aucun schéma de métadonnées portfolio n'existe. L'ouvrir
+  maintenant promettrait une forme que le service ne saurait pas valider.
+- **N28 — Archivage doux, sans restauration.** Un projet archivé reste
+  consultable dans la liste (filtre « Archivés ») et dans l'écran d'édition,
+  mais ne se modifie plus et ne se publie plus. La confirmation dit ce qui est
+  vrai ; aucune promesse de restauration.
+
+### 23.3 Modèle et frontières
+
+```text
+ProjetPortfolio
+  id, titre, slug, resume, description, localisation, annee, surface
+  sectionId, categorieId, couvertureMediaId
+  galerie: string[]            # identifiants de médias, ordonnés, disjoints de la couverture
+  contenusAssocies: string[]   # identifiants de contenus, ordonnés
+  statut, publieLe, creeLe, misAJourLe, supprimeLe
+```
+
+- `annee` est un entier 1900–2100 ou `null` ; `surface` est une chaîne
+  d'affichage (« 340 m² ») ou `null`, jamais un nombre inventé.
+- `resume` et `localisation` sont requis : la carte publique ne peut pas être
+  muette sur ce qu'elle montre et où.
+- `description` est un texte brut facultatif, assaini côté serveur plus tard.
+- Invariants du DTO : `PUBLIE ⇔ publieLe`, `ARCHIVE ⇔ supprimeLe`,
+  `PUBLIE ⇒ couvertureMediaId ≠ null`, galerie sans doublon et sans couverture,
+  contenus associés sans doublon.
+
+### 23.4 Architecture des fichiers
+
+```text
+apps/admin/src/
+├── domaine/portfolio.ts                    # règles pures, filtres, tri, publication
+├── schemas/portfolio.ts                    # DTO, saisie unique, filtres
+├── fixtures/projets-portfolio.ts           # 8 projets, références et usages cohérents
+├── repositories/projets-portfolio-en-memoire.ts
+├── features/portfolio/
+│   ├── capacites.ts                        # dérivées de peut()
+│   ├── filtres-url.ts                      # lecture totale / écriture sans défaut
+│   ├── valeurs-formulaire-projet.ts        # valeurs ↔ saisie, erreurs, aperçu
+│   ├── galerie-projet.tsx                  # ajout, retrait, ordre, accessibilité
+│   ├── contenus-associes.tsx               # sélection multiple recherchable
+│   ├── apercu-projet.tsx                   # carte éditoriale + note de projection
+│   ├── barre-filtres.tsx
+│   ├── actions-projet.tsx                  # publier / dépublier / archiver
+│   ├── table-projets.tsx                   # couverture, rattachement, galerie, statut
+│   ├── use-projets-ecran.ts                # lecture + mutations sans optimisme
+│   ├── donnees-formulaire.ts               # référentiel + médias + contenus
+│   ├── formulaire-projet.tsx               # deux colonnes, aperçu vivant
+│   ├── ecran-portfolio.tsx
+│   ├── ecran-projet-nouveau.tsx
+│   ├── ecran-projet-edition.tsx
+│   └── __tests__/
+├── features/references-editoriales.ts      # référentiel sections/catégories mutualisé
+├── features/medias/choix-couverture.tsx    # composant média mutualisé
+├── components/ui/badge-statut.tsx          # badge de statut mutualisé
+└── components/etat/{annonce,squelette-formulaire,squelette-liste}.tsx
+```
+
+Mutualisations nécessaires pour ne pas dupliquer le lot 3B :
+
+- `references.ts` quitte `features/contenus` pour `features/references-editoriales.ts` ;
+  les contenus et le portfolio partagent la même lecture et les mêmes index.
+- `choix-couverture.tsx` quitte `features/contenus` pour `features/medias` ;
+  il reçoit un texte d'indice pour distinguer « facultative » (contenu) et
+  « requise pour publier » (portfolio).
+- `statut-contenu.tsx` devient `components/ui/badge-statut.tsx` (`BadgeStatut`) ;
+  un seul vocabulaire de statut pour les deux modules.
+- `Annonce`, `SqueletteFormulaire` et `SqueletteListe` passent dans
+  `components/etat` ; les écrans de contenus les réutilisent.
+- `schemaTexteOptionnel` passe dans `schemas/base.ts` ; les deux schémas
+  partagent la même règle « absent ou réellement écrit ».
+- `raisonRefusImage` passe dans `domaine/media.ts` ; `raisonRefusCouverture`
+  délègue avec le même message, et le portfolio l'utilise pour la galerie.
+
+### 23.5 Contrat repository
+
+```text
+listProjetsPortfolio()                 : ProjetPortfolio[]
+createProjetPortfolio(saisie)          : ProjetPortfolio   (toujours BROUILLON)
+updateProjetPortfolio(id, saisie)      : ProjetPortfolio
+publishProjetPortfolio(id)             : ProjetPortfolio
+unpublishProjetPortfolio(id)           : ProjetPortfolio
+archiveProjetPortfolio(id)             : ProjetPortfolio
+```
+
+Le magasin reçoit ses dépendances inter-entités : `sectionExiste`,
+`categorieDeSection`, `mediaPourImage`, `contenuPourAssociation` et
+`ajusterUtilisation`. Il reste testable seul ; le dépôt mock les câble sur les
+magasins réels.
+
+### 23.6 Règles métier
+
+- **Création** : toujours `BROUILLON`, `publieLe: null`, `supprimeLe: null`.
+- **Édition** : refusée sur un archivé ; slug re-vérifié globalement ; les
+  images et contenus associés sont re-vérifiés.
+- **Publication** : refusée si archivé, déjà publié, sans titre, sans slug
+  valide, sans section, sans résumé, sans localisation ou sans couverture.
+- **Dépublication** : réservée à un publié ; repasse en brouillon et efface
+  `publieLe`.
+- **Archivage** : doux et définitif dans cette version ; efface `publieLe`,
+  horodate `supprimeLe`, ne libère pas les images référencées.
+- **Médias** : la couverture et chaque image de galerie doivent exister, être
+  `READY`, être une image et ne pas être archivées. Les usages sont ajustés par
+  différence d'ensembles à la création et à l'édition ; l'archivage ne libère
+  rien.
+- **Contenus associés** : chaque identifiant doit exister et ne pas désigner un
+  contenu archivé.
+
+### 23.7 Matrice d'états de l'écran
+
+| État         | Rendu                                                                                   |
+| ------------ | --------------------------------------------------------------------------------------- |
+| chargement   | squelettes calés sur le cartouche, les filtres et les lignes réelles                    |
+| succès       | cartouche + filtres + table                                                             |
+| vide global  | « Aucun projet pour l'instant » + raison + « Créer un projet » si permis                |
+| vide filtré  | « Aucun projet ne correspond à ces filtres » + « Réinitialiser les filtres »            |
+| erreur       | cause + « Réessayer »                                                                   |
+| interdit     | page de permissions motivée, sans bouton Réessayer                                      |
+| confirmation | dépublication et archivage : conséquence vraie, sans restauration promise               |
+| annonces     | région `role="status"` unique ; un refus du service s'y dit, sans optimisme             |
+
+### 23.8 Plan de tests (écrits d'abord)
+
+```text
+Domaine     : slug dérivé, erreurs par champ (titre, slug, résumé, description,
+              localisation, année, surface, section), galerie (doublon, couverture
+              incluse, maximum), contenus associés (doublon, maximum), publication
+              (archivé, titre, slug, section, résumé, localisation, couverture),
+              filtres (recherche sans accents sur titre/résumé/localisation/slug,
+              section, catégorie, statut, combinés), tri (MAJ desc, titre)
+Schémas     : DTO valide, statut inconnu, PUBLIE sans date, ARCHIVE sans date,
+              date sur un brouillon, PUBLIE sans couverture, galerie avec doublon,
+              galerie contenant la couverture, contenus associés en doublon,
+              année hors bornes, identifiants invalides, saisie qui ignore les
+              champs de statut/dates, filtres
+Magasin     : création brouillon, slug unique global, références (section inconnue,
+              catégorie d'une autre section, couverture inconnue/non image/archivée,
+              image de galerie inconnue/non image/archivée, couverture dans la
+              galerie, doublon de galerie, contenu associé inconnu/archivé), édition
+              d'un archivé refusée, publication (archivé, sans couverture, sans
+              résumé/localisation, double), dépublication, archivage, usages médias
+              (+1/−1, pas de libération à l'archivage), tri
+Dépôt mock  : les six méthodes, câblage des dépendances, intégrité des fixtures,
+              références et usages, refus propagés, création avec couverture et
+              galerie, édition qui déplace une image de la couverture vers la galerie
+Écran liste : rendu, cartouche, filtres depuis l'URL, cascade catégorie, vide global
+              et filtré, interdit, actions permises seulement, publier/dépublier/
+              archiver confirmés, annonces, liens d'édition qui transportent les
+              filtres, absence de colonne Actions pour un lecteur
+Formulaire  : slug dérivé tant que non touché, cascade section → catégorie avec
+              réinitialisation, erreurs locales, année/surface converties, aperçu
+              vivant, couverture requise pour publier, galerie (ajout, retrait,
+              ordre, maximum, exclusion de la couverture), contenus associés
+              (recherche, sélection, contenus archivés non proposés), confirmation
+              avant de quitter un formulaire modifié
+Sélecteur   : images prêtes seulement, recherche, sélection, retrait, état vide,
+              lecture média non permise
+Écrans      : création → liste complète, édition → liste filtrée, préremplissage,
+              conflit de slug remonté dans le formulaire, projet introuvable,
+              projet archivé consultable mais non modifiable, permissions
+Navigation  : entrée « Portfolio » livrée et filtrée par `portfolio.read`, routes
+              montées, fil d'Ariane, palette de commandes
+Contrats    : les cinq permissions portfolio existent, sont étiquetées et sont
+              attribuées aux bons rôles ; une permission inconnue échoue
+Non-régression : suite admin complète, `tsc`, `eslint`, `vite build`, suite racine
+```
+
+### 23.9 Definition of Done du lot 3C
+
+- [x] Tests écrits avant validation (socle domaine, schémas et magasin en TDD),
+      suite admin 100 % verte.
+- [x] `npm run typecheck`, `npm run lint`, `npm run build` : zéro erreur.
+- [x] Liste, filtres profonds, création, édition, publication et archivage
+      fonctionnels sur le mock.
+- [x] Couverture et galerie choisies dans la médiathèque, usages tenus à jour,
+      images disjointes et ordonnées.
+- [x] Contenus associés sélectionnables et revalidés par le magasin.
+- [x] Permissions `portfolio.*` ajoutées au contrat partagé, navigation et
+      palette filtrées, chef de projet en lecture seule.
+- [x] Aucune duplication : référentiel, choix de couverture, badge, annonces et
+      squelettes mutualisés avec le lot 3B.
+- [x] Rendu réel contrôlé (captures clair/sombre, liste, création, galerie,
+      contenus associés, édition, fiche archivée), aucune erreur console.
+- [x] `Progression/etat_backoffice.md` et `evolution_backoffice.md` mis à jour.
+
+> **Vérification finale du 2026-10-26.** `npm run test:admin` : 939 tests
+> (101 fichiers), dont 181 tests portfolio (20 fichiers) ; 11 tests de
+> permissions dans la suite racine. `tsc` 0 erreur, `eslint` 0, `vite build`
+> vert. Suite racine : 350 tests (74 fichiers). Captures 1440 × 1000 et
+> 390 × 844 sans erreur console ; axe-core (WCAG 2 A/AA) : 0 violation sur
+> 5 écrans × 2 thèmes. Lighthouse et zoom 200 % restent non exécutés.
+
+---
+
+# Phase 4 — Catalogues métier (lot 4A : Plans)
+
+## 24. Cadrage du lot 4A
+
+Premier module de la Phase 4 : les plans (`/catalogue/plans`), entité spécialisée
+`Plan` du schéma Prisma (§20 du cahier) — jamais un `ContentEntry`. Le plan est
+le produit vendu du catalogue : il porte une référence technique, un prix en
+FCFA et un document complet livrable.
+
+### Ce que le lot livre, et ce qu'il ne prétend pas
+
+| Livré                                                                                     | Non livré, et pourquoi                                                                                                     |
+| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| DTO `Plan` (référence, type, mesures, prix, caractéristiques, couverture, fichier, galerie) | Vente, paiement, `nbVentes` modifiable : le domaine commerce arrive en Phase 5, le compteur reste une lecture               |
+| Règles métier pures : référence, prix, mesures, caractéristiques, publication, filtres, tri | Projection publique : le cartouche et l'aperçu rappellent que le site n'est pas branché (2E)                               |
+| Magasin en mémoire : unicité de référence, refus d'éditer un archivé, usages médias        | Stockage réel du fichier complet : le PDF de démonstration est un média READY de la médiathèque                            |
+| Écran dense : cartouche, filtres URL, table, création/édition 2 colonnes, fiche archivée   | Réordonnancement manuel : la liste se trie par dernière modification, puis titre (même règle que le portfolio)              |
+
+### Décisions verrouillées
+
+| #    | Décision                                                                                                             | Raison                                                                                                                              |
+| ---- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| P1   | La **référence** est l'identité technique : proposée depuis le titre à la création, **figée ensuite**                 | Le modèle Prisma la déclare `unique` ; la route publique est `/plans/[reference]`, renommer casserait les liens (même règle que le code des sections, B4) |
+| P2   | Format de référence : majuscules, chiffres et tirets simples (`^[A-Z0-9]+(-[A-Z0-9]+)*$`, 2 à 40)                     | Les références réelles du site suivent déjà ce format (`ST-VILLA-R1-PAD`) ; une convention lisible par une machine et dictable à voix haute |
+| P3   | `prixFcfa` requis, entier 0 à 10^12 ; superficie et compteurs entiers ≥ 0                                             | `Decimal(12,0)` côté Prisma ; un prix négatif ou fractionnaire n'existe pas dans le domaine commerce                                  |
+| P4   | `typeBatiment` en liste fermée (villa, immeuble, duplex, terrain) + libellés                                          | Liste déjà fermée côté site ; un `string` libre produirait un modèle sans tracé                                                       |
+| P5   | La **couverture** est une image de la médiathèque, requise pour publier (§20 « image/illustration valide »)           | La médiathèque est la source canonique depuis le lot 3A ; un champ URL libre contournerait les usages et l'alternative                 |
+| P6   | Le **fichier complet** est un **document** de la médiathèque, facultatif                                              | Le produit livré est un PDF ; le magasin refuse une image à cet emplacement, comme il refuse un document en couverture                 |
+| P7   | `nbVentes` porté par le DTO, jamais présent dans une saisie                                                           | §20 : alimenté par le domaine commerce, jamais éditable dans un écran de contenu normal                                                |
+| P8   | Caractéristiques : liste bornée de 12 lignes de 80 caractères, sans doublon                                           | `Json?` côté Prisma est borné et typé côté admin, jamais un conteneur libre (§8)                                                       |
+| P9   | Statut BROUILLON/PUBLIE/ARCHIVE, mêmes invariants que le portfolio                                                    | Convention admin établie ; le service mappera `publie` + `supprimeLe` en Phase 6                                                       |
+
+### Architecture des fichiers
+
+```text
+apps/admin/src/
+├── domaine/plan.ts                         # règles pures, filtres, tri, publication
+├── schemas/plan.ts                         # DTO, saisie création (référence) / édition, filtres
+├── fixtures/plans.ts                       # 8 plans, couvertures et usages cohérents
+├── repositories/plans-en-memoire.ts        # unicité référence, usages, refus nommés
+└── features/plans/
+    ├── capacites.ts                        # dérivées de peut("plans.*")
+    ├── filtres-url.ts                      # recherche, type, statut dans l'adresse
+    ├── valeurs-formulaire-plan.ts          # valeurs ↔ saisies, nombres, erreurs, aperçu
+    ├── donnees-formulaire.ts               # référentiel + médias lus en parallèle
+    ├── barre-filtres.tsx
+    ├── actions-plan.tsx                    # publier / dépublier / archiver
+    ├── table-plans.tsx                     # référence, mesures, prix, ventes, statut
+    ├── apercu-plan.tsx                     # carte publique du plan
+    ├── formulaire-plan.tsx                 # deux colonnes, aperçu vivant
+    ├── fiche-plan-archivee.tsx
+    ├── use-plans-ecran.ts
+    ├── ecran-plans.tsx
+    ├── ecran-plan-nouveau.tsx
+    ├── ecran-plan-edition.tsx
+    └── __tests__/
+```
+
+### Contrat repository
+
+```text
+listPlans()                : Plan[]        triée par dernière modification, puis titre
+createPlan(saisie)         : Plan          toujours BROUILLON
+updatePlan(id, saisie)     : Plan          la référence n'est pas dans la saisie
+publishPlan(id)            : Plan          exige couverture, prix et type
+unpublishPlan(id)          : Plan
+archivePlan(id)            : Plan          doux, définitif dans cette version
+```
+
+Le magasin reçoit `mediaPourImage`, `mediaPourDocument` et `ajusterUtilisation`.
+Il refuse une image en fichier complet et un document en couverture : un plan
+publié avec un aperçu cassé serait un produit invendable.
+
+### Plan de tests (écrits d'abord)
+
+```text
+Domaine  : référence dérivée du titre, format valide/invalide, erreurs par champ
+           (référence, titre, type, prix, superficie, niveaux, chambres, sdb,
+           description, caractéristiques doublonnées, couverture, fichier,
+           galerie), publication (archivé, sans couverture, sans prix, sans
+           type), filtres (recherche sans accents sur référence/titre/description,
+           type, statut, combinés), tri (MAJ desc, titre)
+Schémas  : DTO valide, invariants de statut, PUBLIE sans couverture, saisie de
+           création avec référence, saisie d'édition sans référence, prix hors
+           bornes, caractéristiques en doublon, filtres
+Magasin  : création brouillon, unicité de référence (CONFLICT nommant l'occupant),
+           édition d'un archivé refusée, référence jamais réécrite, publication
+           (archivé, double, sans couverture, avec document en couverture),
+           dépublication, archivage, usages médias (+1/−1, pas de libération),
+           fichier complet (image refusée, document archivé refusé, inconnu),
+           tri
+Dépôt    : les six méthodes câblées, intégrité des fixtures (couvertures,
+           galerie, usages), refus propagés
+Écran    : liste (cartouche, filtres URL, vide global/filtré, interdit, actions
+           permises seulement, confirmations, annonces), formulaire (référence
+           dérivée puis figée, nombres convertis, erreurs locales, aperçu vivant,
+           couverture requise, fichier document, galerie), création → liste,
+           édition → liste filtrée, plan introuvable, fiche archivée
+Navigation : entrée « Plans » livrée, routes montées, fil d'Ariane, palette
+```
+
+### Definition of Done du lot 4A
+
+- [ ] Tests écrits avant implémentation, suite admin 100 % verte.
+- [ ] `tsc`, `eslint`, `vite build` : zéro erreur ; suite racine intacte.
+- [ ] Liste, filtres profonds, création, édition, publication et archivage
+      fonctionnels sur le mock.
+- [ ] Couverture et galerie choisies dans la médiathèque, fichier complet
+      document, usages tenus à jour.
+- [ ] Référence unique, proposée à la création, figée en édition.
+- [ ] Navigation, palette et fil d'Ariane à jour ; chef de projet en lecture.
+- [ ] Captures clair/sombre contrôlées, aucune erreur console.
+- [ ] `etat_backoffice.md` et `evolution_backoffice.md` mis à jour.
