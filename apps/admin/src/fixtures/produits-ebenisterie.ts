@@ -1,0 +1,148 @@
+import type { ProduitEbenisterie } from "@/schemas/ebenisterie";
+
+/**
+ * Produits de démonstration de l'ébénisterie.
+ *
+ * Six pièces de l'atelier : trois publiées, deux brouillons, une archivée.
+ * Les références suivent le motif technique de la marque (`EB-…`), les
+ * couvertures et galeries pointent les actifs de la médiathèque — le test
+ * d'intégrité recompte chaque usage, le compteur de la fiche média ne dit
+ * jamais autre chose que la somme réelle des références.
+ */
+
+const ID = {
+  tablePadouk: "3c2b1a0f-9e8d-4c7b-a6f5-4e3d2c1b0a01",
+  biblioEbene: "3c2b1a0f-9e8d-4c7b-a6f5-4e3d2c1b0a02",
+  consoleIroko: "3c2b1a0f-9e8d-4c7b-a6f5-4e3d2c1b0a03",
+  litBubinga: "3c2b1a0f-9e8d-4c7b-a6f5-4e3d2c1b0a04",
+  claustrasAyous: "3c2b1a0f-9e8d-4c7b-a6f5-4e3d2c1b0a05",
+  serreLivres: "3c2b1a0f-9e8d-4c7b-a6f5-4e3d2c1b0a06",
+} as const;
+
+function produit(fiche: ProduitEbenisterie): ProduitEbenisterie {
+  return fiche;
+}
+
+export const PRODUITS_EBENISTERIE_DEMO: readonly ProduitEbenisterie[] = [
+  produit({
+    id: ID.tablePadouk,
+    reference: "EB-TABLE-PAD-12",
+    nom: "Table de réunion en padouk",
+    essenceBois: "padouk",
+    prixFcfa: 850_000,
+    longueurCm: 360,
+    largeurCm: 120,
+    hauteurCm: 75,
+    description:
+      "Table monobloc de douze places, plateau plein fermé, piétement fuselé et finition mate.",
+    options: ["Finition mate", "Passage de câbles intégré"],
+    couvertureMediaId: "c1a2b3d4-0e1f-4a2b-8c3d-4e5f6a7b8c01",
+    galerie: ["c1a2b3d4-0e1f-4a2b-8c3d-4e5f6a7b8c0c"],
+    nbVentes: 3,
+    statut: "PUBLIE",
+    publieLe: "2026-10-15T10:00:00.000Z",
+    creeLe: "2026-10-10T08:00:00.000Z",
+    misAJourLe: "2026-10-20T09:00:00.000Z",
+    supprimeLe: null,
+  }),
+  produit({
+    id: ID.biblioEbene,
+    reference: "EB-BIBLIO-EBENE",
+    nom: "Bibliothèque basse en ébène",
+    essenceBois: "ebene",
+    prixFcfa: 1_200_000,
+    longueurCm: 240,
+    largeurCm: 40,
+    hauteurCm: 110,
+    description: "Bibliothèque basse à tablettes réglables, assemblages à la queue d'aronde.",
+    options: ["Tablettes réglables", "Fond renforcé"],
+    couvertureMediaId: "c1a2b3d4-0e1f-4a2b-8c3d-4e5f6a7b8c08",
+    galerie: ["c1a2b3d4-0e1f-4a2b-8c3d-4e5f6a7b8c09"],
+    nbVentes: 1,
+    statut: "PUBLIE",
+    publieLe: "2026-10-16T10:00:00.000Z",
+    creeLe: "2026-10-11T08:00:00.000Z",
+    misAJourLe: "2026-10-21T09:00:00.000Z",
+    supprimeLe: null,
+  }),
+  produit({
+    id: ID.consoleIroko,
+    reference: "EB-CONSOLE-IRO",
+    nom: "Console d'accueil en iroko",
+    essenceBois: "iroko",
+    prixFcfa: 450_000,
+    longueurCm: 160,
+    largeurCm: 45,
+    hauteurCm: 90,
+    description: "Console d'accueil à plateau droit, piétement fuselé, huilée à la main.",
+    options: ["Plateau droit", "Huilage main"],
+    couvertureMediaId: "c1a2b3d4-0e1f-4a2b-8c3d-4e5f6a7b8c0b",
+    galerie: [],
+    nbVentes: 2,
+    statut: "PUBLIE",
+    publieLe: "2026-10-17T10:00:00.000Z",
+    creeLe: "2026-10-12T08:00:00.000Z",
+    misAJourLe: "2026-10-22T09:00:00.000Z",
+    supprimeLe: null,
+  }),
+  produit({
+    id: ID.litBubinga,
+    reference: "EB-LIT-BUBINGA",
+    nom: "Lit à cadre massif en bubinga",
+    essenceBois: "bubinga",
+    prixFcfa: 2_400_000,
+    longueurCm: 220,
+    largeurCm: 190,
+    hauteurCm: 100,
+    description: "Lit à cadre massif, tête de lit appareillée, finition vernis satiné.",
+    options: ["Tête de lit appareillée"],
+    couvertureMediaId: "c1a2b3d4-0e1f-4a2b-8c3d-4e5f6a7b8c04",
+    galerie: [],
+    nbVentes: 0,
+    statut: "BROUILLON",
+    publieLe: null,
+    creeLe: "2026-10-18T08:00:00.000Z",
+    misAJourLe: "2026-10-23T09:00:00.000Z",
+    supprimeLe: null,
+  }),
+  produit({
+    id: ID.claustrasAyous,
+    reference: "EB-CLAUSTRE-AYOUS",
+    nom: "Claustras d'intérieur en ayous",
+    essenceBois: "ayous",
+    prixFcfa: 320_000,
+    longueurCm: 300,
+    largeurCm: 8,
+    hauteurCm: 240,
+    description: "Claustras légers pour séparation d'espace, motifs ajourés réguliers.",
+    options: ["Motif ajouré régulier"],
+    couvertureMediaId: null,
+    galerie: [],
+    nbVentes: 0,
+    statut: "BROUILLON",
+    publieLe: null,
+    creeLe: "2026-10-19T08:00:00.000Z",
+    misAJourLe: "2026-10-24T09:00:00.000Z",
+    supprimeLe: null,
+  }),
+  produit({
+    id: ID.serreLivres,
+    reference: "EB-SERRE-PAD",
+    nom: "Serre-livres sur mesure en padouk",
+    essenceBois: "padouk",
+    prixFcfa: 680_000,
+    longueurCm: 180,
+    largeurCm: 35,
+    hauteurCm: 140,
+    description: "Serre-livres sur mesure, étagères décalées, fond plein.",
+    options: ["Étagères décalées"],
+    couvertureMediaId: "c1a2b3d4-0e1f-4a2b-8c3d-4e5f6a7b8c02",
+    galerie: [],
+    nbVentes: 5,
+    statut: "ARCHIVE",
+    publieLe: null,
+    creeLe: "2026-09-20T08:00:00.000Z",
+    misAJourLe: "2026-10-08T09:00:00.000Z",
+    supprimeLe: "2026-10-08T09:00:00.000Z",
+  }),
+];

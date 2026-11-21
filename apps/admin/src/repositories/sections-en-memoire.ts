@@ -1,8 +1,13 @@
 import { copier } from "@/lib/copier-json";
+import { premierProbleme } from "@/lib/premier-probleme";
 import { ordreEstComplet, peutPublierSection, raisonRefusPublication } from "@/domaine/sections";
 
 import { schemaIdentifiant } from "@/schemas/base";
-import { schemaSectionMetier } from "@/schemas/section";
+import {
+  schemaSaisieCreationSection,
+  schemaSaisieSection,
+  schemaSectionMetier,
+} from "@/schemas/section";
 
 import { ErreurRepository } from "./erreur-repository";
 
@@ -30,6 +35,17 @@ export class SectionsEnMemoire {
   /** Sections triées par ordre d'affichage : l'ordre est un fait, pas une preference. */
   async lister(): Promise<SectionMetier[]> {
     return copier([...this.sections].sort((gauche, droite) => gauche.ordre - droite.ordre));
+  }
+
+  /**
+   * Vrai si la section existe.
+   *
+   * Sert aux entités qui la référencent (contenus) : la vérification est une
+   * lecture, pas une mutation, et elle reste synchrone pour que le magasin
+   * appelant n'ait pas à composer des promesses pour une question de fait.
+   */
+  existe(id: string): boolean {
+    return this.sections.some((section) => section.id === id);
   }
 
   async publier(id: unknown): Promise<SectionMetier> {
@@ -115,6 +131,108 @@ export class SectionsEnMemoire {
     });
 
     return copier([...rangees].sort((gauche, droite) => gauche.ordre - droite.ordre));
+  }
+
+  /**
+   * Création d'une section, en brouillon.
+   *
+   * Trois unicitées sont vérifiées — code, slug, position — parce que le
+   * service les vérifiera : le code identifie la ligne, le slug est une
+   * adresse publique, et deux sections au même rang ne se départagent par
+   * aucun critère que l'interface saurait montrer. Publier n'est **jamais** un
+   * effet de bord de la création : mettre une page en ligne reste un geste
+   * délibéré, confirmé depuis la liste.
+   */
+  async creer(saisie: unknown): Promise<SectionMetier> {
+    const valide = schemaSaisieCreationSection.safeParse(saisie);
+    if (!valide.success) {
+      throw new ErreurRepository("VALIDATION_ERROR", premierProbleme(valide.error.issues));
+    }
+    const donnees = valide.data;
+
+    this.refuserUnicite(
+      (section) => section.code === donnees.code,
+      `Le code technique « ${donnees.code} » est déjà utilisé par`
+    );
+    this.refuserUnicite(
+      (section) => section.slug === donnees.slug,
+      `L'adresse « ${donnees.slug} » est déjà utilisée par`
+    );
+    this.refuserUnicite(
+      (section) => section.ordre === donnees.ordre,
+      `La position ${donnees.ordre} est déjà occupée par`
+    );
+
+    const maintenant = new Date().toISOString();
+    const creee: SectionMetier = {
+      id: crypto.randomUUID(),
+      code: donnees.code,
+      nom: donnees.nom,
+      slug: donnees.slug,
+      resume: donnees.resume,
+      description: donnees.description,
+      ordre: donnees.ordre,
+      actif: true,
+      publie: false,
+      afficherDansNavigation: donnees.afficherDansNavigation,
+      nbCategories: 0,
+      nbContenus: 0,
+      creeLe: maintenant,
+      misAJourLe: maintenant,
+      publieLe: null,
+      supprimeLe: null,
+    };
+
+    this.sections.push(schemaSectionMetier.parse(creee));
+    return copier(creee);
+  }
+
+  /**
+   * Enregistrement des champs éditables d'une section.
+   *
+   * Le code, le statut de publication et les compteurs ne sont pas dans la
+   * saisie : ils ne peuvent donc pas changer par inadvertance au détour d'un
+   * formulaire. Une section archivée n'est plus un objet éditorial — la
+   * modifier donnerait l'illusion qu'elle est encore vivante.
+   */
+  async modifier(id: unknown, saisie: unknown): Promise<SectionMetier> {
+    const section = this.trouver(id);
+    if (section.supprimeLe) {
+      throw new ErreurRepository(
+        "CONFLICT",
+        "Cette section est archivée : elle ne se modifie plus, elle se consulte."
+      );
+    }
+
+    const valide = schemaSaisieSection.safeParse(saisie);
+    if (!valide.success) {
+      throw new ErreurRepository("VALIDATION_ERROR", premierProbleme(valide.error.issues));
+    }
+    const donnees = valide.data;
+
+    // L'unicité du slug exclut la section elle-même : s'enregistrer sans
+    // renommer son adresse ne doit pas être pris pour un doublon.
+    this.refuserUnicite(
+      (candidate) => candidate.slug === donnees.slug && candidate.id !== section.id,
+      `L'adresse « ${donnees.slug} » est déjà utilisée par`
+    );
+
+    section.nom = donnees.nom;
+    section.slug = donnees.slug;
+    section.resume = donnees.resume;
+    section.description = donnees.description;
+    section.ordre = donnees.ordre;
+    section.afficherDansNavigation = donnees.afficherDansNavigation;
+    section.misAJourLe = new Date().toISOString();
+    return copier(section);
+  }
+
+  /** Refuse si une section déjà connue satisfait le critère, en la nommant. */
+  private refuserUnicite(critere: (section: SectionMetier) => boolean, message: string): void {
+    const occupante = this.sections.find(critere);
+    if (occupante) {
+      throw new ErreurRepository("CONFLICT", `${message} la section « ${occupante.nom} ».`);
+    }
   }
 
   /**

@@ -79,6 +79,23 @@ export function formatNombre(valeur: number): string {
   return formateurNombre.format(valeur);
 }
 
+const formateurFcfa = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
+
+/**
+ * Prix du catalogue, en FCFA.
+ *
+ * Le franc CFA ne porte pas de décimale : un montant négatif ou illisible est
+ * refusé plutôt qu'affiché, pour qu'un prix ne puisse jamais ressembler à une
+ * remise. L'espace insécable produit par `Intl` est conservé — il empêche le
+ * montant et sa devise d'être coupés sur deux lignes.
+ */
+export function formatFcfa(valeur: number): string {
+  if (!Number.isFinite(valeur) || valeur < 0) {
+    return VALEUR_ABSENTE;
+  }
+  return `${formateurFcfa.format(valeur)} FCFA`;
+}
+
 /** Initiales de l'avatar : une lettre de chaque partie, sans particule ni trait d'union. */
 export function initiales(prenom?: string | null, nom?: string | null): string {
   const premiere = premiereLettre(prenom);

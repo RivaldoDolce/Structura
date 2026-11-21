@@ -6,7 +6,12 @@ import type { RoleKey } from "@contracts/roles";
 
 import { MODULES } from "@/types/navigation";
 
-import { schemaCompteur as schemaCompteurPartage, schemaDateIso, schemaIdentifiant } from "./base";
+import {
+  schemaCompteur as schemaCompteurPartage,
+  schemaDateIso,
+  schemaIdentifiant,
+  schemaStatutPublication,
+} from "./base";
 
 /**
  * Frontière de validation de l'application admin.
@@ -46,9 +51,6 @@ export const schemaSession = z.object({
 
 export type SessionAdmin = z.infer<typeof schemaSession>;
 export type UtilisateurAdmin = z.infer<typeof schemaUtilisateurAdmin>;
-
-/** Cycle de publication du cahier §17 — `PROGRAMME` volontairement absent du MVP. */
-export const schemaStatutPublication = z.enum(["BROUILLON", "PUBLIE", "ARCHIVE"]);
 
 /** Actions traçables, catalogue fermé du cahier §37. */
 export const schemaActionAudit = z.enum([
@@ -138,7 +140,6 @@ export type PublicationRecente = z.infer<typeof schemaPublicationRecente>;
 export type AlerteSysteme = z.infer<typeof schemaAlerte>;
 export type ActiviteAdmin = z.infer<typeof schemaActivite>;
 export type TableauDeBord = z.infer<typeof schemaTableauDeBord>;
-export type StatutPublication = z.infer<typeof schemaStatutPublication>;
 export type NiveauAlerte = z.infer<typeof schemaNiveauAlerte>;
 export type ActionAudit = z.infer<typeof schemaActionAudit>;
 export type PrioriteAction = z.infer<typeof schemaPriorite>;

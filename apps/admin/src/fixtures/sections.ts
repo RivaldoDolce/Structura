@@ -39,7 +39,7 @@ export const SECTIONS_DEMO = [
     actif: true,
     publie: false,
     afficherDansNavigation: true,
-    nbCategories: 3,
+    nbCategories: 2,
     nbContenus: 4,
     creeLe: "2026-08-14T09:05:00.000Z",
     misAJourLe: "2026-09-27T16:40:00.000Z",

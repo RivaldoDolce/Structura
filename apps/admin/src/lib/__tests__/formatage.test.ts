@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { formatNombre, formatDate, formatDateRelative, initiales } from "@/lib/formatage";
+import {
+  formatFcfa,
+  formatNombre,
+  formatDate,
+  formatDateRelative,
+  initiales,
+} from "@/lib/formatage";
 
 /**
  * Les écrans admin affichent des dates et des effectifs en permanence : une
@@ -53,6 +59,18 @@ describe("formatage admin", () => {
   it("remplace un nombre invalide par un tiret cadratin", () => {
     expect(formatNombre(Number.NaN)).toBe("—");
     expect(formatNombre(Number.POSITIVE_INFINITY)).toBe("—");
+  });
+
+  it("écrit un prix en FCFA, groupé et sans décimale", () => {
+    expect(formatFcfa(0)).toBe("0 FCFA");
+    expect(formatFcfa(4_500_000)).toMatch(/^4[\s  ]500[\s  ]000 FCFA$/);
+    expect(formatFcfa(12_000_000)).toMatch(/^12[\s  ]000[\s  ]000 FCFA$/);
+  });
+
+  it("refuse un prix négatif ou illisible plutôt que de l'afficher", () => {
+    expect(formatFcfa(-1)).toBe("—");
+    expect(formatFcfa(Number.NaN)).toBe("—");
+    expect(formatFcfa(Number.POSITIVE_INFINITY)).toBe("—");
   });
 
   it("dérive des initiales lisibles pour l'avatar de profil", () => {

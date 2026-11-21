@@ -1,14 +1,53 @@
 import { copier } from "@/lib/copier-json";
 
+import { CATEGORIES_DEMO } from "@/fixtures/categories";
+import { CONTENUS_DEMO } from "@/fixtures/contenus";
+import { DEVIS_DEMO } from "@/fixtures/devis";
+import { MEDIAS_DEMO } from "@/fixtures/medias";
+import { PRODUITS_EBENISTERIE_DEMO } from "@/fixtures/produits-ebenisterie";
+import { BIENS_IMMOBILIER_DEMO } from "@/fixtures/biens-immobilier";
+import { LEADS_DEMO } from "@/fixtures/leads";
+import { PLANS_DEMO } from "@/fixtures/plans";
+import { PROJETS_PORTFOLIO_DEMO } from "@/fixtures/projets-portfolio";
 import { SECTIONS_DEMO } from "@/fixtures/sections";
 import { TABLEAU_DE_BORD } from "@/fixtures/tableau-de-bord";
 import { sessionPourRole } from "@/fixtures/session";
 import { schemaSession, schemaTableauDeBord } from "@/schemas/admin";
+import { CategoriesEnMemoire } from "./categories-en-memoire";
+import { ContenusEnMemoire } from "./contenus-en-memoire";
+import { MediasEnMemoire } from "./medias-en-memoire";
+import { PlansEnMemoire } from "./plans-en-memoire";
+import { ProduitsEbenisterieEnMemoire } from "./produits-ebenisterie-en-memoire";
+import { BiensImmobilierEnMemoire } from "./biens-immobilier-en-memoire";
+import { LeadsEnMemoire } from "./leads-en-memoire";
+import { DevisEnMemoire } from "./devis-en-memoire";
+import { ProjetsPortfolioEnMemoire } from "./projets-portfolio-en-memoire";
 import { SectionsEnMemoire } from "./sections-en-memoire";
 
 import type { RoleKey } from "@contracts/roles";
 import type { SessionAdmin, TableauDeBord } from "@/schemas/admin";
+import type {
+  Categorie,
+  SaisieCategorie,
+  SaisieCreationCategorie,
+} from "@/schemas/categorie";
+import type { MediaAsset, SaisieEditionMedia, SaisieImportMedia } from "@/schemas/media";
 import type { SaisieCreationSection, SaisieSection, SectionMetier } from "@/schemas/section";
+import type { Contenu, SaisieCreationContenu, SaisieContenu } from "@/schemas/contenu";
+import type { ProjetPortfolio, SaisieProjetPortfolio } from "@/schemas/portfolio";
+import type { Plan, SaisieCreationPlan, SaisiePlan } from "@/schemas/plan";
+import type {
+  ProduitEbenisterie,
+  SaisieCreationProduit,
+  SaisieProduit,
+} from "@/schemas/ebenisterie";
+import type {
+  BienImmobilier,
+  SaisieCreationBien,
+  SaisieBien,
+} from "@/schemas/immobilier";
+import type { Lead, SaisieCreationLead, SaisieLead } from "@/schemas/leads";
+import type { Devis, SaisieCreationDevis, SaisieDevis } from "@/schemas/devis";
 
 import type { AdminRepository } from "./admin-repository";
 
@@ -35,12 +74,54 @@ export class MockAdminRepository implements AdminRepository {
   private readonly session: SessionAdmin;
   private readonly tableauDeBord: TableauDeBord;
   private readonly sections: SectionsEnMemoire;
+  private readonly categories: CategoriesEnMemoire;
+  private readonly medias: MediasEnMemoire;
+  private readonly contenus: ContenusEnMemoire;
+  private readonly projets: ProjetsPortfolioEnMemoire;
+  private readonly plans: PlansEnMemoire;
+  private readonly ebenisterie: ProduitsEbenisterieEnMemoire;
+  private readonly immobilier: BiensImmobilierEnMemoire;
+  private readonly leads: LeadsEnMemoire;
+  private readonly devis: DevisEnMemoire;
   private readonly latenceMs: number;
 
   constructor(options: OptionsMockRepository = {}) {
     this.session = schemaSession.parse(sessionPourRole(options.role ?? "ADMIN"));
     this.tableauDeBord = schemaTableauDeBord.parse(TABLEAU_DE_BORD);
     this.sections = new SectionsEnMemoire(SECTIONS_DEMO);
+    this.categories = new CategoriesEnMemoire(CATEGORIES_DEMO);
+    this.medias = new MediasEnMemoire(MEDIAS_DEMO);
+    this.contenus = new ContenusEnMemoire(CONTENUS_DEMO, {
+      sectionExiste: (id) => this.sections.existe(id),
+      categorieDeSection: (sectionId, categorieId) =>
+        this.categories.appartientA(sectionId, categorieId),
+      mediaPourCouverture: (id) => this.medias.pourImage(id),
+      ajusterUtilisation: (mediaId, delta) => this.medias.ajusterUtilisations(mediaId, delta),
+    });
+    this.projets = new ProjetsPortfolioEnMemoire(PROJETS_PORTFOLIO_DEMO, {
+      sectionExiste: (id) => this.sections.existe(id),
+      categorieDeSection: (sectionId, categorieId) =>
+        this.categories.appartientA(sectionId, categorieId),
+      mediaPourImage: (id) => this.medias.pourImage(id),
+      contenuPourAssociation: (id) => this.contenus.pourAssociation(id),
+      ajusterUtilisation: (mediaId, delta) => this.medias.ajusterUtilisations(mediaId, delta),
+    });
+    this.plans = new PlansEnMemoire(PLANS_DEMO, {
+      mediaPourImage: (id) => this.medias.pourImage(id),
+      mediaPourDocument: (id) => this.medias.pourDocument(id),
+      ajusterUtilisation: (mediaId, delta) => this.medias.ajusterUtilisations(mediaId, delta),
+    });
+    this.ebenisterie = new ProduitsEbenisterieEnMemoire(PRODUITS_EBENISTERIE_DEMO, {
+      mediaPourImage: (id) => this.medias.pourImage(id),
+      ajusterUtilisation: (mediaId, delta) => this.medias.ajusterUtilisations(mediaId, delta),
+    });
+    this.immobilier = new BiensImmobilierEnMemoire(BIENS_IMMOBILIER_DEMO, {
+      mediaPourImage: (id) => this.medias.pourImage(id),
+      mediaPourDocument: (id) => this.medias.pourDocument(id),
+      ajusterUtilisation: (mediaId, delta) => this.medias.ajusterUtilisations(mediaId, delta),
+    });
+    this.leads = new LeadsEnMemoire(LEADS_DEMO);
+    this.devis = new DevisEnMemoire(DEVIS_DEMO);
     this.latenceMs = Math.max(0, options.latenceMs ?? 0);
   }
 
@@ -56,7 +137,24 @@ export class MockAdminRepository implements AdminRepository {
 
   async listSections(): Promise<SectionMetier[]> {
     await this.attendre();
-    return this.sections.lister();
+    const sections = await this.sections.lister();
+    const contenus = await this.contenus.lister();
+
+    // Les compteurs sont une projection du service, jamais une valeur stockée :
+    // une section créée puis remplie de contenus ne peut pas afficher un zéro
+    // qui contredirait l'écran des contenus.
+    const nbCategories = new Map<string, number>();
+    await Promise.all(
+      sections.map(async (section) => {
+        nbCategories.set(section.id, (await this.categories.lister(section.id)).length);
+      })
+    );
+
+    return sections.map((section) => ({
+      ...section,
+      nbCategories: nbCategories.get(section.id) ?? 0,
+      nbContenus: contenus.filter((contenu) => contenu.sectionId === section.id).length,
+    }));
   }
 
   async createSection(saisie: SaisieCreationSection): Promise<SectionMetier> {
@@ -92,6 +190,354 @@ export class MockAdminRepository implements AdminRepository {
   async reorderSections(ordreComplet: string[]): Promise<SectionMetier[]> {
     await this.attendre();
     return this.sections.reordonner(ordreComplet);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Categories : meme cadence que les sections                          */
+  /* ------------------------------------------------------------------ */
+
+  async listCategories(sectionId: string): Promise<Categorie[]> {
+    await this.attendre();
+    const categories = await this.categories.lister(sectionId);
+    const contenus = await this.contenus.lister();
+
+    return categories.map((categorie) => ({
+      ...categorie,
+      nbContenus: contenus.filter((contenu) => contenu.categorieId === categorie.id).length,
+    }));
+  }
+
+  async createCategorie(saisie: SaisieCreationCategorie): Promise<Categorie> {
+    await this.attendre();
+    return this.categories.creer(saisie);
+  }
+
+  async updateCategorie(id: string, saisie: SaisieCategorie): Promise<Categorie> {
+    await this.attendre();
+    return this.categories.modifier(id, saisie);
+  }
+
+  async moveCategorie(
+    id: string,
+    destination: { parentId: string | null; ordre: number }
+  ): Promise<Categorie> {
+    await this.attendre();
+    return this.categories.deplacer(id, destination);
+  }
+
+  async publishCategorie(id: string): Promise<Categorie> {
+    await this.attendre();
+    return this.categories.publier(id);
+  }
+
+  async unpublishCategorie(id: string): Promise<Categorie> {
+    await this.attendre();
+    return this.categories.depublier(id);
+  }
+
+  async archiveCategorie(id: string): Promise<Categorie> {
+    await this.attendre();
+    return this.categories.archiver(id);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Medias : meme cadence que les sections                              */
+  /* ------------------------------------------------------------------ */
+
+  async listMedias(): Promise<MediaAsset[]> {
+    await this.attendre();
+    return this.medias.lister();
+  }
+
+  async importMedias(saisies: SaisieImportMedia[]): Promise<MediaAsset[]> {
+    await this.attendre();
+    return this.medias.importer(saisies);
+  }
+
+  async updateMedia(id: string, saisie: SaisieEditionMedia): Promise<MediaAsset> {
+    await this.attendre();
+    return this.medias.modifier(id, saisie);
+  }
+
+  async archiveMedia(id: string): Promise<MediaAsset> {
+    await this.attendre();
+    return this.medias.archiver(id);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Contenus : meme cadence que les sections                            */
+  /* ------------------------------------------------------------------ */
+
+  async listContenus(): Promise<Contenu[]> {
+    await this.attendre();
+    return this.contenus.lister();
+  }
+
+  async createContenu(saisie: SaisieCreationContenu): Promise<Contenu> {
+    await this.attendre();
+    return this.contenus.creer(saisie);
+  }
+
+  async updateContenu(id: string, saisie: SaisieContenu): Promise<Contenu> {
+    await this.attendre();
+    return this.contenus.modifier(id, saisie);
+  }
+
+  async publishContenu(id: string): Promise<Contenu> {
+    await this.attendre();
+    return this.contenus.publier(id);
+  }
+
+  async unpublishContenu(id: string): Promise<Contenu> {
+    await this.attendre();
+    return this.contenus.depublier(id);
+  }
+
+  async archiveContenu(id: string): Promise<Contenu> {
+    await this.attendre();
+    return this.contenus.archiver(id);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Portfolio : meme cadence que les contenus                           */
+  /* ------------------------------------------------------------------ */
+
+  async listProjetsPortfolio(): Promise<ProjetPortfolio[]> {
+    await this.attendre();
+    return this.projets.lister();
+  }
+
+  async createProjetPortfolio(saisie: SaisieProjetPortfolio): Promise<ProjetPortfolio> {
+    await this.attendre();
+    return this.projets.creer(saisie);
+  }
+
+  async updateProjetPortfolio(
+    id: string,
+    saisie: SaisieProjetPortfolio
+  ): Promise<ProjetPortfolio> {
+    await this.attendre();
+    return this.projets.modifier(id, saisie);
+  }
+
+  async publishProjetPortfolio(id: string): Promise<ProjetPortfolio> {
+    await this.attendre();
+    return this.projets.publier(id);
+  }
+
+  async unpublishProjetPortfolio(id: string): Promise<ProjetPortfolio> {
+    await this.attendre();
+    return this.projets.depublier(id);
+  }
+
+  async archiveProjetPortfolio(id: string): Promise<ProjetPortfolio> {
+    await this.attendre();
+    return this.projets.archiver(id);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Plans : meme cadence que le portfolio                               */
+  /* ------------------------------------------------------------------ */
+
+  async listPlans(): Promise<Plan[]> {
+    await this.attendre();
+    return this.plans.lister();
+  }
+
+  async createPlan(saisie: SaisieCreationPlan): Promise<Plan> {
+    await this.attendre();
+    return this.plans.creer(saisie);
+  }
+
+  async updatePlan(id: string, saisie: SaisiePlan): Promise<Plan> {
+    await this.attendre();
+    return this.plans.modifier(id, saisie);
+  }
+
+  async publishPlan(id: string): Promise<Plan> {
+    await this.attendre();
+    return this.plans.publier(id);
+  }
+
+  async unpublishPlan(id: string): Promise<Plan> {
+    await this.attendre();
+    return this.plans.depublier(id);
+  }
+
+  async archivePlan(id: string): Promise<Plan> {
+    await this.attendre();
+    return this.plans.archiver(id);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Ébénisterie : meme cadence que les plans                           */
+  /* ------------------------------------------------------------------ */
+
+  async listProduitsEbenisterie(): Promise<ProduitEbenisterie[]> {
+    await this.attendre();
+    return this.ebenisterie.lister();
+  }
+
+  async createProduitEbenisterie(
+    saisie: SaisieCreationProduit
+  ): Promise<ProduitEbenisterie> {
+    await this.attendre();
+    return this.ebenisterie.creer(saisie);
+  }
+
+  async updateProduitEbenisterie(
+    id: string,
+    saisie: SaisieProduit
+  ): Promise<ProduitEbenisterie> {
+    await this.attendre();
+    return this.ebenisterie.modifier(id, saisie);
+  }
+
+  async publishProduitEbenisterie(id: string): Promise<ProduitEbenisterie> {
+    await this.attendre();
+    return this.ebenisterie.publier(id);
+  }
+
+  async unpublishProduitEbenisterie(id: string): Promise<ProduitEbenisterie> {
+    await this.attendre();
+    return this.ebenisterie.depublier(id);
+  }
+
+  async archiveProduitEbenisterie(id: string): Promise<ProduitEbenisterie> {
+    await this.attendre();
+    return this.ebenisterie.archiver(id);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Immobilier : meme cadence que l'ebenisterie                        */
+  /* ------------------------------------------------------------------ */
+
+  async listBiensImmobilier(): Promise<BienImmobilier[]> {
+    await this.attendre();
+    return this.immobilier.lister();
+  }
+
+  async createBienImmobilier(
+    saisie: SaisieCreationBien
+  ): Promise<BienImmobilier> {
+    await this.attendre();
+    return this.immobilier.creer(saisie);
+  }
+
+  async updateBienImmobilier(
+    id: string,
+    saisie: SaisieBien
+  ): Promise<BienImmobilier> {
+    await this.attendre();
+    return this.immobilier.modifier(id, saisie);
+  }
+
+  async publishBienImmobilier(id: string): Promise<BienImmobilier> {
+    await this.attendre();
+    return this.immobilier.publier(id);
+  }
+
+  async unpublishBienImmobilier(id: string): Promise<BienImmobilier> {
+    await this.attendre();
+    return this.immobilier.depublier(id);
+  }
+
+  async archiveBienImmobilier(id: string): Promise<BienImmobilier> {
+    await this.attendre();
+    return this.immobilier.archiver(id);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Leads : meme cadence que l'immobilier                              */
+  /* ------------------------------------------------------------------ */
+
+  async listLeads(): Promise<Lead[]> {
+    await this.attendre();
+    return this.leads.lister();
+  }
+
+  async createLead(saisie: SaisieCreationLead): Promise<Lead> {
+    await this.attendre();
+    return this.leads.creer(saisie);
+  }
+
+  async updateLead(id: string, saisie: SaisieLead): Promise<Lead> {
+    await this.attendre();
+    return this.leads.modifier(id, saisie);
+  }
+
+  async qualifierLead(id: string): Promise<Lead> {
+    await this.attendre();
+    return this.leads.qualifier(id);
+  }
+
+  async depublierLead(id: string): Promise<Lead> {
+    await this.attendre();
+    return this.leads.depublier(id);
+  }
+
+  async convertirLead(id: string): Promise<Lead> {
+    await this.attendre();
+    return this.leads.convertir(id);
+  }
+
+  async perdreLead(id: string): Promise<Lead> {
+    await this.attendre();
+    return this.leads.perdre(id);
+  }
+
+  async archiverLead(id: string): Promise<Lead> {
+    await this.attendre();
+    return this.leads.archiver(id);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Devis : la proposition commerciale suit sa propre machine à états  */
+  /* ------------------------------------------------------------------ */
+
+  async listDevis(): Promise<Devis[]> {
+    await this.attendre();
+    return this.devis.lister();
+  }
+
+  async createDevis(saisie: SaisieCreationDevis): Promise<Devis> {
+    await this.attendre();
+    return this.devis.creer(saisie);
+  }
+
+  async updateDevis(id: string, saisie: SaisieDevis): Promise<Devis> {
+    await this.attendre();
+    return this.devis.modifier(id, saisie);
+  }
+
+  async qualifierDevis(id: string): Promise<Devis> {
+    await this.attendre();
+    return this.devis.qualifier(id);
+  }
+
+  async remettreDevisEnRecu(id: string): Promise<Devis> {
+    await this.attendre();
+    return this.devis.remettreEnRecu(id);
+  }
+
+  async commencerDevis(id: string): Promise<Devis> {
+    await this.attendre();
+    return this.devis.commencer(id);
+  }
+
+  async accepterDevis(id: string): Promise<Devis> {
+    await this.attendre();
+    return this.devis.accepter(id);
+  }
+
+  async refuserDevis(id: string): Promise<Devis> {
+    await this.attendre();
+    return this.devis.refuser(id);
+  }
+
+  async expirerDevis(id: string): Promise<Devis> {
+    await this.attendre();
+    return this.devis.expirer(id);
   }
 
   private async attendre(): Promise<void> {

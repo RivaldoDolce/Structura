@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { schemaSectionMetier } from "../section";
+import { schemaSaisieCreationSection, schemaSaisieSection, schemaSectionMetier } from "../section";
 import { SECTIONS_DEMO } from "@/fixtures/sections";
 
 /**
@@ -59,5 +59,64 @@ describe("schéma d'une section", () => {
 
   it("accepte un résumé absent : il n'est pas un champ obligatoire", () => {
     expect(schemaSectionMetier.safeParse({ ...sectionComplete, resume: null }).success).toBe(true);
+  });
+});
+
+/**
+ * Saisie d'une section : le formulaire et le dépôt partagent ces schémas, donc
+ * le service refuse exactement ce que l'écran annonce comme refusable.
+ */
+const saisieValide = {
+  nom: "Menuiserie intérieure",
+  slug: "menuiserie-interieure",
+  resume: "Portes, claustras et habillages sur mesure.",
+  description: null,
+  ordre: 3,
+  afficherDansNavigation: true,
+};
+
+describe("schéma de saisie d'une section", () => {
+  it("accepte une saisie complète", () => {
+    expect(schemaSaisieSection.safeParse(saisieValide).success).toBe(true);
+  });
+
+  it("rogne les espaces avant de juger : coller un nom ne doit pas le rendre invalide", () => {
+    const lue = schemaSaisieSection.parse({ ...saisieValide, nom: "  Menuiserie  " });
+    expect(lue.nom).toBe("Menuiserie");
+  });
+
+  it("refuse un nom trop court, un slug capitalisé ou un ordre fractionnaire", () => {
+    expect(schemaSaisieSection.safeParse({ ...saisieValide, nom: "a" }).success).toBe(false);
+    expect(schemaSaisieSection.safeParse({ ...saisieValide, slug: "Menuiserie" }).success).toBe(
+      false
+    );
+    expect(schemaSaisieSection.safeParse({ ...saisieValide, ordre: 0.5 }).success).toBe(false);
+  });
+
+  it("refuse un résumé présent mais vide : vide et absent ne sont pas la même chose", () => {
+    expect(schemaSaisieSection.safeParse({ ...saisieValide, resume: "   " }).success).toBe(false);
+    expect(schemaSaisieSection.safeParse({ ...saisieValide, resume: null }).success).toBe(true);
+  });
+
+  it("refuse une saisie sans les champs obligatoires, jamais en les complétant", () => {
+    expect(schemaSaisieSection.safeParse({ nom: "Sans le reste" }).success).toBe(false);
+  });
+});
+
+describe("schéma de création d'une section", () => {
+  it("exige le code technique : une section sans identité stable n'entre pas dans les données", () => {
+    expect(
+      schemaSaisieCreationSection.safeParse({ ...saisieValide, code: "MENUISERIE" }).success
+    ).toBe(true);
+    expect(schemaSaisieCreationSection.safeParse(saisieValide).success).toBe(false);
+  });
+
+  it("refuse un code accentué, minuscule ou mal séparé", () => {
+    for (const code of ["Menuiserie", "MENUISERIE-INTERIEURE", "_MENUISERIE", "MENUISERIE__A"]) {
+      expect(
+        schemaSaisieCreationSection.safeParse({ ...saisieValide, code }).success,
+        `code accepté à tort : ${code}`
+      ).toBe(false);
+    }
   });
 });

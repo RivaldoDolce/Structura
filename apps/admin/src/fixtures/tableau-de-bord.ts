@@ -11,7 +11,7 @@ import type { TableauDeBord } from "@/schemas/admin";
 export const TABLEAU_DE_BORD: TableauDeBord = {
   compteurs: {
     leadsNouveaux: 7,
-    devisATraiter: 4,
+    devisATraiter: 3,
     commandesEnAttente: 2,
     contenusBrouillons: 5,
   },

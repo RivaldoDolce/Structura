@@ -1,12 +1,19 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  CHAMPS_SAISIE,
+  codeDepuisNom,
+  erreursSaisie,
   ordreEstComplet,
+  ordreSuivant,
   peutPublierSection,
+  raisonRefusCode,
   raisonRefusPublication,
+  raisonRefusSaisie,
+  slugDepuisNom,
   slugValide,
 } from "../sections";
-import type { SectionMetier } from "@/schemas/section";
+import type { SaisieSection, SectionMetier } from "@/schemas/section";
 
 /**
  * Règles métier des sections, testées sans interface.
@@ -114,5 +121,170 @@ describe("réordonnancement", () => {
   it("accepte un ensemble vide seulement s'il n'y a rien à ordonner", () => {
     expect(ordreEstComplet([], [])).toBe(true);
     expect(ordreEstComplet([], connus)).toBe(false);
+  });
+});
+
+describe("code technique dérivé du nom", () => {
+  it("produit l'identité stable attendue pour les sections historiques", () => {
+    expect(codeDepuisNom("Ingénierie & construction")).toBe("INGENIERIE_CONSTRUCTION");
+    expect(codeDepuisNom("Ébénisterie d'art")).toBe("EBENISTERIE_D_ART");
+    expect(codeDepuisNom("Immobilier")).toBe("IMMOBILIER");
+  });
+
+  it("ne laisse jamais deux séparateurs se suivre ni finir le code", () => {
+    const code = codeDepuisNom("Portes  &  fenêtres !!!");
+    expect(code).toBe("PORTES_FENETRES");
+    expect(code).not.toMatch(/_{2,}|_$/);
+  });
+
+  it("borne la longueur sans couper sur un séparateur", () => {
+    const code = codeDepuisNom("un ".repeat(40) + "nom");
+    expect(code.length).toBeLessThanOrEqual(40);
+    expect(code.endsWith("_")).toBe(false);
+  });
+
+  it("rend une chaîne vide plutôt qu'un code inventé quand il n'y a rien à dériver", () => {
+    expect(codeDepuisNom("   ")).toBe("");
+    expect(codeDepuisNom("———")).toBe("");
+  });
+});
+
+describe("slug dérivé du nom", () => {
+  it("produit une adresse sans accent ni apostrophe", () => {
+    expect(slugDepuisNom("Ingénierie & construction")).toBe("ingenierie-construction");
+    expect(slugDepuisNom("Ébénisterie d'art")).toBe("ebenisterie-d-art");
+    expect(slugDepuisNom("  Claustras  ")).toBe("claustras");
+  });
+
+  it("produit toujours un slug que la validation accepte", () => {
+    for (const nom of [
+      "Tables & Rangements",
+      "Portes — fenêtres",
+      "Padouk (rouge)",
+      "123 essences",
+    ]) {
+      const slug = slugDepuisNom(nom);
+      expect(slugValide(slug), `slug refusé : ${slug}`).toBe(true);
+    }
+  });
+
+  it("rend une chaîne vide quand le nom ne contient rien d'exploitable", () => {
+    expect(slugDepuisNom("!!!")).toBe("");
+    expect(slugDepuisNom("")).toBe("");
+  });
+});
+
+describe("ordre d'une nouvelle section", () => {
+  it("se place après la dernière, quel que soit le désordre des positions", () => {
+    expect(ordreSuivant([section({ ordre: 3 }), section({ ordre: 1 })])).toBe(4);
+  });
+
+  it("commence à zéro dans une liste vide", () => {
+    expect(ordreSuivant([])).toBe(0);
+  });
+});
+
+describe("validation d'une saisie de section", () => {
+  function saisie(overrides: Partial<SaisieSection> = {}): SaisieSection {
+    return {
+      nom: "Menuiserie intérieure",
+      slug: "menuiserie-interieure",
+      resume: "Portes, claustras et habillages sur mesure.",
+      description: null,
+      ordre: 3,
+      afficherDansNavigation: true,
+      ...overrides,
+    };
+  }
+
+  it("accepte une saisie complète", () => {
+    expect(raisonRefusSaisie(saisie())).toBeNull();
+  });
+
+  it("refuse un nom vide, trop court ou trop long, en disant lequel", () => {
+    expect(raisonRefusSaisie(saisie({ nom: "   " }))).toMatch(/nom/i);
+    expect(raisonRefusSaisie(saisie({ nom: "a" }))).toMatch(/nom/i);
+    expect(raisonRefusSaisie(saisie({ nom: "n".repeat(81) }))).toMatch(/nom/i);
+  });
+
+  it("refuse un slug qui ne tiendra pas dans une URL", () => {
+    expect(raisonRefusSaisie(saisie({ slug: "Menuiserie Intérieure" }))).toMatch(/adresse/i);
+    expect(raisonRefusSaisie(saisie({ slug: "" }))).toMatch(/adresse/i);
+  });
+
+  it("refuse un résumé qui n'est ni absent ni une phrase", () => {
+    expect(raisonRefusSaisie(saisie({ resume: "   " }))).toMatch(/résumé/i);
+    expect(raisonRefusSaisie(saisie({ resume: "r".repeat(201) }))).toMatch(/résumé/i);
+  });
+
+  it("accepte un résumé absent : tous les champs ne sont pas obligatoires", () => {
+    expect(raisonRefusSaisie(saisie({ resume: null, description: null }))).toBeNull();
+  });
+
+  it("refuse un ordre qui n'est pas un entier positif", () => {
+    expect(raisonRefusSaisie(saisie({ ordre: -1 }))).toMatch(/ordre/i);
+    expect(raisonRefusSaisie(saisie({ ordre: 1.5 }))).toMatch(/ordre/i);
+  });
+
+  it("ne dit qu'une seule raison à la fois : corriger une faute doit suffire", () => {
+    const raisons = new Set(
+      [saisie({ nom: "" }), saisie({ slug: "x" }), saisie({ ordre: -3 })].map((candidate) =>
+        raisonRefusSaisie(candidate)
+      )
+    );
+    expect(raisons.size).toBe(3);
+  });
+});
+
+describe("validation du code technique", () => {
+  it("accepte un code dérivé d'un nom", () => {
+    expect(raisonRefusCode(codeDepuisNom("Ingénierie & construction"))).toBeNull();
+  });
+
+  it("refuse un code vide, accentué, minuscule ou composé de séparateurs", () => {
+    expect(raisonRefusCode("")).toMatch(/code/i);
+    expect(raisonRefusCode("Ingenierie")).toMatch(/code/i);
+    expect(raisonRefusCode("INGÉNIERIE")).toMatch(/code/i);
+    expect(raisonRefusCode("_INGENIERIE")).toMatch(/code/i);
+    expect(raisonRefusCode("INGENIERIE__CONSTRUCTION")).toMatch(/code/i);
+  });
+
+  it("refuse un code trop long plutôt que de le tronquer en silence", () => {
+    expect(raisonRefusCode("A".repeat(41))).toMatch(/code/i);
+  });
+});
+
+describe("erreurs de saisie, champ par champ", () => {
+  function saisie(overrides: Partial<SaisieSection> = {}): SaisieSection {
+    return {
+      nom: "Menuiserie intérieure",
+      slug: "menuiserie-interieure",
+      resume: null,
+      description: null,
+      ordre: 3,
+      afficherDansNavigation: true,
+      ...overrides,
+    };
+  }
+
+  it("attribue chaque faute à son champ, pour que l'erreur s'affiche sous le bon libellé", () => {
+    const erreurs = erreursSaisie(saisie({ nom: "", slug: "PAS VALIDE", ordre: -1, resume: "  " }));
+
+    expect(Object.keys(erreurs).sort()).toEqual(["nom", "ordre", "resume", "slug"]);
+    expect(erreurs.description).toBeUndefined();
+  });
+
+  it("ne rend aucune erreur pour une saisie valide", () => {
+    expect(erreursSaisie(saisie())).toEqual({});
+  });
+
+  it("conserve l'ordre des champs du formulaire quand plusieurs sont fautifs", () => {
+    const erreurs = erreursSaisie(saisie({ slug: "", nom: "" }));
+    expect(Object.keys(erreurs)).toEqual([...CHAMPS_SAISIE].filter((champ) => champ in erreurs));
+  });
+
+  it("est la source unique du motif unique : les deux ne peuvent pas diverger", () => {
+    const fautive = saisie({ nom: "a" });
+    expect(raisonRefusSaisie(fautive)).toBe(erreursSaisie(fautive).nom);
   });
 });

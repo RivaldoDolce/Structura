@@ -53,18 +53,27 @@ describe("contrats — permissions", () => {
       "categories.read",
       "content.read",
       "dashboard.read",
+      "devis.read",
+      "ebenisterie.read",
+      "immobilier.read",
       "leads.read",
       "leads.update",
       "media.read",
       "plans.read",
+      "portfolio.read",
       "sections.read",
     ];
     expect(new Set(permissionsDu("CHEF_DE_PROJET"))).toEqual(new Set(accordees));
 
     expect(peut("CHEF_DE_PROJET", "leads.update")).toBe(true);
     expect(peut("CHEF_DE_PROJET", "media.read")).toBe(true);
+    expect(peut("CHEF_DE_PROJET", "portfolio.read")).toBe(true);
     // Lecture seule sur la structure, aucune publication.
     expect(peut("CHEF_DE_PROJET", "content.publish")).toBe(false);
+    expect(peut("CHEF_DE_PROJET", "portfolio.create")).toBe(false);
+    expect(peut("CHEF_DE_PROJET", "portfolio.update")).toBe(false);
+    expect(peut("CHEF_DE_PROJET", "portfolio.publish")).toBe(false);
+    expect(peut("CHEF_DE_PROJET", "portfolio.archive")).toBe(false);
     // Journal d'audit et rôles : réservés à l'administration.
     expect(peut("CHEF_DE_PROJET", "audit.read")).toBe(false);
     expect(peut("CHEF_DE_PROJET", "users.read")).toBe(false);
@@ -72,6 +81,12 @@ describe("contrats — permissions", () => {
     expect(peut("CHEF_DE_PROJET", "sections.publish")).toBe(false);
     expect(peut("CHEF_DE_PROJET", "media.delete")).toBe(false);
     expect(peut("CHEF_DE_PROJET", "settings.update")).toBe(false);
+  });
+
+  it("réserve la publication du portfolio à l'administration", () => {
+    expect(peut("ADMIN", "portfolio.publish")).toBe(true);
+    expect(peut("SUPER_ADMIN", "portfolio.archive")).toBe(true);
+    expect(peut("CLIENT", "portfolio.read")).toBe(false);
   });
 
   it("agrège les permissions des rôles inférieurs pour SUPER_ADMIN", () => {
