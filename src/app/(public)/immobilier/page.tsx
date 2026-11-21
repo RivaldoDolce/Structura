@@ -7,7 +7,7 @@ import { PanneauDonnees } from "@/frontend/components/sections/panneau-donnees";
 import { ButtonTech } from "@/frontend/components/signature/button-tech";
 import { FilAriane } from "@/frontend/components/signature/fil-ariane";
 import { FONDS_HEROS } from "@/frontend/data/fonds";
-import { PROJETS_PORTFOLIO } from "@/frontend/data/portfolio";
+import { listBiensImmobilierPublies } from "@/lib/data/magasin-public";
 
 export const metadata: Metadata = {
   title: "Immobilier — STRUCTURA",
@@ -15,17 +15,17 @@ export const metadata: Metadata = {
     "Villas, immeubles et terrains vérifiés à Yaoundé : sélection, accompagnement, remise des clés.",
 };
 
-/* Les biens livrés portent leur surface : c'est le critère de sélection. */
-const BIENS = PROJETS_PORTFOLIO.filter((projet) => projet.surface !== undefined).map((projet) => ({
-  id: projet.id,
-  title: projet.title,
-  description: projet.description,
-  imageUrl: projet.imageUrl,
-  alt: projet.title,
-  location: projet.location,
-  year: projet.year,
-  surface: projet.surface,
-  href: `/portfolio/${projet.slug}`,
+/* Les biens publiés du magasin public : chaque bien a une surface, une localisation, une image. */
+const BIENS = listBiensImmobilierPublies().map((bien) => ({
+  id: bien.reference,
+  title: bien.titre,
+  description: bien.description ?? "",
+  imageUrl: bien.imageUrl ?? "/photos/immobilier/04-49_terrain-nsimalen-bornes.png",
+  alt: bien.titre,
+  location: bien.localisation,
+  year: "",
+  surface: bien.surfaceM2 ? `${bien.surfaceM2} m²` : "",
+  href: `/immobilier/${bien.reference.toLowerCase()}`,
 }));
 
 /*

@@ -12,10 +12,10 @@ import { PriceTag } from "@/frontend/components/signature/price-tag";
 import { StickyMobileCta } from "@/frontend/components/signature/sticky-mobile-cta";
 import { WatermarkPreview } from "@/frontend/components/signature/watermark-preview";
 import { numeroInternational } from "@/frontend/lib/sanitize";
-import { PLANS, trouverPlan } from "@/frontend/data/plans";
+import { trouverPlan, listPlansPublies } from "@/lib/data/magasin-public";
 
 export function generateStaticParams() {
-  return PLANS.map((plan) => ({ reference: plan.reference }));
+  return listPlansPublies().map((plan) => ({ reference: plan.reference }));
 }
 
 export async function generateMetadata({

@@ -3,7 +3,7 @@ import { CtaChaud } from "@/frontend/components/sections/cta-chaud";
 import { HeroEnTete } from "@/frontend/components/sections/hero-en-tete";
 import { FilAriane } from "@/frontend/components/signature/fil-ariane";
 import { FONDS_HEROS } from "@/frontend/data/fonds";
-import { PLANS } from "@/frontend/data/plans";
+import { listPlansPublies } from "@/lib/data/magasin-public";
 import { CataloguePlans } from "./catalogue-plans";
 
 export const metadata: Metadata = {
@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default function PagePlans() {
+  const plans = listPlansPublies();
   return (
     <>
       <HeroEnTete
@@ -25,7 +26,7 @@ export default function PagePlans() {
         annotation="DOSSIER COMPLET"
       />
 
-      <CataloguePlans plans={PLANS} />
+      <CataloguePlans plans={plans} />
 
       <CtaChaud
         kicker={{ number: "03", label: "ADAPTER" }}

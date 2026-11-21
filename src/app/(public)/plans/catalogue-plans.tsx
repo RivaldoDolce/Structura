@@ -8,11 +8,13 @@ import { BlueprintGrid } from "@/frontend/components/signature/blueprint-grid";
 import { Kicker } from "@/frontend/components/signature/kicker";
 import { PriceTag } from "@/frontend/components/signature/price-tag";
 import { WatermarkPreview } from "@/frontend/components/signature/watermark-preview";
-import { TYPES_BATIMENT, type Plan } from "@/frontend/data/plans";
+import type { PlanPublic } from "@/lib/data/magasin-public";
 
 export interface CataloguePlansProps {
-  plans: Plan[];
+  plans: PlanPublic[];
 }
+
+const TYPES_BATIMENT = ["villa", "immeuble", "duplex", "terrain"] as const;
 
 const ETIQUETTES_TYPE: Record<string, string> = {
   villa: "Villas",
