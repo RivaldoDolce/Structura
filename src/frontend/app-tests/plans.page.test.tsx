@@ -1,4 +1,9 @@
-import { PLANS, TYPES_BATIMENT, trouverPlan, type Plan } from "@/frontend/data/plans";
+import { TYPES_BATIMENT } from "@/frontend/data/plans";
+import {
+  listPlansPublies,
+  trouverPlan,
+  type PlanPublic,
+} from "@/lib/data/magasin-public";
 import { render, screen } from "@testing-library/react";
 import { notFound } from "next/navigation";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
@@ -32,18 +37,20 @@ vi.mock("next/image", () => ({
 }));
 
 describe("Catalogue des plans", () => {
-  it("affiche chaque plan avec son prix et sa référence unique", () => {
-    render(<CataloguePlans plans={PLANS} />);
+  const plans = listPlansPublies();
 
-    for (const plan of PLANS) {
+  it("affiche chaque plan avec son prix et sa référence unique", () => {
+    render(<CataloguePlans plans={plans} />);
+
+    for (const plan of plans) {
       expect(screen.getByText(plan.titre)).toBeInTheDocument();
     }
-    const references = PLANS.map((plan: Plan) => plan.reference);
+    const references = plans.map((plan: PlanPublic) => plan.reference);
     expect(new Set(references).size).toBe(references.length);
   });
 
   it("propose un filtre par type de bâtiment", () => {
-    render(<CataloguePlans plans={PLANS} />);
+    render(<CataloguePlans plans={plans} />);
 
     for (const type of TYPES_BATIMENT) {
       expect(screen.getByRole("button", { name: new RegExp(type, "i") })).toBeInTheDocument();
@@ -53,7 +60,7 @@ describe("Catalogue des plans", () => {
 
 describe("Fiche plan", () => {
   it("rend la fiche pour une référence connue", async () => {
-    const plan = PLANS[0] as Plan;
+    const plan = listPlansPublies()[0] as PlanPublic;
     render(
       (await PageFichePlan({
         params: Promise.resolve({ reference: plan.reference }),
@@ -74,7 +81,7 @@ describe("Fiche plan", () => {
   });
 
   it("détaille le contenu du dossier livré", async () => {
-    const plan = PLANS[0] as Plan;
+    const plan = listPlansPublies()[0] as PlanPublic;
     render(
       (await PageFichePlan({
         params: Promise.resolve({ reference: plan.reference }),
@@ -90,7 +97,7 @@ describe("Fiche plan", () => {
     // Sans numéro valide, le bouton WhatsApp ne rend rien par conception.
     vi.stubEnv("NEXT_PUBLIC_WHATSAPP_NUMBER", "237690000000");
     try {
-      const plan = PLANS[0] as Plan;
+      const plan = listPlansPublies()[0] as PlanPublic;
       render(
         (await PageFichePlan({
           params: Promise.resolve({ reference: plan.reference }),
@@ -108,7 +115,7 @@ describe("Fiche plan", () => {
   });
 
   it("affiche la réassurance sous le prix", async () => {
-    const plan = PLANS[0] as Plan;
+    const plan = listPlansPublies()[0] as PlanPublic;
     render(
       (await PageFichePlan({
         params: Promise.resolve({ reference: plan.reference }),
@@ -125,7 +132,7 @@ describe("Fiche plan", () => {
    * donnée renseignée mais jamais affichée ne vend rien.
    */
   it("rend les vues du modèle livré pour un plan qui en possède", async () => {
-    const plan = trouverPlan("ST-VILLA-R1-PAD") as Plan;
+    const plan = trouverPlan("ST-VILLA-R1-PAD") as PlanPublic;
     const galerie = plan.galerie ?? [];
     expect(galerie.length).toBeGreaterThan(0);
 
@@ -144,7 +151,7 @@ describe("Fiche plan", () => {
   });
 
   it("n'invente aucune vue pour un plan sans galerie", async () => {
-    const plan = trouverPlan("ST-DUPLEX-SIM") as Plan;
+    const plan = trouverPlan("ST-DUPLEX-SIM") as PlanPublic;
     expect(plan.galerie).toBeUndefined();
 
     const { container } = render(
