@@ -17,6 +17,20 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // L'isolation par fichier est le réglage par défaut et y reste : avec une
+    // centaine de fichiers, un environnement jsdom partagé dégrade les timers
+    // et fait échouer des tests au hasard de l'ordre d'exécution. Une suite
+    // instable est pire qu'une suite lente. vmThreads conserve l'isolation en
+    // réutilisant l'environnement par worker, et le parallélisme est borné :
+    // huit workers jsdom saturent le CPU et font dépasser les délais des
+    // tests d'intégration qui saisissent des formulaires lettre à lettre.
+    isolate: true,
+    pool: "vmThreads",
+    // Vitest 5 : `maxWorkers` remplace `maxThreads`. Quatre workers jsdom
+    // suffisent à saturer huit cœurs ; au-delà, les tests d'intégration qui
+    // saisissent des formulaires lettre à lettre dépassent leur délai.
+    maxWorkers: 4,
+    testTimeout: 20000,
     globals: false,
     include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}"],
     setupFiles: ["./tests/setup.ts"],

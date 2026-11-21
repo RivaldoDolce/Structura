@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -12,7 +12,10 @@ import { CLE_STOCKAGE_THEME } from "@/hooks/use-theme";
  * rester vérifiable, sinon les deux côtés divergent en silence et l'écran
  * clignote au chargement.
  */
-const DOCUMENT = readFileSync(resolve(process.cwd(), "index.html"), "utf8");
+const CHEMIN_INDEX = existsSync(resolve(process.cwd(), "apps/admin/index.html"))
+  ? resolve(process.cwd(), "apps/admin/index.html")
+  : resolve(process.cwd(), "index.html");
+const DOCUMENT = readFileSync(CHEMIN_INDEX, "utf8");
 
 describe("index.html du back-office", () => {
   it("pose le thème avec la même clé de stockage que le hook", () => {
