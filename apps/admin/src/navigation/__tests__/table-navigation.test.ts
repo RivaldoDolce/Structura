@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -55,7 +55,10 @@ describe("table de navigation", () => {
   it("ne marque livré que ce qui a une route réellement montée", () => {
     // Marquer un module livré sans monter sa route enverrait l'opérateur vers
     // « Écran en préparation » depuis un lien actif : le pire des deux mondes.
-    const source = readFileSync(resolve(process.cwd(), "src/app/router.tsx"), "utf8");
+    const cheminRouter = existsSync(resolve(process.cwd(), "src/app/router.tsx"))
+      ? resolve(process.cwd(), "src/app/router.tsx")
+      : resolve(process.cwd(), "apps/admin/src/app/router.tsx");
+    const source = readFileSync(cheminRouter, "utf8");
 
     for (const entree of entrees) {
       if (!entree.disponible || entree.route === "/") {

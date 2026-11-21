@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
 import { FournisseurDepot } from "@/app/depot-admin";
+import { DEVIS_DEMO } from "@/fixtures/devis";
 import { MockAdminRepository } from "@/repositories/mock-admin-repository";
 import { NAVIGATION } from "@/navigation/table-navigation";
 import { cheminAdmin } from "@/navigation/chemins";
@@ -115,6 +116,44 @@ describe("RoutesAdmin", () => {
   it("ouvre l'écran d'un module livré : la route et la table de navigation s'accordent", async () => {
     afficher(cheminAdmin("/structure/sections"));
     expect(await screen.findByRole("heading", { level: 1, name: "Sections" })).toBeInTheDocument();
+  });
+
+  it("ouvre le moteur de contenus depuis sa route", async () => {
+    afficher(cheminAdmin("/contenus"));
+    expect(await screen.findByRole("heading", { level: 1, name: "Contenus" })).toBeInTheDocument();
+  });
+
+  it("ouvre la création de contenu depuis sa route", async () => {
+    afficher(cheminAdmin("/contenus/nouvelle"));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Nouveau contenu" })
+    ).toBeInTheDocument();
+  });
+
+  it("ouvre l'édition d'un contenu depuis sa route", async () => {
+    afficher(cheminAdmin("/contenus/0c1e2d3a-0004-4b5c-8d9e-000000000004"));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Modifier le contenu" })
+    ).toBeInTheDocument();
+  });
+
+  it("ouvre la liste des devis depuis sa route", async () => {
+    afficher(cheminAdmin("/devis"));
+    expect(await screen.findByRole("heading", { level: 1, name: "Devis" })).toBeInTheDocument();
+  });
+
+  it("ouvre la création d'un devis depuis sa route", async () => {
+    afficher(cheminAdmin("/devis/nouveau"));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Nouveau devis" })
+    ).toBeInTheDocument();
+  });
+
+  it("ouvre l'édition d'un devis ouvert depuis sa route", async () => {
+    afficher(cheminAdmin(`/devis/${DEVIS_DEMO[0]!.id}`));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Modifier le devis" })
+    ).toBeInTheDocument();
   });
 
   it("renvoie une route inconnue vers le tableau de bord, et le propose", async () => {

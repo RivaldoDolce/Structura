@@ -77,7 +77,7 @@ describe("filtrage de la navigation par permission", () => {
     const moduleNonCadre: EntreeNavigation = {
       id: "devis",
       libelle: "Devis",
-      route: "/relation/devis",
+      route: "/devis",
       // §28.1 ne définit pas encore de permission `devis.*`.
       permission: null,
       disponible: false,

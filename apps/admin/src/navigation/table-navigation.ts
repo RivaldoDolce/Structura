@@ -35,10 +35,9 @@ import type { GroupeNavigation } from "@/types/navigation";
  * sidebar et par le routeur, jamais écrit en dur ici.
  *
  * `permission: null` marque les modules dont le cahier §28.1 ne définit pas
- * encore de droit (portfolio, ébénisterie, immobilier, devis, commandes,
- * chantiers) : ils restent réservés aux rôles d'administration plutôt
- * qu'exposés sur une permission inventée. La permission écrite arrivera avec
- * la phase qui livre le module.
+ * encore de droit (commandes, chantiers) : ils restent réservés aux rôles
+ * d'administration plutôt qu'exposés sur une permission inventée. La
+ * permission écrite arrivera avec la phase qui livre le module.
  */
 export const NAVIGATION: GroupeNavigation[] = [
   {
@@ -72,7 +71,7 @@ export const NAVIGATION: GroupeNavigation[] = [
         libelle: "Catégories",
         route: "/structure/categories",
         permission: "categories.read",
-        disponible: false,
+        disponible: true,
         icone: Tags,
       },
     ],
@@ -86,7 +85,7 @@ export const NAVIGATION: GroupeNavigation[] = [
         libelle: "Contenus",
         route: "/contenus",
         permission: "content.read",
-        disponible: false,
+        disponible: true,
         icone: FileText,
       },
       {
@@ -94,15 +93,15 @@ export const NAVIGATION: GroupeNavigation[] = [
         libelle: "Médiathèque",
         route: "/contenu/medias",
         permission: "media.read",
-        disponible: false,
+        disponible: true,
         icone: Image,
       },
       {
         id: "portfolio",
         libelle: "Portfolio",
         route: "/contenu/portfolio",
-        permission: null,
-        disponible: false,
+        permission: "portfolio.read",
+        disponible: true,
         icone: Boxes,
       },
     ],
@@ -116,23 +115,23 @@ export const NAVIGATION: GroupeNavigation[] = [
         libelle: "Plans",
         route: "/catalogue/plans",
         permission: "plans.read",
-        disponible: false,
+        disponible: true,
         icone: Ruler,
       },
       {
         id: "ebenisterie",
         libelle: "Ébénisterie",
         route: "/catalogue/ebenisterie",
-        permission: null,
-        disponible: false,
+        permission: "ebenisterie.read",
+        disponible: true,
         icone: Hammer,
       },
       {
         id: "immobilier",
         libelle: "Immobilier",
         route: "/catalogue/immobilier",
-        permission: null,
-        disponible: false,
+        permission: "immobilier.read",
+        disponible: true,
         icone: Package,
       },
     ],
@@ -146,15 +145,15 @@ export const NAVIGATION: GroupeNavigation[] = [
         libelle: "Leads",
         route: "/leads",
         permission: "leads.read",
-        disponible: false,
+        disponible: true,
         icone: Contact,
       },
       {
         id: "devis",
         libelle: "Devis",
-        route: "/relation/devis",
-        permission: null,
-        disponible: false,
+        route: "/devis",
+        permission: "devis.read",
+        disponible: true,
         icone: Receipt,
       },
       {

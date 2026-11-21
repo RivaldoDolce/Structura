@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -12,7 +12,9 @@ import { describe, expect, it } from "vitest";
  * et échouent le lot comme n'importe quel autre test.
  */
 
-const RACINE = join(process.cwd(), "src");
+const RACINE = existsSync(join(process.cwd(), "apps/admin/src"))
+  ? join(process.cwd(), "apps/admin/src")
+  : join(process.cwd(), "src");
 
 /** Tous les fichiers source de l'application, tests exclus. */
 function sources(): { chemin: string; contenu: string }[] {
@@ -217,6 +219,40 @@ describe("garde-fous : discipline des tokens", () => {
     const PREFIXES_COULEUR =
       "bg|text|border|divide|ring|outline|fill|stroke|placeholder|decoration|caret|accent|from|to|via";
 
+    /**
+     * Valeurs qui portent une longueur, pas une couleur, alors que leur
+     * famille est une famille de couleur : `outline-offset-2` est la seule
+     * connue. L'exemption est nommée, donc revue, et non un trou dans le
+     * contrôle.
+     */
+    const NON_COULEUR_PAR_PREFIXE: Record<string, readonly string[]> = {
+      outline: ["offset-0", "offset-1", "offset-2", "offset-4", "offset-8"],
+    };
+
+    /** Côtés d'un filet ou d'une bordure : `border-l-accent` vaut `accent`. */
+    const COTES = ["x", "y", "s", "e", "t", "r", "b", "l"];
+
+    /** Vrai si l'utilitaire désigne bien une couleur du pont de thème. */
+    function estCouleur(prefixe: string, valeur: string): boolean {
+      if (COULEURS.has(valeur) || (NON_COULEUR_PAR_PREFIXE[prefixe] ?? []).includes(valeur)) {
+        return true;
+      }
+      // Un filet peut être posé sur un seul côté : `border-l-accent` est bien
+      // l'accent du thème, `border-l-2` une épaisseur. Le côté ne décide donc
+      // de rien, et c'est ce qui reste qui doit exister dans le pont.
+      // Seul `border` accepte un côté : ailleurs, `bg-l-accent` n'existe pas et
+      // doit continuer d'être signalé.
+      if (prefixe !== "border") {
+        return false;
+      }
+      const cote = COTES.find((lettre) => valeur.startsWith(`${lettre}-`));
+      if (cote === undefined) {
+        return false;
+      }
+      const reste = valeur.slice(cote.length + 1);
+      return COULEURS.has(reste) || /^\d+$/.test(reste);
+    }
+
     /** Utilitaire → jeton manquant, dans tout le code source. */
     function utilitairesInconnus(): string[] {
       const motif = new RegExp(`(?:^|["'\`\\s:])(${PREFIXES_COULEUR})-([a-z][a-z0-9-]*)`, "g");
@@ -229,11 +265,12 @@ describe("garde-fous : discipline des tokens", () => {
         // Les valeurs entre crochets (`transition-[background-color,…]`) ne
         // sont pas des utilitaires : elles sont retirées avant l'analyse.
         for (const trouve of contenu.replace(/\[[^\]]*\]/g, " ").matchAll(motif)) {
+          const prefixe = trouve[1]!;
           const valeur = trouve[2]!;
-          if (COULEURS.has(valeur) || NON_COULEUR.has(valeur) || /^\d+$/.test(valeur)) {
+          if (estCouleur(prefixe, valeur) || NON_COULEUR.has(valeur) || /^\d+$/.test(valeur)) {
             continue;
           }
-          fautes.push(`${chemin} : ${trouve[1]}-${valeur}`);
+          fautes.push(`${chemin} : ${prefixe}-${valeur}`);
         }
       }
       return fautes;
