@@ -16,3 +16,6 @@ export { EtatIntrouvable } from "./etat-introuvable";
 export type { EtatIntrouvableProps } from "./etat-introuvable";
 export { EtatVide } from "./etat-vide";
 export type { EtatVideProps } from "./etat-vide";
+export { Annonce } from "./annonce";
+export { SqueletteFormulaire } from "./squelette-formulaire";
+export { SqueletteListe } from "./squelette-liste";

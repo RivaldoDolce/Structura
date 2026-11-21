@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { Badge, Bouton, Panneau } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -28,6 +28,8 @@ export interface TableSectionsProps {
   actions: ActionsSections;
   /** Faux quand aucune action n'est permise : la colonne n'a alors pas lieu d'être. */
   colonneActions: boolean;
+  /** Vrai quand le rôle peut ouvrir l'arbre des catégories d'une section. */
+  peutVoirCategories: boolean;
 }
 
 export function TableSections({
@@ -35,6 +37,7 @@ export function TableSections({
   capacites,
   actions,
   colonneActions,
+  peutVoirCategories,
 }: TableSectionsProps) {
   const naviguer = useNavigate();
 
@@ -87,8 +90,18 @@ export function TableSections({
 
                 <td className="text-encre-2 px-4 py-2.5">{decrireNavigation(section)}</td>
 
-                <td className="text-encre px-4 py-2.5 text-right tabular-nums">
-                  {section.nbCategories}
+                <td className="px-4 py-2.5 text-right">
+                  {peutVoirCategories ? (
+                    <Link
+                      to={cheminAdmin(`/structure/sections/${section.id}/categories`)}
+                      aria-label={`Voir les catégories de « ${section.nom} »`}
+                      className="text-encre underline-offset-2 hover:underline focus-visible:underline tabular-nums"
+                    >
+                      {section.nbCategories}
+                    </Link>
+                  ) : (
+                    <span className="text-encre tabular-nums">{section.nbCategories}</span>
+                  )}
                 </td>
 
                 <td className="text-encre px-4 py-2.5 text-right tabular-nums">

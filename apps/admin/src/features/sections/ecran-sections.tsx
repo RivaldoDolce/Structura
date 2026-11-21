@@ -3,9 +3,11 @@ import { useSessionCourante } from "@/app/session-admin";
 import { EtatErreur, EtatInterdit, EtatVide } from "@/components/etat";
 
 import { auMoinsUneAction, capacitesSections } from "./capacites";
+import { capacitesCategories } from "@/features/categories/capacites";
 import { TableSections } from "./table-sections";
 import { useSectionsEcran } from "./use-sections-ecran";
 
+import type { RoleKey } from "@contracts/roles";
 import type { CapacitesSections } from "./capacites";
 import type { ActionsSections } from "./use-sections-ecran";
 import type { EtatRessource } from "@/hooks/use-ressource";
@@ -46,6 +48,7 @@ export function EcranSections() {
         sections={sections}
         capacites={capacites}
         actions={actions}
+        role={session.utilisateur.role}
         onRecharger={recharger}
       />
     </>
@@ -76,10 +79,18 @@ interface ProprietesContenu {
   sections: SectionMetier[];
   capacites: CapacitesSections;
   actions: ActionsSections;
+  role: RoleKey;
   onRecharger: () => void;
 }
 
-function Contenu({ etat, sections, capacites, actions, onRecharger }: ProprietesContenu) {
+function Contenu({
+  etat,
+  sections,
+  capacites,
+  actions,
+  role,
+  onRecharger,
+}: ProprietesContenu) {
   switch (etat.statut) {
     case "chargement":
       return <SqueletteTable />;
@@ -99,6 +110,7 @@ function Contenu({ etat, sections, capacites, actions, onRecharger }: Proprietes
           capacites={capacites}
           actions={actions}
           colonneActions={auMoinsUneAction(capacites)}
+          peutVoirCategories={capacitesCategories(role).lire}
         />
       );
   }

@@ -3,6 +3,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 
 import { EtatInterdit } from "@/components/etat";
+import { Ambiance } from "@/components/shell/ambiance";
 import { Sidebar } from "@/components/shell/sidebar";
 import { Topbar } from "@/components/shell/topbar";
 import { FilAriane } from "@/components/shell/fil-ariane";
@@ -70,7 +71,9 @@ export function AdminShell({ session, children }: ProprietesShell) {
   }
 
   return (
-    <div className="bg-page text-encre flex min-h-dvh flex-col lg:grid lg:grid-cols-[15rem_1fr]">
+    <div className="bg-page text-encre relative isolate flex min-h-dvh flex-col lg:grid lg:grid-cols-[17rem_1fr]">
+      <Ambiance />
+
       <a
         href="#contenu"
         className="focus:bg-surface focus:shadow-panneau sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:px-3 focus:py-2 focus:text-sm"
@@ -78,11 +81,14 @@ export function AdminShell({ session, children }: ProprietesShell) {
         Aller au contenu principal
       </a>
 
-      <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-dvh">
+      {/* La navigation est un panneau flottant, détaché du bord par une
+          marge : l'écran n'est plus une grille de couloirs, c'est une
+          console posée sur la scène. */}
+      <aside className="relative z-10 hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:p-3 lg:pr-0">
         <Sidebar session={session} />
       </aside>
 
-      <div className="flex min-w-0 flex-col">
+      <div className="relative z-10 flex min-w-0 flex-col">
         <header role="banner" className="sticky top-0 z-30">
           <Topbar
             theme={theme}
@@ -95,11 +101,11 @@ export function AdminShell({ session, children }: ProprietesShell) {
           />
         </header>
 
-        <div className="border-ligne bg-surface border-b px-4 py-2">
+        <div className="border-ligne/70 border-b px-5 py-2.5 lg:px-8">
           <FilAriane />
         </div>
 
-        <main id="contenu" className="min-w-0 flex-1 px-4 py-6">
+        <main id="contenu" className="min-w-0 flex-1 px-5 py-7 lg:px-8 lg:py-8">
           {children}
         </main>
       </div>
@@ -109,7 +115,7 @@ export function AdminShell({ session, children }: ProprietesShell) {
           <Dialog.Overlay className="bg-overlay fixed inset-0 z-40" />
           <Dialog.Content
             aria-label="Navigation"
-            className="border-ligne bg-surface fixed inset-y-0 left-0 z-50 w-72 border-r lg:hidden"
+            className="border-ligne bg-surface fixed inset-y-2 left-2 z-50 w-72 rounded-lg border shadow-survol lg:hidden"
           >
             <Dialog.Title className="sr-only">Navigation</Dialog.Title>
             <Dialog.Description className="sr-only">

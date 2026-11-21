@@ -29,7 +29,7 @@ export function Panneau({ titre, niveauTitre = 2, action, className, children }:
     <section
       aria-labelledby={titre ? idTitre : undefined}
       className={cn(
-        "border-ligne bg-surface shadow-panneau flex flex-col overflow-hidden rounded-lg border",
+        "carte-lumiere panneau-hud border-ligne bg-surface shadow-panneau flex min-w-0 flex-col overflow-hidden rounded-lg border",
         className
       )}
     >
@@ -37,7 +37,7 @@ export function Panneau({ titre, niveauTitre = 2, action, className, children }:
         /* Conteneur neutre, et non `<header>` : imbriqué dans une section,
            un header est interprété comme un second repère « banner » par les
            technologies d'assistance. Un panneau n'est pas un bandeau de page. */
-        <div className="border-ligne flex items-center justify-between gap-3 border-b px-4 py-2.5">
+        <div className="panneau-entete border-ligne flex items-center justify-between gap-3 border-b px-5 py-3">
           {titre ? (
             <BaliseTitre id={idTitre} className="text-encre text-sm font-semibold tracking-tight">
               {titre}

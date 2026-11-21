@@ -35,7 +35,7 @@ export function EcranTableauDeBord() {
 
   return (
     <>
-      <h1 className="text-encre mb-6 text-xl leading-tight font-semibold tracking-tight">
+      <h1 className="text-encre mb-7 text-2xl leading-tight font-semibold tracking-tight">
         Tableau de bord
       </h1>
 
@@ -94,8 +94,8 @@ function VueGlobale({ donnees }: { donnees: Donnees }) {
     <div className="flex flex-col gap-4">
       <CompteursVueGlobale compteurs={donnees.compteurs} />
 
-      <div className="grid gap-3 lg:grid-cols-2">
-        <Panneau titre="À traiter">
+      <div className="grille-scene grid gap-3 lg:grid-cols-2">
+        <Panneau titre="À traiter" action={<CompteurPanneau valeur={donnees.aTraiter.length} />}>
           {donnees.aTraiter.length > 0 ? (
             <FileATraiter actions={trierParPriorite(donnees.aTraiter)} />
           ) : (
@@ -103,7 +103,10 @@ function VueGlobale({ donnees }: { donnees: Donnees }) {
           )}
         </Panneau>
 
-        <Panneau titre="Publications récentes">
+        <Panneau
+          titre="Publications récentes"
+          action={<CompteurPanneau valeur={donnees.publicationsRecentes.length} />}
+        >
           {donnees.publicationsRecentes.length > 0 ? (
             <PublicationsRecentes publications={donnees.publicationsRecentes} />
           ) : (
@@ -111,7 +114,10 @@ function VueGlobale({ donnees }: { donnees: Donnees }) {
           )}
         </Panneau>
 
-        <Panneau titre="Sections récemment modifiées">
+        <Panneau
+          titre="Sections récemment modifiées"
+          action={<CompteurPanneau valeur={donnees.sectionsModifiees.length} />}
+        >
           {donnees.sectionsModifiees.length > 0 ? (
             <SectionsModifiees sections={donnees.sectionsModifiees} />
           ) : (
@@ -119,7 +125,7 @@ function VueGlobale({ donnees }: { donnees: Donnees }) {
           )}
         </Panneau>
 
-        <Panneau titre="Alertes système">
+        <Panneau titre="Alertes système" action={<CompteurPanneau valeur={donnees.alertes.length} />}>
           {donnees.alertes.length > 0 ? (
             <AlertesSysteme alertes={donnees.alertes} />
           ) : (
@@ -128,7 +134,10 @@ function VueGlobale({ donnees }: { donnees: Donnees }) {
         </Panneau>
       </div>
 
-      <Panneau titre="Activité administrative">
+      <Panneau
+        titre="Activité administrative"
+        action={<CompteurPanneau valeur={donnees.activite.length} />}
+      >
         {donnees.activite.length > 0 ? (
           <ActiviteAdministrative activite={donnees.activite} />
         ) : (
@@ -136,6 +145,24 @@ function VueGlobale({ donnees }: { donnees: Donnees }) {
         )}
       </Panneau>
     </div>
+  );
+}
+
+/**
+ * Compteur d'entête de panneau.
+ *
+ * Le nombre est réel (longueur de la liste affichée) et doublé d'un libellé
+ * masqué : « 04 » seul ne dit rien à un lecteur d'écran, « 4 éléments » oui.
+ * L'index visuel reste à deux chiffres pour tenir la colonne du HUD.
+ */
+function CompteurPanneau({ valeur }: { valeur: number }) {
+  return (
+    <span className="text-encre-3 font-mono text-[0.625rem] tracking-[0.16em] tabular-nums uppercase">
+      <span className="sr-only">
+        {valeur} {valeur > 1 ? "éléments" : "élément"}
+      </span>
+      <span aria-hidden="true">{String(valeur).padStart(2, "0")}</span>
+    </span>
   );
 }
 

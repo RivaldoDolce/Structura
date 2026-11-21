@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -15,10 +15,10 @@ import { ratioContraste } from "@/lib/contraste";
  * — composants graphiques et états de focus : 1.4.11, 3:1 ;
  * — séparations de carte : hors critère, contrôle de visibilité à 1,25:1.
  */
-// La suite tourne sous jsdom, où `import.meta.url` n'est pas une URL `file:` :
-// on résout donc la feuille depuis la racine de l'application, que Vitest
-// fournit comme répertoire courant.
-const FEUILLE = readFileSync(resolve(process.cwd(), "src/styles/admin.css"), "utf8");
+const CHEMIN_CSS = existsSync(resolve(process.cwd(), "src/styles/admin.css"))
+  ? resolve(process.cwd(), "src/styles/admin.css")
+  : resolve(process.cwd(), "apps/admin/src/styles/admin.css");
+const FEUILLE = readFileSync(CHEMIN_CSS, "utf8");
 
 interface PaireControlee {
   avant: string;
@@ -35,6 +35,9 @@ const PAIRES: PaireControlee[] = [
   { avant: "--couleur-encre-2", arriere: "--couleur-surface", seuil: 4.5, famille: "texte" },
   { avant: "--couleur-encre-2", arriere: "--couleur-page", seuil: 4.5, famille: "texte" },
   { avant: "--couleur-encre-2", arriere: "--couleur-surface-2", seuil: 4.5, famille: "texte" },
+  { avant: "--couleur-encre-3", arriere: "--couleur-surface", seuil: 4.5, famille: "texte" },
+  { avant: "--couleur-encre-3", arriere: "--couleur-page", seuil: 4.5, famille: "texte" },
+  { avant: "--couleur-encre-3", arriere: "--couleur-surface-2", seuil: 4.5, famille: "texte" },
   { avant: "--couleur-accent-encre", arriere: "--couleur-accent", seuil: 4.5, famille: "texte" },
   {
     avant: "--couleur-accent-encre",
@@ -56,7 +59,6 @@ const PAIRES: PaireControlee[] = [
   { avant: "--couleur-bordure", arriere: "--couleur-surface-2", seuil: 3, famille: "graphique" },
   { avant: "--couleur-focus", arriere: "--couleur-surface", seuil: 3, famille: "graphique" },
   { avant: "--couleur-focus", arriere: "--couleur-page", seuil: 3, famille: "graphique" },
-  { avant: "--couleur-encre-3", arriere: "--couleur-surface", seuil: 3, famille: "graphique" },
   // Séparations : visibles sans être présomptueuses
   { avant: "--couleur-ligne", arriere: "--couleur-surface", seuil: 1.25, famille: "separation" },
   { avant: "--couleur-ligne", arriere: "--couleur-page", seuil: 1.25, famille: "separation" },

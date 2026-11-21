@@ -1,6 +1,6 @@
 import * as Dialog from "@radix-ui/react-dialog";
 
-import { Bouton } from "@/components/ui";
+import { Bouton } from "./bouton";
 
 /**
  * Confirmation d'une action qui retire quelque chose du site public.
@@ -9,6 +9,10 @@ import { Bouton } from "@/components/ui";
  * archiver ne doit pas se découvrir une fois la page disparue. Radix fournit
  * le piège de focus, la fermeture par Échap et la restitution du focus — trois
  * comportements trop faciles à rater pour être réécrits à la main.
+ *
+ * Le composant vit dans `components/ui` parce que plusieurs ressources
+ * (sections, catégories, contenus) posent exactement la même question :
+ * une seule écriture du dialogue, une seule discipline.
  */
 export interface ConfirmationActionProps {
   titre: string;

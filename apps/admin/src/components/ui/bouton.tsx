@@ -14,16 +14,25 @@ import { cn } from "@/lib/cn";
  * bouton qui se réduit à un anneau fait sauter toute la mise en page — et
  * le clic est rendu inopérant pour ne jamais déclencher deux écritures.
  */
+/**
+ * Variantes.
+ *
+ * Le primaire n'est pas une couleur pleine : la classe `bouton-signal` du
+ * thème lui donne une face lumineuse et une lueur d'accent, dérivées des
+ * jetons — la marque et l'action partagent la même lumière. Le survol vit
+ * dans la classe, pas ici : un dégradé recouvre la couleur de fond, deux
+ * sources de survol se contrediraient.
+ */
 const variantes = {
-  primaire: "bg-accent text-accent-encre hover:bg-accent-survol active:bg-accent-survol",
+  primaire: "bouton-signal text-accent-encre",
   secondaire: "border border-bordure bg-surface text-encre hover:bg-surface-2",
   discret: "text-encre-2 hover:bg-surface-2 hover:text-encre",
   danger: "bg-danger text-accent-encre hover:opacity-90",
 } as const;
 
 const tailles = {
-  petit: "h-8 gap-1.5 px-3 text-xs",
-  moyen: "h-9 gap-2 px-4 text-sm",
+  petit: "h-9 gap-1.5 px-3.5 text-xs",
+  moyen: "h-10 gap-2 px-4 text-sm",
 } as const;
 
 export type VarianteBouton = keyof typeof variantes;
@@ -39,7 +48,7 @@ export interface BoutonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
 
 const socle =
   "inline-flex shrink-0 items-center justify-center rounded-md font-medium tracking-tight " +
-  "transition-[background-color,border-color,color,opacity] duration-150 ease-out " +
+  "transition-[background-color,background-image,border-color,color,opacity] duration-150 ease-out " +
   "select-none disabled:cursor-not-allowed disabled:opacity-55";
 
 export const Bouton = forwardRef<HTMLButtonElement, BoutonProps>(function Bouton(

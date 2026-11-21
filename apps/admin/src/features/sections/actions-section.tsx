@@ -2,9 +2,7 @@ import { useState } from "react";
 
 import { ChevronDown, ChevronUp } from "lucide-react";
 
-import { Bouton } from "@/components/ui";
-
-import { ConfirmationAction } from "./confirmation-action";
+import { Bouton, ConfirmationAction } from "@/components/ui";
 
 import type { CapacitesSections } from "./capacites";
 import type { ActionsSections } from "./use-sections-ecran";
@@ -142,7 +140,7 @@ export function ActionsSection({ section, rang, total, capacites, actions }: Act
       {confirmation === "depublier" ? (
         <ConfirmationAction
           titre={`Dépublier « ${section.nom} » ?`}
-          consequence="La section et ses contenus sortiront du site public immédiatement. Les données sont conservées : la republier les rendra visibles."
+          consequence="La section ne sera plus publiée : elle et ses contenus ne seront plus proposés sur le site public. Les données sont conservées : la republier les rendra de nouveau publiables."
           libelleConfirmer="Confirmer la dépublication"
           onConfirmer={() => {
             setConfirmation(null);
@@ -155,7 +153,7 @@ export function ActionsSection({ section, rang, total, capacites, actions }: Act
       {confirmation === "archiver" ? (
         <ConfirmationAction
           titre={`Archiver « ${section.nom} » ?`}
-          consequence="La section quittera le site public et l'ensemble des écrans. Elle reste consultable dans les données, mais n'est plus publiable tant qu'elle n'a pas été restaurée."
+          consequence="La section ne sera plus publiée et restera archivée. Elle reste consultable dans la liste ; aucune restauration n'est proposée."
           libelleConfirmer="Confirmer l'archivage"
           ton="danger"
           onConfirmer={() => {

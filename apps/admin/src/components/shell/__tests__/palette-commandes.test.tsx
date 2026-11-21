@@ -45,8 +45,11 @@ describe("PaletteCommandes", () => {
   it("ne propose que des écrans livrés : pas de promesse en menu", () => {
     afficher();
     expect(screen.getByRole("link", { name: /tableau de bord/i })).toBeInTheDocument();
+    // Livré dans le lot 3A : la médiathèque est donc un lien, pas une promesse.
+    expect(screen.getByRole("link", { name: /médiathèque/i })).toBeInTheDocument();
+    // Livré dans le lot 3C : le portfolio est un écran, pas une étiquette.
+    expect(screen.getByRole("link", { name: /portfolio/i })).toBeInTheDocument();
     expect(screen.queryByText("Paramètres")).not.toBeInTheDocument();
-    expect(screen.queryByText("Médiathèque")).not.toBeInTheDocument();
   });
 
   it("respecte les droits du rôle dans ses résultats", () => {

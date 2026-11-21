@@ -44,4 +44,31 @@ describe("FilAriane", () => {
     const { container } = afficher("/admin/une/page/inconnue");
     expect(container).toBeEmptyDOMElement();
   });
+
+  it("garde le parent cliquable sur une page de création", () => {
+    afficher("/admin/contenu/portfolio/nouveau");
+
+    expect(screen.getByRole("link", { name: "Portfolio" })).toHaveAttribute(
+      "href",
+      "/admin/contenu/portfolio"
+    );
+    expect(screen.getByText("Nouveau")).toHaveAttribute("aria-current", "page");
+  });
+
+  it("nomme un détail par un libellé neutre, sans inventer son contenu", () => {
+    afficher("/admin/contenus/0f1e2d3a-0001-4c5d-8e9f-000000000001");
+
+    expect(screen.getByRole("link", { name: "Contenus" })).toHaveAttribute(
+      "href",
+      "/admin/contenus"
+    );
+    expect(screen.getByText("Détail")).toHaveAttribute("aria-current", "page");
+  });
+
+  it("se tait sur une hiérarchie imbriquée que la navigation ne déclare pas", () => {
+    const { container } = afficher(
+      "/admin/structure/sections/0f1e2d3a-0001-4c5d-8e9f-000000000001/categories"
+    );
+    expect(container).toBeEmptyDOMElement();
+  });
 });

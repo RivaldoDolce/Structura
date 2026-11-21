@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link } from "react-router-dom";
+import { CornerDownLeft } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { cheminAdmin } from "@/navigation/chemins";
@@ -60,8 +61,8 @@ export function PaletteCommandes({ session, ouverte, onFermer }: ProprietesPalet
         <Dialog.Content
           aria-label="Recherche d'écran"
           className={cn(
-            "fixed top-1/4 left-1/2 z-50 w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2",
-            "border-ligne bg-surface shadow-panneau overflow-hidden rounded-lg border"
+            "palette-hud fixed top-1/4 left-1/2 z-50 w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2",
+            "border-ligne bg-surface/95 overflow-hidden rounded-lg border backdrop-blur-xl"
           )}
         >
           <Dialog.Title className="sr-only">Recherche d'écran</Dialog.Title>
@@ -76,7 +77,7 @@ export function PaletteCommandes({ session, ouverte, onFermer }: ProprietesPalet
             placeholder="Rechercher un écran"
             aria-label="Rechercher un écran"
             autoFocus
-            className="border-ligne text-encre placeholder:text-encre-3 h-11 w-full border-b bg-transparent px-4 text-sm focus:outline-none"
+            className="border-ligne text-encre placeholder:text-encre-3 h-12 w-full border-b bg-transparent px-4 text-sm focus:outline-none"
           />
 
           {resultats.length === 0 ? (
@@ -92,6 +93,19 @@ export function PaletteCommandes({ session, ouverte, onFermer }: ProprietesPalet
               ))}
             </ul>
           )}
+
+          <div
+            aria-hidden="true"
+            className="border-ligne text-encre-3 flex items-center gap-3 border-t px-4 py-2 font-mono text-[0.625rem] tracking-[0.14em] uppercase"
+          >
+            <Touche>↑</Touche>
+            <Touche>↓</Touche>
+            <span>naviguer</span>
+            <Touche>↵</Touche>
+            <span>ouvrir</span>
+            <Touche>échap</Touche>
+            <span>fermer</span>
+          </div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
@@ -104,10 +118,24 @@ function Resultat({ entree, onFermer }: { entree: EntreeNavigation; onFermer: ()
     <Link
       to={cheminAdmin(entree.route)}
       onClick={onFermer}
-      className="text-encre-2 hover:bg-surface-2 hover:text-encre flex items-center gap-2.5 px-4 py-2 text-sm transition-colors duration-150"
+      className="palette-resultat group text-encre-2 hover:bg-surface-2 hover:text-encre flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors duration-150"
     >
       <Icone aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
       {entree.libelle}
+      <CornerDownLeft
+        aria-hidden="true"
+        className="text-encre-3 ml-auto size-3.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+        strokeWidth={1.75}
+      />
     </Link>
+  );
+}
+
+/** Touche du clavier, en pastille mono : un repère de lecture, pas un bouton. */
+function Touche({ children }: { children: string }) {
+  return (
+    <kbd className="border-ligne bg-surface-2 text-encre-2 rounded-sm border px-1 py-0.5 text-[0.625rem]">
+      {children}
+    </kbd>
   );
 }

@@ -85,6 +85,14 @@ describe("Sidebar", () => {
     );
   });
 
+  it("reconnaît la racine même avec une barre finale", () => {
+    afficher("ADMIN", "/admin/");
+    expect(screen.getByRole("link", { name: "Tableau de bord" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    );
+  });
+
   it("ferme le tiroir mobile après un choix : la navigation doit rester à portée", async () => {
     const utilisateur = userEvent.setup();
     const onNavigation = vi.fn();

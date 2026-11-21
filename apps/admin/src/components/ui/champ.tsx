@@ -50,7 +50,8 @@ export const Champ = forwardRef<HTMLInputElement, ChampProps>(function Champ(
         aria-required={obligatoire || undefined}
         aria-describedby={descriptions || undefined}
         className={cn(
-          "bg-surface text-encre h-9 w-full rounded-md border px-3 text-sm",
+          "bg-surface text-encre h-10 w-full rounded-md border px-3.5 text-sm transition-colors duration-150",
+          "disabled:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-60",
           "placeholder:text-encre-3",
           erreur ? "border-danger" : "border-bordure",
           className

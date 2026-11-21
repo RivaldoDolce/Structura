@@ -12,8 +12,8 @@ import type {
   PrioriteAction,
   PublicationRecente,
   ResumeSection,
-  StatutPublication,
 } from "@/schemas/admin";
+import type { StatutPublication } from "@/schemas/base";
 
 /**
  * Blocs du tableau de bord.
