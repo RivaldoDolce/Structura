@@ -33,6 +33,12 @@ import type {
 } from "@/schemas/immobilier";
 import type { Lead, SaisieCreationLead, SaisieLead } from "@/schemas/leads";
 import type { Devis, SaisieCreationDevis, SaisieDevis } from "@/schemas/devis";
+import type {
+  Commande,
+  Paiement,
+  ResultatPaiement,
+  SaisieMotif,
+} from "@/schemas/commerce";
 
 export interface AdminRepository {
   /** Session courante. En Phase 6, elle portera l'identité renvoyée par le serveur. */
@@ -284,4 +290,33 @@ export interface AdminRepository {
   refuserDevis(id: string): Promise<Devis>;
   /** Marque un devis comme expiré. */
   expirerDevis(id: string): Promise<Devis>;
+
+  /* ------------------------------------------------------------------ */
+  /* Commandes et paiements (§26) : vérité financière pilotée serveur   */
+  /* ------------------------------------------------------------------ */
+
+  /** Commandes, dernière modification d'abord. */
+  listCommandes(): Promise<Commande[]>;
+  /** Paiements, plus récent d'abord. */
+  listPaiements(): Promise<Paiement[]>;
+  /**
+   * Marque une commande payée lorsque le montant encaissé couvre le total.
+   *
+   * Utile quand un webhook a encaissé sans synchroniser le statut. Aucun
+   * montant n'est fourni par l'appelant : le dépôt le recalcule.
+   */
+  marquerCommandePayee(id: string): Promise<Commande>;
+  /** Marque une commande payée comme livrée. */
+  marquerCommandeLivree(id: string): Promise<Commande>;
+  /** Annule une commande non encaissée, avec un motif d'audit. */
+  annulerCommande(id: string, saisie: SaisieMotif): Promise<Commande>;
+  /** Réconcilie un paiement en attente avec sa preuve CinetPay. */
+  reconcilierPaiement(id: string, saisie: SaisieMotif): Promise<ResultatPaiement>;
+  /** Déclare qu'un paiement en attente a échoué chez le prestataire. */
+  declarerPaiementEchoue(
+    id: string,
+    saisie: SaisieMotif
+  ): Promise<ResultatPaiement>;
+  /** Rembourse intégralement le paiement d'une commande payée, non livrée. */
+  rembourserPaiement(id: string, saisie: SaisieMotif): Promise<ResultatPaiement>;
 }

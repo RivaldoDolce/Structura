@@ -4,6 +4,7 @@ import {
   formatFcfa,
   formatNombre,
   formatDate,
+  formatDateHeure,
   formatDateRelative,
   initiales,
 } from "@/lib/formatage";
@@ -24,6 +25,12 @@ describe("formatage admin", () => {
     expect(formatDate("")).toBe("—");
     expect(formatDate("pas-une-date")).toBe("—");
     expect(formatDate(undefined)).toBe("—");
+  });
+
+  it("ajoute l'heure du fuseau de l'entreprise pour les journaux", () => {
+    expect(formatDateHeure("2026-09-28T12:00:00.000Z")).toBe("28/09/2026 13:00");
+    expect(formatDateHeure("pas-une-date")).toBe("—");
+    expect(formatDateHeure(null)).toBe("—");
   });
 
   it("reformule l'ancienneté en clair, puis retombe sur la date", () => {

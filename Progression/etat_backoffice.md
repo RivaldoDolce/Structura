@@ -1,31 +1,31 @@
 # Back-office — État à date
 
-> Dernière mise à jour : 2026-11-21 — **Phase 0 + Phase 1**, **lots 2A, 2B,
+> Dernière mise à jour : 2026-11-22 — **Phase 0 + Phase 1**, **lots 2A, 2B,
 > 2C** (sections, catégories) et **Phase 3 complète** (3A médiathèque, 3B
-> contenus, 3C portfolio) livrés et vérifiés. **Lots 4A à 4E livrés** : plans,
-> ébénisterie, immobilier, leads et devis (cahiers §20 à §25).
-> **Prochaine étape** : lots 4F (Commandes/Paiements), puis 4G (Chantiers).
-> La projection publique est en cours parallèlement.
+> contenus, 3C portfolio) livrés et vérifiés. **Lots 4A à 4F livrés** : plans,
+> ébénisterie, immobilier, leads, devis, commandes et paiements (cahiers §20
+> à §26). **Prochaine étape** : lot 4G (Chantiers). La projection publique
+> est en cours parallèlement.
 
 ## 1. Ce que contient le lot
 
 | Couche            | Emplacement                                       | Contenu                                             |
 | ----------------- | ------------------------------------------------- | --------------------------------------------------- |
-| Contrats partagés | `packages/contracts/`                             | 4 rôles, 52 permissions, matrice par rôle, libellés |
+| Contrats partagés | `packages/contracts/`                             | 4 rôles, 57 permissions, matrice par rôle, libellés |
 | Application       | `apps/admin/`                                     | App React 19 + Vite 8 + Tailwind 4, autonome        |
 | Données           | `apps/admin/src/{schemas,repositories,fixtures}/` | Validation Zod à la frontière, dépôt mock, magasins |
 | Domaine           | `apps/admin/src/domaine/`                         | Règles métier pures, partagées écran / dépôt        |
 | Règles            | `apps/admin/src/{permissions,navigation}/`        | Filtrage par permission, table de navigation §46    |
 | États             | `apps/admin/src/hooks/`                           | Machine d'états unique + thème                      |
 | Interface         | `apps/admin/src/components/{ui,etat,shell}/`      | Primitives, états non-happy, ossature, cartouche    |
-| Écrans            | `apps/admin/src/features/`                        | Tableau de bord, sections, catégories, médiathèque, contenus, portfolio, plans, ébénisterie, immobilier, leads, devis |
+| Écrans            | `apps/admin/src/features/`                        | Tableau de bord, sections, catégories, médiathèque, contenus, portfolio, plans, ébénisterie, immobilier, leads, devis, commandes et paiements |
 | Garde-fous        | `apps/admin/src/__tests__/interdits.test.ts`      | 11 règles statiques                                 |
 
 ## 2. Commandes
 
 ```bash
 npm run dev:admin        # http://localhost:5173/admin
-npm run test:admin       # 1391 tests verts (150 fichiers)
+npm run test:admin       # 1505 tests verts (162 fichiers)
 npm run typecheck:admin  # 0 erreur
 npm run lint:admin       # 0 erreur
 npm run build:admin      # tsc + bundle de production
@@ -35,7 +35,7 @@ npm run build:admin      # tsc + bundle de production
 
 | Vérification                 | Résultat                                                                                       |
 | ---------------------------- | ---------------------------------------------------------------------------------------------- |
-| `npm run test:admin`         | **1391 verts** (150 fichiers) — voir `evolution` tranche 22                                |
+| `npm run test:admin`         | **1505 verts** (162 fichiers) — voir `evolution` tranche 23                                |
 | `npm run typecheck:admin`    | 0 erreur                                                                                       |
 | `npm run lint:admin`         | 0 erreur, 0 avertissement                                                                      |
 | `npm run build:admin`        | Vert — `tsc + vite build` (l'alerte « chunk > 500 Ko » est antérieure, bundle unique de l'admin) |
@@ -84,7 +84,8 @@ smoke mobile) ; les points non exécutés restent explicitement ouverts :
 | Immobilier (liste, filtres, création, édition)  | livré (lot 4C)              | actif                |
 | Leads (file, filtres, création, édition, transitions) | livré (lot 4D)        | actif                |
 | Devis (liste, filtres, création, édition, transitions, PDF) | livré (lot 4E) | actif                |
-| Commandes                                      | Phase 5 (lot 4F)               | « Bientôt », visible |
+| Commandes (liste, filtres, détail, transitions auditées) | livré (lot 4F)        | actif                |
+| Paiements (registre, preuve, réconciliation, remboursement) | livré (lot 4F)     | actif                |
 | Chantiers                                      | Phase 5 (lot 4G)               | « Bientôt », visible |
 | Utilisateurs, Activité, Paramètres             | Phase 6                        | « Bientôt », visible |
 
@@ -444,7 +445,8 @@ Ce que le 4C ne prétend **pas** faire :
 > aussi le module Leads, laissé incohérent par une session antérieure (saisie
 > qui exposait statut et score, contrat et écrans désalignés, écran de liste
 > corrompu), et remet les fixtures médias en accord avec leurs usages réels.
-> Prochaine étape : **lot 4F — Commandes / Paiements** (cahier §26).
+> Étape suivante à l’époque : **lot 4F — Commandes / Paiements** (cahier
+> §26), livré depuis.
 
 ### 13.1 Commandes de vérification (rejouées à la livraison)
 
@@ -524,3 +526,70 @@ fiches, sans action de transition ni de création.
    accord avec les références, tests d'intégrité verts.
 6. Le test de tri des biens immobiliers dépendait de deux créations dans la
    même milliseconde. → Horloge simulée, test déterministe.
+
+## 14. Lot 4F — Commandes / Paiements, livré le 2026-11-22
+
+> Suite verte : **1505 tests (162 fichiers)**, `tsc` 0 erreur, `eslint` 0,
+> `vite build` vert. Suite racine : **356 tests (75 fichiers)**, `tsc` racine
+> 0 erreur. Prochaine étape : **lot 4G — Chantiers** (cahier §27).
+
+### 14.1 Commandes de vérification (rejouées à la livraison)
+
+```bash
+cd apps/admin
+npm test                 # 162 fichiers, 1505 tests verts
+npm run typecheck        # 0 erreur
+npm run lint             # 0 erreur
+npm run build            # tsc + vite build verts
+
+cd ../..
+npm test                 # 356 tests verts (75 fichiers)
+npm run typecheck        # 0 erreur
+```
+
+### 14.2 Ce qui est livré et vérifié (base du lot 4F)
+
+| Fichier | Contenu | Testé |
+|---------|---------|-------|
+| `domaine/commerce.ts` | Énumérations Prisma, machines à états commande/paiement, invariants de montants, refus de remboursement partiel ou après livraison, filtres, tri, audit borné, validation de motif et d’URL HTTPS | 24 tests |
+| `schemas/commerce.ts` | DTO `Commande` et `Paiement`, invariants de statut/montant, référence d’article, preuve CinetPay, URL HTTPS, saisie de motif stricte | 19 tests |
+| `fixtures/commerce.ts` | 6 commandes couvrant tous les statuts, 7 paiements cohérents, audit de démonstration | 3 tests d’intégrité |
+| `repositories/commerce-en-memoire.ts` | Vérification des fixtures, recalcul du montant payé, transitions, réconciliation, échec, remboursement, audit signé par l’acteur | 18 tests |
+| `features/commerce/*` | Capacités, filtres URL, hook sans mutation optimiste, listes, détail, preuve, actions motivées, 3 écrans | 42 tests |
+| `components/ui/dialogue-motif.tsx` | Confirmation avec motif obligatoire, validation et restitution du focus | 4 tests |
+| `packages/contracts/permissions.ts` | `commandes.read/update`, `paiements.read/reconcile/refund` (57 permissions au total) | contrats racine |
+| `repositories/admin-repository.ts` | Lecture des deux registres + 6 mutations explicites | contrat |
+| `navigation/table-navigation.ts` | `Commandes` et `Paiements` livrés et filtrés par permission | navigation |
+| `app/router.tsx` | `/admin/commandes`, `/admin/commandes/:commandeId`, `/admin/paiements` | routeur |
+
+### 14.3 Décisions structurantes
+
+- **Aucune création depuis l’admin** : une commande naît du tunnel public, un
+  paiement naît d’un retour CinetPay. Le back-office ne fabrique pas d’argent.
+- **Le montant payé se recalcule** depuis les paiements en succès ; il n’est
+  jamais saisi ni corrigé à la main.
+- **Transitions fermées** : `EN_ATTENTE → PAYE → LIVRE`, `ANNULE` seulement
+  sans encaissement, `REMBOURSE` uniquement par le paiement. Un paiement suit
+  `EN_ATTENTE → SUCCES | ECHEC`, puis `SUCCES → REMBOURSE`.
+- **Motif obligatoire et audit** : annulation, réconciliation, échec et
+  remboursement exigent un motif de 5 à 300 caractères ; chaque mutation
+  inscrit acteur, motif, état avant/après et horodatage dans un journal borné
+  aux 100 dernières lignes.
+- **Remboursement volontairement limité** : intégral, sur une commande payée
+  non livrée, avec un seul paiement encaissé. Le remboursement partiel et le
+  remboursement après livraison demandent une règle comptable qui n’existe pas
+  encore.
+- **Permissions séparées** : lecture des commandes, lecture des paiements,
+  gestion des commandes, réconciliation et remboursement sont cinq droits
+  distincts. Le chef de projet n’a aucun accès financier.
+
+### 14.4 Ce que le 4F ne prétend **pas** faire
+
+- Aucun webhook CinetPay réel ni stockage persistant : le magasin est en
+  mémoire, la Phase 6 branchera le service.
+- Aucun remboursement partiel, aucune contestation de paiement, aucune
+  écriture comptable : les cas non couverts sont refusés explicitement.
+- Aucune création ni édition de commande ou de paiement depuis l’admin.
+- Mobile 390 px, zoom 200 %, Axe et Lighthouse : non mesurés sur ce lot.
+- Le build conserve l’alerte antérieure « chunk > 500 Ko » du bundle unique de
+  l’admin ; elle n’est pas introduite par ce lot.

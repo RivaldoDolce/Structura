@@ -21,6 +21,7 @@ export const MODULES = [
   "leads",
   "devis",
   "commandes",
+  "paiements",
   "chantiers",
   "utilisateurs",
   "activite",

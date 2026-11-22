@@ -2,6 +2,7 @@ import { copier } from "@/lib/copier-json";
 
 import { CATEGORIES_DEMO } from "@/fixtures/categories";
 import { CONTENUS_DEMO } from "@/fixtures/contenus";
+import { COMMANDES_DEMO, PAIEMENTS_DEMO } from "@/fixtures/commerce";
 import { DEVIS_DEMO } from "@/fixtures/devis";
 import { MEDIAS_DEMO } from "@/fixtures/medias";
 import { PRODUITS_EBENISTERIE_DEMO } from "@/fixtures/produits-ebenisterie";
@@ -20,6 +21,7 @@ import { PlansEnMemoire } from "./plans-en-memoire";
 import { ProduitsEbenisterieEnMemoire } from "./produits-ebenisterie-en-memoire";
 import { BiensImmobilierEnMemoire } from "./biens-immobilier-en-memoire";
 import { LeadsEnMemoire } from "./leads-en-memoire";
+import { CommerceEnMemoire } from "./commerce-en-memoire";
 import { DevisEnMemoire } from "./devis-en-memoire";
 import { ProjetsPortfolioEnMemoire } from "./projets-portfolio-en-memoire";
 import { SectionsEnMemoire } from "./sections-en-memoire";
@@ -48,6 +50,12 @@ import type {
 } from "@/schemas/immobilier";
 import type { Lead, SaisieCreationLead, SaisieLead } from "@/schemas/leads";
 import type { Devis, SaisieCreationDevis, SaisieDevis } from "@/schemas/devis";
+import type {
+  Commande,
+  Paiement,
+  ResultatPaiement,
+  SaisieMotif,
+} from "@/schemas/commerce";
 
 import type { AdminRepository } from "./admin-repository";
 
@@ -83,6 +91,7 @@ export class MockAdminRepository implements AdminRepository {
   private readonly immobilier: BiensImmobilierEnMemoire;
   private readonly leads: LeadsEnMemoire;
   private readonly devis: DevisEnMemoire;
+  private readonly commerce: CommerceEnMemoire;
   private readonly latenceMs: number;
 
   constructor(options: OptionsMockRepository = {}) {
@@ -122,6 +131,9 @@ export class MockAdminRepository implements AdminRepository {
     });
     this.leads = new LeadsEnMemoire(LEADS_DEMO);
     this.devis = new DevisEnMemoire(DEVIS_DEMO);
+    this.commerce = new CommerceEnMemoire(COMMANDES_DEMO, PAIEMENTS_DEMO, {
+      acteur: `${this.session.utilisateur.prenom} ${this.session.utilisateur.nom}`,
+    });
     this.latenceMs = Math.max(0, options.latenceMs ?? 0);
   }
 
@@ -538,6 +550,59 @@ export class MockAdminRepository implements AdminRepository {
   async expirerDevis(id: string): Promise<Devis> {
     await this.attendre();
     return this.devis.expirer(id);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Commandes et paiements : le service reste la source financière      */
+  /* ------------------------------------------------------------------ */
+
+  async listCommandes(): Promise<Commande[]> {
+    await this.attendre();
+    return this.commerce.listerCommandes();
+  }
+
+  async listPaiements(): Promise<Paiement[]> {
+    await this.attendre();
+    return this.commerce.listerPaiements();
+  }
+
+  async marquerCommandePayee(id: string): Promise<Commande> {
+    await this.attendre();
+    return this.commerce.marquerPayee(id);
+  }
+
+  async marquerCommandeLivree(id: string): Promise<Commande> {
+    await this.attendre();
+    return this.commerce.livrer(id);
+  }
+
+  async annulerCommande(id: string, saisie: SaisieMotif): Promise<Commande> {
+    await this.attendre();
+    return this.commerce.annuler(id, saisie);
+  }
+
+  async reconcilierPaiement(
+    id: string,
+    saisie: SaisieMotif
+  ): Promise<ResultatPaiement> {
+    await this.attendre();
+    return this.commerce.reconcilierPaiement(id, saisie);
+  }
+
+  async declarerPaiementEchoue(
+    id: string,
+    saisie: SaisieMotif
+  ): Promise<ResultatPaiement> {
+    await this.attendre();
+    return this.commerce.declarerPaiementEchoue(id, saisie);
+  }
+
+  async rembourserPaiement(
+    id: string,
+    saisie: SaisieMotif
+  ): Promise<ResultatPaiement> {
+    await this.attendre();
+    return this.commerce.rembourserPaiement(id, saisie);
   }
 
   private async attendre(): Promise<void> {

@@ -2,6 +2,7 @@ import {
   Boxes,
   ClipboardList,
   Contact,
+  CreditCard,
   FileText,
   FolderTree,
   Hammer,
@@ -35,7 +36,7 @@ import type { GroupeNavigation } from "@/types/navigation";
  * sidebar et par le routeur, jamais écrit en dur ici.
  *
  * `permission: null` marque les modules dont le cahier §28.1 ne définit pas
- * encore de droit (commandes, chantiers) : ils restent réservés aux rôles
+ * encore de droit (chantiers) : ils restent réservés aux rôles
  * d'administration plutôt qu'exposés sur une permission inventée. La
  * permission écrite arrivera avec la phase qui livre le module.
  */
@@ -159,10 +160,18 @@ export const NAVIGATION: GroupeNavigation[] = [
       {
         id: "commandes",
         libelle: "Commandes",
-        route: "/relation/commandes",
-        permission: null,
-        disponible: false,
+        route: "/commandes",
+        permission: "commandes.read",
+        disponible: true,
         icone: Truck,
+      },
+      {
+        id: "paiements",
+        libelle: "Paiements",
+        route: "/paiements",
+        permission: "paiements.read",
+        disponible: true,
+        icone: CreditCard,
       },
     ],
   },

@@ -1000,3 +1000,48 @@ ses transitions. Écrire la machine à états dans le domaine, puis la faire
 consommer par le magasin, le formulaire et les actions de ligne, empêche trois
 vocabulaires de diverger. Et avant d'empiler un lot, on répare la suite : une
 base rouge ne prouve plus rien.
+
+## Tranche 23 — Lot 4F : Commandes / Paiements — livrée le 2026-11-22
+
+Le module Commerce branche les deux registres financiers du cahier §26 :
+`/commandes`, le détail partageable `/commandes/:commandeId` et `/paiements`.
+Rien n’y est créé à la main : la commande vient du tunnel public, le paiement
+vient de CinetPay.
+
+**Décisions structurantes.**
+- `montantPayeFcfa` n’est jamais saisi : il est recalculé depuis les paiements
+  en succès. Le back-office ne réécrit pas la vérité financière.
+- Les transitions sont fermées : `EN_ATTENTE → PAYE → LIVRE`, annulation
+  seulement sans encaissement, remboursement uniquement par le paiement.
+- Chaque geste sensible exige un motif et écrit une ligne d’audit avec
+  l’acteur de la session, l’état avant/après et l’horodatage. Le journal est
+  borné aux 100 dernières lignes.
+- Le remboursement est volontairement intégral, sur une commande payée non
+  livrée, avec un seul paiement encaissé. Un remboursement partiel serait une
+  règle comptable inventée, pas une fonctionnalité.
+- Cinq permissions séparent lecture, gestion, réconciliation et remboursement ;
+  le chef de projet n’a aucun accès aux données financières.
+- `DialogueMotif` devient la primitive commune des transitions motivées :
+  validation avant appel, focus piégé par Radix, aucun motif ajouté après coup.
+
+**Points de vigilance.**
+1. La liste globale des paiements ne doit jamais être passée telle quelle au
+   domaine d’une commande : `ActionsPaiement` filtre d’abord les paiements de
+   la commande concernée, sinon les encaissements des autres commandes
+   couvrent artificiellement celle-ci.
+2. Les fixtures sont vérifiées au chargement : montant payé recalculé, paiement
+   orphelin, référence CinetPay dupliquée et incohérence de client font échouer
+   le magasin plutôt que produire un écran crédible et faux.
+3. Le test de détail remboursé doit accepter plusieurs badges « Remboursée »
+   (en-tête et fiche) sans confondre l’état avec un doublon de rendu.
+
+### Vérifications
+
+- `npm test` (admin) : **1505 verts (162 fichiers)**.
+- `npm run typecheck` / `npm run lint` / `npm run build` (admin) : 0 erreur.
+- Suite racine : **356 verts (75 fichiers)**, `tsc` racine 0 erreur.
+- `vite build` vert ; l’alerte « chunk > 500 Ko » reste antérieure au lot.
+
+**Règle à retenir :** une donnée financière n’est pas un champ de formulaire.
+Elle se projette depuis la source qui l’a produite, se recalcule depuis ses
+paiements, et ne change que par une transition nommée, motivée et auditée.

@@ -19,6 +19,15 @@ const formateurDate = new Intl.DateTimeFormat("fr-FR", {
   timeZone: FUSEAU_HORAIRE,
 });
 
+const formateurDateHeure = new Intl.DateTimeFormat("fr-FR", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: FUSEAU_HORAIRE,
+});
+
 /** Date ISO → `JJ/MM/AAAA`, ou « — » si la valeur est absente ou illisible. */
 export function formatDate(valeur?: string | null): string {
   if (!valeur) {
@@ -29,6 +38,18 @@ export function formatDate(valeur?: string | null): string {
     return VALEUR_ABSENTE;
   }
   return formateurDate.format(date);
+}
+
+/** Date et heure ISO → `JJ/MM/AAAA HH:MM`, pour les journaux d’audit. */
+export function formatDateHeure(valeur?: string | null): string {
+  if (!valeur) {
+    return VALEUR_ABSENTE;
+  }
+  const date = new Date(valeur);
+  if (Number.isNaN(date.getTime())) {
+    return VALEUR_ABSENTE;
+  }
+  return formateurDateHeure.format(date);
 }
 
 const MINUTE = 60_000;

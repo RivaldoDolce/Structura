@@ -18,6 +18,8 @@ export type { CaseProps } from "./case";
 export { Champ } from "./champ";
 export type { ChampProps } from "./champ";
 export { ConfirmationAction } from "./confirmation-action";
+export { DialogueMotif } from "./dialogue-motif";
+export type { DialogueMotifProps } from "./dialogue-motif";
 export type { ConfirmationActionProps } from "./confirmation-action";
 export { Panneau } from "./panneau";
 export type { PanneauProps } from "./panneau";

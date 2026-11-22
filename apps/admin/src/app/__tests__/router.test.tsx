@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
 import { FournisseurDepot } from "@/app/depot-admin";
+import { COMMANDES_DEMO } from "@/fixtures/commerce";
 import { DEVIS_DEMO } from "@/fixtures/devis";
 import { MockAdminRepository } from "@/repositories/mock-admin-repository";
 import { NAVIGATION } from "@/navigation/table-navigation";
@@ -153,6 +154,30 @@ describe("RoutesAdmin", () => {
     afficher(cheminAdmin(`/devis/${DEVIS_DEMO[0]!.id}`));
     expect(
       await screen.findByRole("heading", { level: 1, name: "Modifier le devis" })
+    ).toBeInTheDocument();
+  });
+
+  it("ouvre la liste des commandes depuis sa route", async () => {
+    afficher(cheminAdmin("/commandes"));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Commandes" })
+    ).toBeInTheDocument();
+  });
+
+  it("ouvre le détail d'une commande depuis sa route", async () => {
+    afficher(cheminAdmin(`/commandes/${COMMANDES_DEMO[0]!.id}`));
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Commande CMD-2026-001",
+      })
+    ).toBeInTheDocument();
+  });
+
+  it("ouvre le registre des paiements depuis sa route", async () => {
+    afficher(cheminAdmin("/paiements"));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Paiements" })
     ).toBeInTheDocument();
   });
 
