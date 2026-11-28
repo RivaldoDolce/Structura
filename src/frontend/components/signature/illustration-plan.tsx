@@ -1,5 +1,5 @@
 import { cn } from "@/frontend/lib/cn";
-import type { TypeBatiment } from "@/frontend/data/plans";
+import type { TypeBatiment } from "@/lib/data/types-publics";
 
 export interface IllustrationPlanProps {
   type: TypeBatiment;

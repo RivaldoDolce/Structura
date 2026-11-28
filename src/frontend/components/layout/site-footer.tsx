@@ -1,11 +1,18 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/frontend/lib/cn";
+import type { SectionPublique } from "@/lib/data/types-publics";
 
 export interface SiteFooterProps {
   telephone?: string;
   email?: string;
   className?: string;
+  /**
+   * Sections publiées fournies par le serveur. Sans cette prop, le pied de page
+   * conserve la liste statique historique, utile aux tests et aux aperçus
+   * isolés. Avec elle, la colonne Services suit la projection publique.
+   */
+  sections?: readonly SectionPublique[];
 }
 
 interface ColonnePied {
@@ -49,12 +56,39 @@ const COLONNES: ColonnePied[] = [
   },
 ];
 
+function colonnesPied(sections?: readonly SectionPublique[]): ColonnePied[] {
+  if (!sections) return COLONNES;
+
+  const services = [...sections]
+    .filter((section) => section.publie)
+    .sort((a, b) => a.ordre - b.ordre || a.nom.localeCompare(b.nom, "fr"))
+    .map((section) => ({
+      href: `/${section.slug}`,
+      label: section.nom,
+    }));
+
+  return COLONNES.map((colonne) =>
+    colonne.titre === "Services"
+      ? {
+          ...colonne,
+          liens: [
+            ...services,
+            { href: "/plans", label: "Plans de construction" },
+            { href: "/devis", label: "Devis gratuit" },
+          ],
+        }
+      : colonne
+  );
+}
+
 export function SiteFooter({
   telephone = "+237690000000",
   email = "contact@structura-cm.com",
   className,
+  sections,
 }: SiteFooterProps) {
   const annee = new Date().getFullYear();
+  const colonnes = colonnesPied(sections);
   // Composition d'affichage : indicatif puis groupes de trois ; un numéro
   // hors gabarit est affiché brut, jamais bloqué.
   const telephoneAffiche = telephone.replace(/(\+\d{3})(\d{3})(\d{3})(\d{3})/, "$1 $2 $3 $4");
@@ -101,7 +135,7 @@ export function SiteFooter({
             </div>
           </div>
 
-          {COLONNES.map((colonne) => (
+          {colonnes.map((colonne) => (
             <nav key={colonne.titre} aria-label={`Pied de page — ${colonne.titre}`}>
               <h3 className="text-mono-xs text-ink-mute font-mono uppercase">{colonne.titre}</h3>
               <ul className="mt-4 space-y-3">

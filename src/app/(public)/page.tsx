@@ -12,9 +12,9 @@ import { StatistiquesSourcees } from "@/frontend/components/sections/statistique
 import { TimelineHorizontale } from "@/frontend/components/sections/timeline-horizontale";
 import { BeforeAfter } from "@/frontend/components/signature/before-after";
 import { JALONS_CHANTIER } from "@/frontend/data/jalons";
-import { PLANS } from "@/frontend/data/plans";
-import { PROJETS_PORTFOLIO } from "@/frontend/data/portfolio";
 import { numeroInternational } from "@/frontend/lib/sanitize";
+import { magasinPublic } from "@/lib/data/magasin-public";
+import type { ProjetPortfolioPublic } from "@/lib/data/types-publics";
 
 export const metadata: Metadata = {
   title: "STRUCTURA — L'ingénierie qui construit en confiance",
@@ -98,17 +98,19 @@ const JALONS_VITRINE = JALONS_CHANTIER.filter(jalonPhotographie)
   }));
 
 /** Acte 4 — quatre projets, quatre morphologies de carte. */
-const REALISATIONS = PROJETS_PORTFOLIO.slice(0, 4).map((projet) => ({
-  id: projet.id,
-  title: projet.title,
-  description: projet.description,
-  imageUrl: projet.imageUrl,
-  alt: projet.title,
-  location: projet.location,
-  year: projet.year,
-  surface: projet.surface,
-  href: `/portfolio/${projet.slug}`,
-}));
+function projeterRealisations(projets: readonly ProjetPortfolioPublic[]) {
+  return projets.slice(0, 4).map((projet) => ({
+    id: projet.id,
+    title: projet.title,
+    description: projet.description,
+    imageUrl: projet.imageUrl,
+    alt: projet.title,
+    location: projet.location,
+    year: projet.year,
+    surface: projet.surface,
+    href: `/portfolio/${projet.slug}`,
+  }));
+}
 
 /**
  * Acte 9 — la preuve par le geste : un seul comparateur avant/après, celui de
@@ -149,7 +151,12 @@ function lienWhatsApp(): string | null {
  * surface et son ratio ; deux actes voisins ne se ressemblent jamais. L'ordre
  * est verrouillé par un test de composition.
  */
-export default function PageAccueil() {
+export default async function PageAccueil() {
+  const [plans, projets] = await Promise.all([
+    magasinPublic.listerPlansPublies(),
+    magasinPublic.listerProjetsPortfolioPublies(),
+  ]);
+  const realisations = projeterRealisations(projets);
   const whatsapp = lienWhatsApp();
 
   return (
@@ -190,7 +197,7 @@ export default function PageAccueil() {
         kicker={{ number: "05", label: "PLANS" }}
         titre="Des modèles prêts à construire"
         accroche="Adaptés à votre terrain, déposés pour le permis de bâtir."
-        plans={PLANS.slice(0, 3).map((plan) => ({
+        plans={plans.slice(0, 3).map((plan) => ({
           reference: plan.reference,
           titre: plan.titre,
           prixFcfa: plan.prixFcfa,
@@ -213,7 +220,7 @@ export default function PageAccueil() {
 
       {/* 4 — Trois histoires construites */}
       <MosaiqueAsymetrique
-        items={REALISATIONS}
+        items={realisations}
         kicker={{ number: "07", label: "PORTFOLIO" }}
         titre="Trois histoires construites"
         accroche="Chaque projet est une contrainte résolue, livrée quelque part au Cameroun."

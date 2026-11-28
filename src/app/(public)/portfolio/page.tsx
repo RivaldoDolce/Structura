@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import { FilAriane } from "@/frontend/components/signature/fil-ariane";
 import { Portfolio } from "@/frontend/components/sections/portfolio";
-import { listProjetsPortfolioPublies } from "@/lib/data/magasin-public";
+import { magasinPublic } from "@/lib/data/magasin-public";
 
 export const metadata: Metadata = {
   title: "Portfolio — STRUCTURA",
   description: "Villas, immeubles, mobilier et réparations structurelles livrés au Cameroun.",
 };
 
-export default function PagePortfolio() {
-  const projets = listProjetsPortfolioPublies().map((projet) => ({
+export default async function PagePortfolio() {
+  const projetsPublies = await magasinPublic.listerProjetsPortfolioPublies();
+  const projets = projetsPublies.map((projet) => ({
     id: projet.id,
     title: projet.title,
     description: projet.description,

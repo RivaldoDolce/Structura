@@ -55,8 +55,8 @@ describe("Pages métier", () => {
     }
   });
 
-  it("présente l'immobilier avec ses vérifications et le CTA contact", () => {
-    render(<PageImmobilier />);
+  it("présente l'immobilier avec ses vérifications et le CTA contact", async () => {
+    render(await PageImmobilier());
 
     expect(screen.getByRole("heading", { name: /immobilier/i })).toBeInTheDocument();
     expect(screen.getByText(/six contrôles avant toute proposition/i)).toBeInTheDocument();
@@ -112,9 +112,9 @@ describe("Alternance des lumières", () => {
     { nom: "immobilier", Page: PageImmobilier },
   ];
 
-  it("éclaire et assombrit chaque page en alternance", () => {
+  it("éclaire et assombrit chaque page en alternance", async () => {
     for (const { nom, Page } of PAGES_METIER) {
-      const { container, unmount } = render(<Page />);
+      const { container, unmount } = render(await Page());
 
       const lumieres = [...container.querySelectorAll("[data-composition][data-lumiere]")].map(
         (acte) => acte.getAttribute("data-lumiere") ?? ""

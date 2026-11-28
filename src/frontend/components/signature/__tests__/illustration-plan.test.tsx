@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { IllustrationPlan } from "../illustration-plan";
-import type { TypeBatiment } from "@/frontend/data/plans";
+import type { TypeBatiment } from "@/lib/data/types-publics";
 
 /*
  * Un modèle de plan ne peut pas être illustré par la photo d'un bâtiment déjà

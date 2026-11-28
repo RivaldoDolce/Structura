@@ -40,8 +40,8 @@ vi.mock("@/frontend/components/sections/hero-scenario", () => ({
  * serait invisible.
  */
 describe("LOT 3A — Asymétrie des actes métiers de l'accueil", () => {
-  it("différencie les actes 03 et 04 par leur ratio et leur motion", () => {
-    const { container } = render(<PageAccueil />);
+  it("différencie les actes 03 et 04 par leur ratio et leur motion", async () => {
+    const { container } = render(await PageAccueil());
 
     const ingenierie = container.querySelector('[data-scene="ingenierie"]');
     const ebenisterie = container.querySelector('[data-scene="ebenisterie"]');

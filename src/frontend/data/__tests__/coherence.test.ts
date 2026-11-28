@@ -2,8 +2,10 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { JALONS_CHANTIER } from "../jalons";
-import { PLANS } from "../plans";
-import { PROJETS_PORTFOLIO } from "../portfolio";
+import {
+  PLANS_PUBLICS_DEMO,
+  PROJETS_PORTFOLIO_PUBLICS_DEMO,
+} from "@/lib/data/source-publique-demo";
 import { equipe, journal, essences } from "../equipe";
 import { FONDS_HEROS, PHOTO_HERO_ACCUEIL } from "../fonds";
 
@@ -40,8 +42,8 @@ function cheminsAssets(dossier: string): Array<{ fichier: string; chemin: string
 describe("Données de démonstration", () => {
   it("n'utilise que des images réellement présentes dans public/", () => {
     const toutes = [
-      ...PLANS.flatMap((plan) => [plan.imageUrl, ...(plan.galerie ?? [])]),
-      ...PROJETS_PORTFOLIO.map((projet) => projet.imageUrl),
+      ...PLANS_PUBLICS_DEMO.flatMap((plan) => [plan.imageUrl, ...(plan.galerie ?? [])]),
+      ...PROJETS_PORTFOLIO_PUBLICS_DEMO.map((projet) => projet.imageUrl),
       ...JALONS_CHANTIER.flatMap((jalon) => jalon.images ?? []),
       ...essences.map((essence) => essence.imageUrl),
       ...journal.map((entree) => entree.imageUrl),
@@ -54,15 +56,15 @@ describe("Données de démonstration", () => {
   });
 
   it("porte des slugs et références uniques", () => {
-    const slugs = PROJETS_PORTFOLIO.map((projet) => projet.slug);
+    const slugs = PROJETS_PORTFOLIO_PUBLICS_DEMO.map((projet) => projet.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
 
-    const references = PLANS.map((plan) => plan.reference);
+    const references = PLANS_PUBLICS_DEMO.map((plan) => plan.reference);
     expect(new Set(references).size).toBe(references.length);
   });
 
   it("garde des prix et surfaces strictement positifs", () => {
-    for (const plan of PLANS) {
+    for (const plan of PLANS_PUBLICS_DEMO) {
       expect(plan.prixFcfa).toBeGreaterThan(0);
       if (plan.superficieM2 !== undefined) {
         expect(plan.superficieM2).toBeGreaterThan(0);
@@ -73,8 +75,8 @@ describe("Données de démonstration", () => {
   it("n'affiche aucun anglicisme parasite dans les textes français", () => {
     const anglicismes = ["selecting", "coming soon", "loading"];
     const textes = [
-      ...PROJETS_PORTFOLIO.map((projet) => `${projet.title} ${projet.description}`),
-      ...PLANS.map((plan) => `${plan.titre} ${plan.description ?? ""}`),
+      ...PROJETS_PORTFOLIO_PUBLICS_DEMO.map((projet) => `${projet.title} ${projet.description}`),
+      ...PLANS_PUBLICS_DEMO.map((plan) => `${plan.titre} ${plan.description ?? ""}`),
       ...essences.map((essence) => `${essence.nom} ${essence.description}`),
       ...journal.map((entree) => `${entree.titre} ${entree.extrait}`),
       ...equipe.map((membre) => `${membre.nom} ${membre.role}`),
@@ -108,6 +110,7 @@ describe("Données de démonstration", () => {
     const references = [
       ...cheminsAssets(join(process.cwd(), "src", "app")),
       ...cheminsAssets(join(process.cwd(), "src", "frontend", "components")),
+      ...cheminsAssets(join(process.cwd(), "src", "lib", "data")),
     ];
 
     expect(references.length).toBeGreaterThan(0);

@@ -1,9 +1,6 @@
-import { TYPES_BATIMENT } from "@/frontend/data/plans";
-import {
-  listPlansPublies,
-  trouverPlan,
-  type PlanPublic,
-} from "@/lib/data/magasin-public";
+import { TYPES_BATIMENT } from "@/lib/data/types-publics";
+import { magasinPublic } from "@/lib/data/magasin-public";
+import type { PlanPublic } from "@/lib/data/types-publics";
 import { render, screen } from "@testing-library/react";
 import { notFound } from "next/navigation";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
@@ -37,9 +34,8 @@ vi.mock("next/image", () => ({
 }));
 
 describe("Catalogue des plans", () => {
-  const plans = listPlansPublies();
-
-  it("affiche chaque plan avec son prix et sa référence unique", () => {
+  it("affiche chaque plan avec son prix et sa référence unique", async () => {
+    const plans = await magasinPublic.listerPlansPublies();
     render(<CataloguePlans plans={plans} />);
 
     for (const plan of plans) {
@@ -49,7 +45,8 @@ describe("Catalogue des plans", () => {
     expect(new Set(references).size).toBe(references.length);
   });
 
-  it("propose un filtre par type de bâtiment", () => {
+  it("propose un filtre par type de bâtiment", async () => {
+    const plans = await magasinPublic.listerPlansPublies();
     render(<CataloguePlans plans={plans} />);
 
     for (const type of TYPES_BATIMENT) {
@@ -60,7 +57,7 @@ describe("Catalogue des plans", () => {
 
 describe("Fiche plan", () => {
   it("rend la fiche pour une référence connue", async () => {
-    const plan = listPlansPublies()[0] as PlanPublic;
+    const plan = (await magasinPublic.listerPlansPublies())[0] as PlanPublic;
     render(
       (await PageFichePlan({
         params: Promise.resolve({ reference: plan.reference }),
@@ -68,7 +65,7 @@ describe("Fiche plan", () => {
     );
 
     expect(screen.getByText(plan.titre)).toBeInTheDocument();
-    expect(trouverPlan(plan.reference)).toBeDefined();
+    expect(await magasinPublic.trouverPlan(plan.reference)).toBeDefined();
   });
 
   it("appelle notFound pour une référence inconnue", async () => {
@@ -81,7 +78,7 @@ describe("Fiche plan", () => {
   });
 
   it("détaille le contenu du dossier livré", async () => {
-    const plan = listPlansPublies()[0] as PlanPublic;
+    const plan = (await magasinPublic.listerPlansPublies())[0] as PlanPublic;
     render(
       (await PageFichePlan({
         params: Promise.resolve({ reference: plan.reference }),
@@ -97,7 +94,7 @@ describe("Fiche plan", () => {
     // Sans numéro valide, le bouton WhatsApp ne rend rien par conception.
     vi.stubEnv("NEXT_PUBLIC_WHATSAPP_NUMBER", "237690000000");
     try {
-      const plan = listPlansPublies()[0] as PlanPublic;
+      const plan = (await magasinPublic.listerPlansPublies())[0] as PlanPublic;
       render(
         (await PageFichePlan({
           params: Promise.resolve({ reference: plan.reference }),
@@ -115,7 +112,7 @@ describe("Fiche plan", () => {
   });
 
   it("affiche la réassurance sous le prix", async () => {
-    const plan = listPlansPublies()[0] as PlanPublic;
+    const plan = (await magasinPublic.listerPlansPublies())[0] as PlanPublic;
     render(
       (await PageFichePlan({
         params: Promise.resolve({ reference: plan.reference }),
@@ -132,7 +129,7 @@ describe("Fiche plan", () => {
    * donnée renseignée mais jamais affichée ne vend rien.
    */
   it("rend les vues du modèle livré pour un plan qui en possède", async () => {
-    const plan = trouverPlan("ST-VILLA-R1-PAD") as PlanPublic;
+    const plan = (await magasinPublic.trouverPlan("ST-VILLA-R1-PAD")) as PlanPublic;
     const galerie = plan.galerie ?? [];
     expect(galerie.length).toBeGreaterThan(0);
 
@@ -151,7 +148,7 @@ describe("Fiche plan", () => {
   });
 
   it("n'invente aucune vue pour un plan sans galerie", async () => {
-    const plan = trouverPlan("ST-DUPLEX-SIM") as PlanPublic;
+    const plan = (await magasinPublic.trouverPlan("ST-DUPLEX-SIM")) as PlanPublic;
     expect(plan.galerie).toBeUndefined();
 
     const { container } = render(

@@ -47,8 +47,8 @@ const ACTES_ATTENDUS = [
  * chaque composition et chaque scène sur la page réellement rendue.
  */
 describe("Composition de la page d'accueil", () => {
-  it("déroule les dix actes dans l'ordre prévu", () => {
-    const { container } = render(<PageAccueil />);
+  it("déroule les dix actes dans l'ordre prévu", async () => {
+    const { container } = render(await PageAccueil());
 
     const compositions = [...container.querySelectorAll("[data-composition]")].map((section) =>
       section.getAttribute("data-composition")
@@ -57,15 +57,15 @@ describe("Composition de la page d'accueil", () => {
     expect(compositions).toEqual([...ACTES_ATTENDUS]);
   });
 
-  it("présente les quatre scènes de métiers et les quatre jalons du suivi", () => {
-    const { container } = render(<PageAccueil />);
+  it("présente les quatre scènes de métiers et les quatre jalons du suivi", async () => {
+    const { container } = render(await PageAccueil());
 
     expect(container.querySelectorAll("[data-scene]").length).toBeGreaterThanOrEqual(4);
     expect(container.querySelectorAll("[data-jalon]")).toHaveLength(4);
   });
 
-  it("change de lumière à chaque acte voisin", () => {
-    const { container } = render(<PageAccueil />);
+  it("change de lumière à chaque acte voisin", async () => {
+    const { container } = render(await PageAccueil());
 
     // Les compositions historiques exposent une `data-surface`, les scènes V2
     // une `data-lumiere` : la règle porte sur la perception, pas sur le nom de

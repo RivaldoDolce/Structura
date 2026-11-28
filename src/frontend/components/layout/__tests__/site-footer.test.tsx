@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
+import type { SectionPublique } from "@/lib/data/types-publics";
 import { SiteFooter } from "../site-footer";
 
 vi.mock("next/link", () => ({
@@ -47,6 +48,41 @@ describe("SiteFooter", () => {
 
     expect(screen.getByText(new RegExp(`© ${annee} STRUCTURA`))).toBeInTheDocument();
     expect(container.querySelector(".grid")).toHaveClass("grid-cols-1", "md:grid-cols-5");
+  });
+
+  it("construit la colonne Services depuis les sections publiées", () => {
+    const sections: SectionPublique[] = [
+      {
+        id: "section-ingenierie",
+        nom: "Ingénierie structure",
+        slug: "ingenierie",
+        resume: "Études et suivi.",
+        ordre: 1,
+        afficherDansNavigation: true,
+        publie: true,
+      },
+      {
+        id: "section-immobilier",
+        nom: "Immobilier",
+        slug: "immobilier",
+        resume: "Biens vérifiés.",
+        ordre: 2,
+        afficherDansNavigation: false,
+        publie: false,
+      },
+    ];
+
+    render(<SiteFooter sections={sections} />);
+
+    expect(screen.getByRole("link", { name: "Ingénierie structure" })).toHaveAttribute(
+      "href",
+      "/ingenierie"
+    );
+    expect(screen.queryByRole("link", { name: "Immobilier" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /plans de construction/i })).toHaveAttribute(
+      "href",
+      "/plans"
+    );
   });
 
   it("laisse le porteur surcharger les coordonnées", () => {

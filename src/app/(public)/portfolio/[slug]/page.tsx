@@ -5,12 +5,13 @@ import { FilAriane } from "@/frontend/components/signature/fil-ariane";
 import { JalonTimeline } from "@/frontend/components/signature/jalon-timeline";
 import { Kicker } from "@/frontend/components/signature/kicker";
 import { StickyMobileCta } from "@/frontend/components/signature/sticky-mobile-cta";
-import { listProjetsPortfolioPublies } from "@/lib/data/magasin-public";
+import { magasinPublic } from "@/lib/data/magasin-public";
 import { equipe, journal } from "@/frontend/data/equipe";
 import { JALONS_CHANTIER } from "@/frontend/data/jalons";
 
-export function generateStaticParams() {
-  return listProjetsPortfolioPublies().map((projet) => ({
+export async function generateStaticParams() {
+  const projets = await magasinPublic.listerProjetsPortfolioPublies();
+  return projets.map((projet) => ({
     slug: projet.slug,
   }));
 }
@@ -21,9 +22,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const projet = listProjetsPortfolioPublies().find(
-    (item) => item.slug === slug
-  );
+  const projets = await magasinPublic.listerProjetsPortfolioPublies();
+  const projet = projets.find((item) => item.slug === slug);
   return {
     title: projet ? `${projet.title} — STRUCTURA` : "Réalisation introuvable — STRUCTURA",
     description: projet?.description,
@@ -36,7 +36,7 @@ export default async function PageDetailPortfolio({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const projets = listProjetsPortfolioPublies();
+  const projets = await magasinPublic.listerProjetsPortfolioPublies();
   const projet = projets.find((item) => item.slug === slug);
   if (!projet) notFound();
 

@@ -12,10 +12,12 @@ import { PriceTag } from "@/frontend/components/signature/price-tag";
 import { StickyMobileCta } from "@/frontend/components/signature/sticky-mobile-cta";
 import { WatermarkPreview } from "@/frontend/components/signature/watermark-preview";
 import { numeroInternational } from "@/frontend/lib/sanitize";
-import { trouverPlan, listPlansPublies } from "@/lib/data/magasin-public";
+import { magasinPublic } from "@/lib/data/magasin-public";
+import type { PlanPublic } from "@/lib/data/types-publics";
 
-export function generateStaticParams() {
-  return listPlansPublies().map((plan) => ({ reference: plan.reference }));
+export async function generateStaticParams() {
+  const plans = await magasinPublic.listerPlansPublies();
+  return plans.map((plan) => ({ reference: plan.reference }));
 }
 
 export async function generateMetadata({
@@ -24,7 +26,7 @@ export async function generateMetadata({
   params: Promise<{ reference: string }>;
 }): Promise<Metadata> {
   const { reference } = await params;
-  const plan = trouverPlan(reference);
+  const plan = await magasinPublic.trouverPlan(reference);
   return {
     title: plan ? `${plan.titre} — STRUCTURA` : "Plan introuvable — STRUCTURA",
     description: plan?.description,
@@ -79,7 +81,7 @@ const REASSURANCE = [
   { icone: MessageCircle, texte: "SAV WhatsApp 7j/7, réponse sous 24 h" },
 ];
 
-function caracteristiques(plan: NonNullable<ReturnType<typeof trouverPlan>>) {
+function caracteristiques(plan: PlanPublic) {
   return [
     { label: "Référence", valeur: plan.reference },
     { label: "Type", valeur: plan.typeBatiment },
@@ -110,7 +112,7 @@ export default async function PageFichePlan({
   params: Promise<{ reference: string }>;
 }) {
   const { reference } = await params;
-  const plan = trouverPlan(reference);
+  const plan = await magasinPublic.trouverPlan(reference);
   if (!plan) notFound();
 
   const lignes = caracteristiques(plan);

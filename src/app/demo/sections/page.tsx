@@ -8,7 +8,7 @@ import { BeforeAfter } from "@/frontend/components/signature/before-after";
 import { JalonTimeline } from "@/frontend/components/signature/jalon-timeline";
 import type { Jalon } from "@/frontend/components/signature/jalon-timeline";
 import { WatermarkPreview } from "@/frontend/components/signature/watermark-preview";
-import { PROJETS_PORTFOLIO } from "@/frontend/data/portfolio";
+import { magasinPublic } from "@/lib/data/magasin-public";
 
 // Galerie interne de validation visuelle : jamais indexée.
 export const metadata: Metadata = {
@@ -17,12 +17,8 @@ export const metadata: Metadata = {
 };
 
 // Les démos se branchent sur les données réelles : aucun projet fictif ne
-// doit construire une fausse preuve, même hors indexation.
-const PROJETS_DEMO = [
-  { ...PROJETS_PORTFOLIO[0], surface: "320 m²" },
-  { ...PROJETS_PORTFOLIO[3], surface: "180 m²" },
-  { ...PROJETS_PORTFOLIO[5], surface: "—" },
-];
+// doit construire une fausse preuve, même hors indexation. La démo ne prend
+// que les projets publiés, comme la page portfolio qu'elle préfigure.
 
 const EXPERTISES_DEMO: ServiceItem[] = [
   {
@@ -53,12 +49,15 @@ const JALONS_DEMO: Jalon[] = [
 
 // Page d'atelier : assemblage réel des sections et primitifs avec des
 // visuels existants, pour valider le rendu avant les pages publiques.
-export default function DemoSectionsPage() {
+export default async function DemoSectionsPage() {
+  const projets = await magasinPublic.listerProjetsPortfolioPublies();
+  const projetsDemo = projets.slice(0, 3);
+
   return (
     <>
       <Hero />
       <Stats />
-      <Portfolio projects={PROJETS_DEMO} />
+      <Portfolio projects={projetsDemo} />
       <Services services={EXPERTISES_DEMO} />
 
       <section

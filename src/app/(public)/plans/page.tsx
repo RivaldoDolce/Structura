@@ -3,7 +3,7 @@ import { CtaChaud } from "@/frontend/components/sections/cta-chaud";
 import { HeroEnTete } from "@/frontend/components/sections/hero-en-tete";
 import { FilAriane } from "@/frontend/components/signature/fil-ariane";
 import { FONDS_HEROS } from "@/frontend/data/fonds";
-import { listPlansPublies } from "@/lib/data/magasin-public";
+import { magasinPublic } from "@/lib/data/magasin-public";
 import { CataloguePlans } from "./catalogue-plans";
 
 export const metadata: Metadata = {
@@ -12,8 +12,8 @@ export const metadata: Metadata = {
     "Plans de villas, immeubles et duplex prêts à construire, adaptables à votre terrain.",
 };
 
-export default function PagePlans() {
-  const plans = listPlansPublies();
+export default async function PagePlans() {
+  const plans = await magasinPublic.listerPlansPublies();
   return (
     <>
       <HeroEnTete

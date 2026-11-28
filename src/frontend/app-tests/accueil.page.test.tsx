@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { PROJETS_PORTFOLIO } from "@/frontend/data/portfolio";
+import { magasinPublic } from "@/lib/data/magasin-public";
 import PageAccueil from "@/app/(public)/page";
 
 vi.mock("next/link", () => ({
@@ -17,8 +17,8 @@ vi.mock("next/link", () => ({
 }));
 
 describe("Page d'accueil", () => {
-  it("assemble les dix actes et le tunnel de devis", () => {
-    render(<PageAccueil />);
+  it("assemble les dix actes et le tunnel de devis", async () => {
+    render(await PageAccueil());
 
     expect(screen.getByRole("region", { name: /section d'accueil/i })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: /chiffres clés/i })).toBeInTheDocument();
@@ -52,10 +52,11 @@ describe("Page d'accueil", () => {
     );
   });
 
-  it("n'expose que des projets présents dans les données", () => {
-    render(<PageAccueil />);
+  it("n'expose que des projets présents dans les données", async () => {
+    render(await PageAccueil());
 
-    for (const projet of PROJETS_PORTFOLIO.slice(0, 4)) {
+    const projets = await magasinPublic.listerProjetsPortfolioPublies();
+    for (const projet of projets.slice(0, 4)) {
       expect(screen.getByText(projet.title)).toBeInTheDocument();
     }
   });

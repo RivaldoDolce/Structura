@@ -1,14 +1,15 @@
 # État Frontend — STRUCTURA
 
-Date : 2026-09-28. Branche : `feat/refonte-design` (alignée sur `origin/feat/refonte-design`).
-Refonte V3 en cours — Lots 0 à 3 livrés (garde-fous TDD, header institutionnel, hero « un seul porteur du plan », coutures et transitions entre actes, quatre scènes ingénierie différenciées), 333 tests verts.
+Date : 2026-11-28. Branche : `feat/backoffice`.
+Refonte V3 en cours — Lots 0 à 3 livrés (garde-fous TDD, header institutionnel, hero « un seul porteur du plan », coutures et transitions entre actes, quatre scènes ingénierie différenciées). Projection publique asynchrone livrée, 363 tests verts.
 Cahier des charges actif : `docs/Guide/refonte_structura_v3.md` (roadmap par lots 0 à 6, `Progression/plan_refonte_v3.md` + `Progression/plan_integration_images_v3.md` : lots Vague 1 à 4 intégrés, `npm run assets`, maîtres `04-30` → `04-81`).
 
 ## Architecture
 
 Séparation stricte du skill 01 : `src/frontend/components/{ui,signature,sections,layout,providers}`,
-`src/frontend/{lib,hooks}`, `src/frontend/data/`. `ui/` porte les 16 primitives, `signature/` les 19 composants de
-marque, `sections/` compose les pages et les scènes métier.
+`src/frontend/{lib,hooks}`, `src/frontend/data/` pour les contenus éditoriaux et les fonds. `ui/` porte les 16 primitives, `signature/` les 19 composants de
+marque, `sections/` compose les pages et les scènes métier. La projection publique vit dans
+`src/lib/data/` : DTO, contrat de source, adaptateur démo et magasin asynchrone.
 
 ## État réel
 
@@ -40,7 +41,7 @@ marque, `sections/` compose les pages et les scènes métier.
   l'indroite du contenu, hamburger `justify-self-end` en dessous de `md`.
   `MobileNav` (dialogue modal accessible A11y),
   `SiteFooter` (4 colonnes de navigation + mentions), `WhatsAppFab` (sécurisé, numéro assaini).
-- **Sécurité & Données** : `sanitize.ts` assainit tous les liens externes. Données isolées dans `data/` et vérifiées par `coherence.test.ts`.
+- **Sécurité & Données** : `sanitize.ts` assainit tous les liens externes. Les contenus éditoriaux restent dans `data/`, vérifiés par `coherence.test.ts`. La projection publique filtre `publie`, trie, recopie et normalise les références reçues de l'URL dans `magasin-public.ts` ; le contrat `SourcePublique` est déjà asynchrone pour l'adaptateur HTTP de la Phase 6.
 - **Pages & Scènes** :
   - Accueil en 10 actes narratifs alternant les lumières (hero sombre → stats pâle → ingénierie ivoire → ébénisterie warm → plans pâle → immobilier sombre → portfolio ivoire → journal sombre → méthode pâle → conversion warm).
   - Hero d'accueil V3 : photographie réelle de chantier R+2 à Yaoundé (`PHOTO_HERO_ACCUEIL`, luminance
@@ -62,9 +63,10 @@ marque, `sections/` compose les pages et les scènes métier.
     `IllustrationPlan` (villa / duplex en cascade / immeuble R+4), jamais par la photo
     d'un bâti déjà vendu. `typeBatiment` resserré de `string` à `TypeBatiment` à la source.
 - **Vérifications vertes** :
-  - **100% des suites de tests Vitest passantes** (unitaires, composants signature dont CtaMagnetique & DevisWizard, sections, intégration, layout MobileNav cascade/miroir, pages métier, règles V3).
+  - **363/363 tests Vitest** (magasin asynchrone, source démo, unitaires, composants signature dont CtaMagnetique & DevisWizard, sections, intégration, layout MobileNav cascade/miroir, pages métier, sitemap, règles V3).
   - `tsc --noEmit` propre (zéro erreur TypeScript).
-  - `next build` réussi avec 28 pages statiques et SSG générées.
+  - **ESLint 0 erreur** (6 avertissements pré-existants des scripts d'audit).
+  - `next build` réussi avec 26/26 pages générées.
   - Scripts d'audit : `contrastes-v2.mjs` vert.
 
 ## Référence stratégique : Cahier de refonte V3 (`docs/Guide/refonte_structura_v3.md`)
@@ -83,9 +85,10 @@ Le projet entre dans la mise en œuvre de la V3 structurée en 7 lots (Lots 0 à
   public `@/lib/data/magasin-public`), `/portfolio` + `/portfolio/[slug]` (lus
   depuis le magasin public), `/ingenierie`, `/ebenisterie`, `/immobilier`,
   `/a-propos`, `/contact`, `/devis`, légal (mentions, CGV, confidentialité),
-  `not-found.tsx`, `error.tsx`. Projection publique en cours : `/plans` et
-  `/portfolio` basculés sur le magasin admin, `/immobilier` et `/ebenisterie`
-  utilisent encore les données statiques de `src/frontend/data/`.
+  `not-found.tsx`, `error.tsx`. Accueil, plans, portfolio, immobilier et sitemap
+  passent déjà par `await magasinPublic...()` ; le pied de page consomme les
+  sections publiées. `/ebenisterie` reste éditoriale faute de catalogue produits
+  public, sans dépendre des anciens tableaux de plans ou de portfolio.
 - **Hero GSAP + SEO (chantier E)** : `PlanDessin` (isométrie SVG statique sans JS, ~30 tracés
   `data-trace`) rejoué au scroll par `HeroScenario` (`import()` GSAP + ScrollTrigger, scrub,
   parallax 3 couches 0.94/1.0/1.06, coupé sous 768 px et en mouvement réduit). SEO :

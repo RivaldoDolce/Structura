@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 import { cn } from "@/frontend/lib/cn";
 import { fadeUpItem, inViewOnce, staggerContainer } from "@/frontend/lib/animations";
 import { tonDe } from "@/frontend/lib/lumieres";
-import type { TypeBatiment } from "@/frontend/data/plans";
+import type { TypeBatiment } from "@/lib/data/types-publics";
 import { ButtonTech } from "../signature/button-tech";
 import { IllustrationPlan } from "../signature/illustration-plan";
 import { Kicker } from "../signature/kicker";

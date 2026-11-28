@@ -1,5 +1,42 @@
 # Évolution Frontend — STRUCTURA
 
+## 2026-11-28 — Projection publique asynchrone et injectable
+
+**Ce qui change.** Le site vitrine ne lit plus de tableaux synchrones : chaque
+page passe par `magasinPublic`, qui reçoit une `SourcePublique` asynchrone. La
+démo est désormais un adaptateur interchangeable ; la Phase 6 remplacera une
+seule ligne de composition par l'adaptateur HTTP, sans toucher aux écrans.
+
+**Architecture livrée :**
+- `src/lib/data/types-publics.ts` — DTO normalisés (`PlanPublic`,
+  `BienImmobilierPublic`, `ProjetPortfolioPublic`, `SectionPublique`,
+  `CategoriePublique`) et `TypeBatiment` déplacé hors des données statiques.
+- `src/lib/data/source-publique.ts` — contrat de lecture, toutes méthodes
+  asynchrones ; l'adaptateur HTTP devra valider sa réponse avant de la rendre.
+- `src/lib/data/source-publique-demo.ts` — unique copie des données fictives,
+  y compris sections et catégories ; aucun import depuis `apps/admin`.
+- `src/lib/data/magasin-public.ts` — filtrage de `publie`, tris déterministes,
+  copies défensives, normalisation de la référence de plan, singleton de
+  composition.
+
+**Écrans branchés :** `/`, `/plans`, `/plans/[reference]`, `/portfolio`,
+`/portfolio/[slug]`, `/immobilier`, `sitemap.ts` et le pied de page. La colonne
+« Services » du footer suit les sections publiées, tout en conservant les
+entrées Plans et Devis. Les cartes immobilier pointent vers `/contact` tant
+que la route de détail n'existe pas : plus de lien mort.
+
+**Nettoyage et correctifs :** `src/frontend/data/plans.ts` et
+`src/frontend/data/portfolio.ts` sont supprimés. Deux images de biens
+référençaient des fichiers absents (`04-07`, `04-08`) ; elles pointent vers
+des visuels réellement livrés (`04-79`, `04-76`), vérifiés par le test de
+cohérence qui scanne maintenant `src/lib/data`.
+
+**TDD et vérifications :** magasin (9 tests, dont erreurs de transport et
+copies défensives), source démo (2 tests d'intégrité), footer, accueil,
+portfolio, plans, métiers et sitemap adaptés à l'asynchronisme. Résultat :
+**363/363 tests**, `tsc --noEmit` propre, **ESLint 0 erreur** (6
+avertissements pré-existants des scripts d'audit), `next build` vert avec
+26/26 pages générées.
 ## 2026-11-16 — Projection publique : plans et portfolio lus depuis le magasin admin
 
 **Ce qui change.** Les pages `/plans`, `/plans/[reference]`, `/portfolio` et

@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
-import { PLANS } from "@/frontend/data/plans";
-import { PROJETS_PORTFOLIO } from "@/frontend/data/portfolio";
+import { magasinPublic } from "@/lib/data/magasin-public";
 import { SITE_URL } from "@/shared/constants/site";
 
 // Vitrine + conversion + tunnel devis : le sitemap ne liste que le public,
@@ -20,8 +19,12 @@ const ROUTES_STATIQUES = [
   "/legal/confidentialite",
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const maintenant = new Date();
+  const [plansPublies, projetsPublies] = await Promise.all([
+    magasinPublic.listerPlansPublies(),
+    magasinPublic.listerProjetsPortfolioPublies(),
+  ]);
   const statiques: MetadataRoute.Sitemap = ROUTES_STATIQUES.map((route) => ({
     url: `${SITE_URL}${route === "" ? "" : route}`,
     lastModified: maintenant,
@@ -29,14 +32,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: route === "" ? 1 : 0.7,
   }));
 
-  const plans: MetadataRoute.Sitemap = PLANS.map((plan) => ({
+  const plans: MetadataRoute.Sitemap = plansPublies.map((plan) => ({
     url: `${SITE_URL}/plans/${plan.reference}`,
     lastModified: maintenant,
     changeFrequency: "monthly",
     priority: 0.8,
   }));
 
-  const portfolio: MetadataRoute.Sitemap = PROJETS_PORTFOLIO.map((projet) => ({
+  const portfolio: MetadataRoute.Sitemap = projetsPublies.map((projet) => ({
     url: `${SITE_URL}/portfolio/${projet.slug}`,
     lastModified: maintenant,
     changeFrequency: "monthly",

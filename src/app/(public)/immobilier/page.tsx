@@ -7,7 +7,8 @@ import { PanneauDonnees } from "@/frontend/components/sections/panneau-donnees";
 import { ButtonTech } from "@/frontend/components/signature/button-tech";
 import { FilAriane } from "@/frontend/components/signature/fil-ariane";
 import { FONDS_HEROS } from "@/frontend/data/fonds";
-import { listBiensImmobilierPublies } from "@/lib/data/magasin-public";
+import { magasinPublic } from "@/lib/data/magasin-public";
+import type { BienImmobilierPublic } from "@/lib/data/types-publics";
 
 export const metadata: Metadata = {
   title: "Immobilier — STRUCTURA",
@@ -15,18 +16,24 @@ export const metadata: Metadata = {
     "Villas, immeubles et terrains vérifiés à Yaoundé : sélection, accompagnement, remise des clés.",
 };
 
-/* Les biens publiés du magasin public : chaque bien a une surface, une localisation, une image. */
-const BIENS = listBiensImmobilierPublies().map((bien) => ({
-  id: bien.reference,
-  title: bien.titre,
-  description: bien.description ?? "",
-  imageUrl: bien.imageUrl ?? "/photos/immobilier/04-49_terrain-nsimalen-bornes.png",
-  alt: bien.titre,
-  location: bien.localisation,
-  year: "",
-  surface: bien.surfaceM2 ? `${bien.surfaceM2} m²` : "",
-  href: `/immobilier/${bien.reference.toLowerCase()}`,
-}));
+/*
+ * Les biens publiés du magasin public : chaque bien a une surface, une
+ * localisation, une image. La fiche détaillée n'existe pas encore : la carte
+ * mène au contact plutôt qu'à une route inexistante.
+ */
+function projeterBiens(biens: readonly BienImmobilierPublic[]) {
+  return biens.map((bien) => ({
+    id: bien.reference,
+    title: bien.titre,
+    description: bien.description ?? "",
+    imageUrl: bien.imageUrl ?? "/photos/immobilier/04-49_terrain-nsimalen-bornes.png",
+    alt: bien.titre,
+    location: bien.localisation,
+    year: "",
+    surface: bien.surfaceM2 ? `${bien.surfaceM2} m²` : "",
+    href: "/contact",
+  }));
+}
 
 /*
  * Ce que nous vérifions avant de proposer un bien : chaque contrôle engage
@@ -41,7 +48,9 @@ const VERIFICATIONS = [
   { label: "Transcription", valeur: "Accompagnement chez le notaire" },
 ];
 
-export default function PageImmobilier() {
+export default async function PageImmobilier() {
+  const biens = projeterBiens(await magasinPublic.listerBiensImmobilierPublies());
+
   return (
     <>
       <HeroEnTete
@@ -61,7 +70,7 @@ export default function PageImmobilier() {
       </HeroEnTete>
 
       <MosaiqueAsymetrique
-        items={BIENS}
+        items={biens}
         kicker={{ number: "02", label: "BIENS DISPONIBLES" }}
         titre="Des biens que nous avons visités avant vous"
         accroche="Villas, immeubles et duplex livrés : chaque bien présenté ici a été contrôlé sur place."

@@ -1,4 +1,4 @@
-import { PROJETS_PORTFOLIO } from "@/frontend/data/portfolio";
+import { magasinPublic } from "@/lib/data/magasin-public";
 import { render, screen } from "@testing-library/react";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -30,18 +30,19 @@ vi.mock("next/image", () => ({
 }));
 
 describe("Portfolio", () => {
-  it("affiche toutes les réalisations avec des slugs uniques", () => {
-    render(<PagePortfolio />);
+  it("affiche toutes les réalisations avec des slugs uniques", async () => {
+    const projets = await magasinPublic.listerProjetsPortfolioPublies();
+    render(await PagePortfolio());
 
-    for (const projet of PROJETS_PORTFOLIO) {
+    for (const projet of projets) {
       expect(screen.getByText(projet.title)).toBeInTheDocument();
     }
-    const slugs = PROJETS_PORTFOLIO.map((projet) => projet.slug);
+    const slugs = projets.map((projet) => projet.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
   });
 
   it("rend le détail d'un projet connu avec sa galerie", async () => {
-    const projet = PROJETS_PORTFOLIO[0];
+    const projet = (await magasinPublic.listerProjetsPortfolioPublies())[0];
     if (!projet) throw new Error("Jeu de démonstration vide");
     render(
       (await PageDetailPortfolio({
