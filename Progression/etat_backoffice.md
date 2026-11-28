@@ -1,11 +1,12 @@
 # Back-office — État à date
 
-> Dernière mise à jour : 2026-11-24 — **Phase 0 + Phase 1**, **lots 2A, 2B,
-> 2C** (sections, catégories) et **Phase 3 complète** (3A médiathèque, 3B
-> contenus, 3C portfolio) livrés et vérifiés. **Lots 4A à 4H livrés** : plans,
-> ébénisterie, immobilier, leads, devis, commandes et paiements, chantiers,
-> utilisateurs (cahiers §20 à §28). **Prochaine étape** : paramètres de la
-> plateforme (§30) et journal d'activité, puis audits d'accessibilité reportés.
+> Dernière mise à jour : 2026-11-28 — **Phase 0 + Phase 1**, **lots 2A à
+> 2C** (sections, catégories), **Phase 3 complète** (3A médiathèque, 3B contenus,
+> 3C portfolio) et **lots 4A à 4I** (plans, ébénisterie, immobilier, leads,
+> devis, commandes et paiements, chantiers, utilisateurs, paramètres et
+> activité) livrés et vérifiés : les écrans du cahier §20 à §30 sont couverts
+> côté interface. **Prochaine étape** : revue visuelle et audits d'accessibilité
+> complets, poursuite de la projection publique, puis Phase 6 (backend réel).
 > La projection publique est en cours parallèlement.
 
 ## 1. Ce que contient le lot
@@ -26,7 +27,7 @@
 
 ```bash
 npm run dev:admin        # http://localhost:5173/admin
-npm run test:admin       # 1660 tests verts (178 fichiers)
+npm run test:admin       # 1729 tests verts (189 fichiers)
 npm run typecheck:admin  # 0 erreur
 npm run lint:admin       # 0 erreur
 npm run build:admin      # tsc + bundle de production
@@ -36,7 +37,7 @@ npm run build:admin      # tsc + bundle de production
 
 | Vérification                 | Résultat                                                                                       |
 | ---------------------------- | ---------------------------------------------------------------------------------------------- |
-| `npm run test:admin`         | **1660 verts** (178 fichiers) — voir `evolution` tranche 25                                |
+| `npm run test:admin`         | **1729 verts** (189 fichiers) — voir `evolution` tranche 26                                |
 | `npm run typecheck:admin`    | 0 erreur                                                                                       |
 | `npm run lint:admin`         | 0 erreur, 0 avertissement                                                                      |
 | `npm run build:admin`        | Vert — `tsc + vite build` (l'alerte « chunk > 500 Ko » est antérieure, bundle unique de l'admin) |
@@ -50,7 +51,7 @@ npm run build:admin      # tsc + bundle de production
 
 | Vérification                                    | État         | Pourquoi                                                                                           |
 | ----------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------- |
-| Revue visuelle desktop 1440 px                  | **Partielle** | Tableau de bord, liste des plans et création recapturés après la v2 (sombre) + formulaire clair, visionnés. La liste des plans **en clair** et les autres écrans (sections, catégories, médiathèque, contenus, portfolio) restent à recapturer après la v2. |
+| Revue visuelle desktop 1440 px                  | **Partielle** | Tableau de bord, liste des plans et création recapturés après la v2 (sombre) + formulaire clair, visionnés. La liste des plans **en clair** et les autres écrans, notamment les lots 4G à 4I, restent à recapturer après la v2. |
 | Revue visuelle mobile 390 px et zoom 200 %      | **Partiel**  | Captures 390 × 844 du lot 3C, antérieures à la v2. Le zoom 200 % n'a pas été exécuté.              |
 | Tests end-to-end navigateur                     | **Skipped**  | Hors périmètre du lot (décision A9).                                                              |
 | Axe / Lighthouse                                | **Axe : reporté après la v2** | Les audits axe du 3C sont antérieurs à la refonte ; à rejouer sur les écrans refondus. Lighthouse n'a pas été exécuté. |
@@ -87,8 +88,9 @@ smoke mobile) ; les points non exécutés restent explicitement ouverts :
 | Devis (liste, filtres, création, édition, transitions, PDF) | livré (lot 4E) | actif                |
 | Commandes (liste, filtres, détail, transitions auditées) | livré (lot 4F)        | actif                |
 | Paiements (registre, preuve, réconciliation, remboursement) | livré (lot 4F)     | actif                |
-| Chantiers                                      | Phase 5 (lot 4G)               | « Bientôt », visible |
-| Utilisateurs, Activité, Paramètres             | Phase 6                        | « Bientôt », visible |
+| Chantiers (file, détail, tâches, journal, HSE)  | livré (lot 4G)                 | actif                |
+| Utilisateurs, rôles et permissions             | livré (lot 4H)                 | actif                |
+| Paramètres de la plateforme et journal d'activité | livré (lot 4I)              | actif                |
 
 Une route saisie pour un module non livré affiche « Écran en préparation » avec
 un retour au tableau de bord — jamais un écran vide. Un test vérifie que tout
