@@ -36,7 +36,7 @@ backend (base, auth, paiements restent hors périmètre).
    - `netlify.toml` : build, publish, Node version.
    - `README.md` : section déploiement alignée sur Netlify (le doc annonçait Vercel).
 2. **Valider en local** la commande exacte de Netlify :
-   `npm run db:generate && npm run build` → doit sortir 28 routes statiques.
+   `npm run db:generate && npm run build` → doit sortir 26 routes statiques.
 3. **Étapes manuelles côté Netlify** (dashboard, non automatisables depuis la machine) :
    1. `app.netlify.com` → _Add new site_ → _Import an existing project_ → GitHub →
       `RivaldoDolce/Structura`.
