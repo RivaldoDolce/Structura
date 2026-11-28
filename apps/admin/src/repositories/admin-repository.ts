@@ -39,6 +39,16 @@ import type {
   ResultatPaiement,
   SaisieMotif,
 } from "@/schemas/commerce";
+import type {
+  Chantier,
+  DossierChantier,
+  SaisieAvancement,
+  SaisieDepense,
+  SaisieJournal,
+  SaisieTache,
+  StatutTache,
+  Tache,
+} from "@/schemas/chantier";
 
 export interface AdminRepository {
   /** Session courante. En Phase 6, elle portera l'identité renvoyée par le serveur. */
@@ -319,4 +329,46 @@ export interface AdminRepository {
   ): Promise<ResultatPaiement>;
   /** Rembourse intégralement le paiement d'une commande payée, non livrée. */
   rembourserPaiement(id: string, saisie: SaisieMotif): Promise<ResultatPaiement>;
+
+  /* ------------------------------------------------------------------ */
+  /* Chantiers (§27) : supervision et opérations                        */
+  /* ------------------------------------------------------------------ */
+
+  /** Chantiers, phase en cours d'abord, livrés en fin de liste. */
+  listChantiers(): Promise<Chantier[]>;
+  /** Dossier complet : tâches, journal, dépenses et sous-dossiers en lecture. */
+  getDossierChantier(id: string): Promise<DossierChantier>;
+  /** Avance d'une phase et inscrit la trace au journal. */
+  avancerPhaseChantier(id: string): Promise<DossierChantier>;
+  /** Recule d'une phase pour corriger le dossier, avec trace. */
+  reculerPhaseChantier(id: string): Promise<DossierChantier>;
+  /** Met à jour l'avancement dans les bornes de la phase. */
+  mettreAJourAvancementChantier(
+    id: string,
+    saisie: SaisieAvancement
+  ): Promise<DossierChantier>;
+  /** Crée une tâche en `A_FAIRE`, à la fin de l'ordre d'exécution. */
+  creerTache(chantierId: string, saisie: SaisieTache): Promise<Tache>;
+  /** Modifie une tâche ouverte : jamais son statut ni son ordre. */
+  modifierTache(
+    chantierId: string,
+    tacheId: string,
+    saisie: SaisieTache
+  ): Promise<Tache>;
+  /** Applique une transition de tâche validée par le domaine. */
+  changerStatutTache(
+    chantierId: string,
+    tacheId: string,
+    statut: StatutTache
+  ): Promise<Tache>;
+  /** Ajoute une entrée de journal signée par l'acteur de la session. */
+  ajouterEntreeJournal(
+    chantierId: string,
+    saisie: SaisieJournal
+  ): Promise<DossierChantier>;
+  /** Ajoute une dépense au dossier, justificatif HTTPS facultatif. */
+  ajouterDepenseChantier(
+    chantierId: string,
+    saisie: SaisieDepense
+  ): Promise<DossierChantier>;
 }

@@ -51,6 +51,8 @@ describe("contrats — permissions", () => {
   it("limite CHEF_DE_PROJET à son périmètre opérationnel", () => {
     const accordees: Permission[] = [
       "categories.read",
+      "chantiers.read",
+      "chantiers.update",
       "content.read",
       "dashboard.read",
       "devis.read",
@@ -62,6 +64,9 @@ describe("contrats — permissions", () => {
       "plans.read",
       "portfolio.read",
       "sections.read",
+      "taches.create",
+      "taches.read",
+      "taches.update",
     ];
     expect(new Set(permissionsDu("CHEF_DE_PROJET"))).toEqual(new Set(accordees));
 
@@ -81,6 +86,9 @@ describe("contrats — permissions", () => {
     expect(peut("CHEF_DE_PROJET", "sections.publish")).toBe(false);
     expect(peut("CHEF_DE_PROJET", "media.delete")).toBe(false);
     expect(peut("CHEF_DE_PROJET", "settings.update")).toBe(false);
+    // Le chef de projet agit sur le chantier, pas sur sa comptabilité.
+    expect(peut("CHEF_DE_PROJET", "chantiers.finance")).toBe(false);
+    expect(peut("ADMIN", "chantiers.finance")).toBe(true);
   });
 
   it("réserve la publication du portfolio à l'administration", () => {

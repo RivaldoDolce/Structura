@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
 import { FournisseurDepot } from "@/app/depot-admin";
+import { CHANTIERS_DEMO } from "@/fixtures/chantiers";
 import { COMMANDES_DEMO } from "@/fixtures/commerce";
 import { DEVIS_DEMO } from "@/fixtures/devis";
 import { MockAdminRepository } from "@/repositories/mock-admin-repository";
@@ -178,6 +179,23 @@ describe("RoutesAdmin", () => {
     afficher(cheminAdmin("/paiements"));
     expect(
       await screen.findByRole("heading", { level: 1, name: "Paiements" })
+    ).toBeInTheDocument();
+  });
+
+  it("ouvre la supervision des chantiers depuis sa route", async () => {
+    afficher(cheminAdmin("/chantiers"));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Chantiers" })
+    ).toBeInTheDocument();
+  });
+
+  it("ouvre le dossier d'un chantier depuis sa route", async () => {
+    afficher(cheminAdmin(`/chantiers/${CHANTIERS_DEMO[0]!.id}`));
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Villa R+1 — Biyem-Assi",
+      })
     ).toBeInTheDocument();
   });
 

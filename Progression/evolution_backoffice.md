@@ -1045,3 +1045,49 @@ vient de CinetPay.
 **Règle à retenir :** une donnée financière n’est pas un champ de formulaire.
 Elle se projette depuis la source qui l’a produite, se recalcule depuis ses
 paiements, et ne change que par une transition nommée, motivée et auditée.
+
+---
+
+## Tranche 24 — Lot 4G : Chantiers — livrée le 2026-11-24
+
+Le module Chantiers (cahier §27) ouvre la supervision des opérations :
+`/chantiers` liste les chantiers phase en cours d'abord, livrés en fin de
+liste ; `/chantiers/:chantierId` porte le dossier complet — tâches, journal,
+dépenses, équipes, rapports, approvisionnements, HSE, documents.
+
+**Décisions structurantes.**
+- La phase avance ou recule d'un seul cran, jamais de saut ; `LIVRAISON` est
+  terminale et fixe la date de fin réelle côté service.
+- Changer de phase ou d'avancement clampe le pourcentage dans les bornes de la
+  phase (ETUDE 0-10 … FINITIONS 85-100, LIVRAISON 100) et écrit une entrée de
+  journal automatique, signée par l'acteur de la session.
+- Les tâches suivent `A_FAIRE → EN_COURS → TERMINEE` avec `EN_ATTENTE` et
+  `ANNULEE` ; le statut n'est jamais dans le formulaire, les actions vivent
+  dans la ligne et les tâches closes n'offrent plus rien.
+- Le journal est append-only : trace datée et signée, jamais corrigée.
+- Les dépenses sont derrière `chantiers.finance`, en création seule, montant
+  entier positif, justificatif HTTPS facultatif ; le total se recalcule depuis
+  les lignes. Le chef de projet ne voit jamais les montants.
+- Les sous-dossiers restent en lecture : rendre les données visibles sans
+  inventer des opérations que le service ne porte pas encore.
+
+**Points de vigilance.**
+1. Le hook du dossier n'écrase pas le dossier entier après une transition de
+   tâche : seule la ligne concernée est remplacée, triée à sa place, pour que
+   le planning ne clignote pas.
+2. Une adresse de chantier inconnue renvoie `NOT_FOUND` et devient une page
+   introuvable claire, pas une erreur de service.
+3. Les libellés comptent en français pluriel correct (« 2 entrées »,
+   « 1 entrée ») : le détail numérique fait partie de la confiance.
+
+### Vérifications
+
+- `npm test` (admin) : **1589 verts (171 fichiers)**.
+- `npm run typecheck` / `npm run lint` / `npm run build` (admin) : 0 erreur.
+- Suite racine : **356 verts (75 fichiers)**, `tsc` racine 0 erreur.
+- `vite build` vert ; l'alerte « chunk > 500 Ko » reste antérieure au lot.
+
+**Règle à retenir :** un dossier opérationnel ne se résume pas à un formulaire
+d'édition. La phase est une déclaration confirmée, le statut se gagne, la trace
+s'écrit d'elle-même : chaque écran doit rendre visible ce que le domaine
+interdit, pas seulement ce qu'il permet.

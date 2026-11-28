@@ -35,6 +35,8 @@ import { EcranDevisEdition } from "@/features/devis/ecran-devis-edition";
 import { EcranCommandes } from "@/features/commerce/ecran-commandes";
 import { EcranCommandeDetail } from "@/features/commerce/ecran-commande-detail";
 import { EcranPaiements } from "@/features/commerce/ecran-paiements";
+import { EcranChantiers } from "@/features/chantiers/ecran-chantiers";
+import { EcranChantierDetail } from "@/features/chantiers/ecran-chantier-detail";
 import {
   EtatChargement,
   EtatErreur,
@@ -104,6 +106,8 @@ export function RoutesAdmin() {
         <Route path="commandes" element={<EcranCommandes />} />
         <Route path="commandes/:commandeId" element={<EcranCommandeDetail />} />
         <Route path="paiements" element={<EcranPaiements />} />
+        <Route path="chantiers" element={<EcranChantiers />} />
+        <Route path="chantiers/:chantierId" element={<EcranChantierDetail />} />
         <Route path="*" element={<EcranEnPreparation />} />
       </Route>
       <Route path="*" element={<PageHorsBackOffice />} />

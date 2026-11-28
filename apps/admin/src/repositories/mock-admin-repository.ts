@@ -3,6 +3,17 @@ import { copier } from "@/lib/copier-json";
 import { CATEGORIES_DEMO } from "@/fixtures/categories";
 import { CONTENUS_DEMO } from "@/fixtures/contenus";
 import { COMMANDES_DEMO, PAIEMENTS_DEMO } from "@/fixtures/commerce";
+import {
+  APPROVISIONNEMENTS_DEMO,
+  CHANTIERS_DEMO,
+  DEPENSES_CHANTIERS_DEMO,
+  DOCUMENTS_DEMO,
+  EQUIPES_DEMO,
+  INCIDENTS_HSE_DEMO,
+  JOURNAL_CHANTIERS_DEMO,
+  RAPPORTS_DEMO,
+  TACHES_DEMO,
+} from "@/fixtures/chantiers";
 import { DEVIS_DEMO } from "@/fixtures/devis";
 import { MEDIAS_DEMO } from "@/fixtures/medias";
 import { PRODUITS_EBENISTERIE_DEMO } from "@/fixtures/produits-ebenisterie";
@@ -21,6 +32,7 @@ import { PlansEnMemoire } from "./plans-en-memoire";
 import { ProduitsEbenisterieEnMemoire } from "./produits-ebenisterie-en-memoire";
 import { BiensImmobilierEnMemoire } from "./biens-immobilier-en-memoire";
 import { LeadsEnMemoire } from "./leads-en-memoire";
+import { ChantiersEnMemoire } from "./chantiers-en-memoire";
 import { CommerceEnMemoire } from "./commerce-en-memoire";
 import { DevisEnMemoire } from "./devis-en-memoire";
 import { ProjetsPortfolioEnMemoire } from "./projets-portfolio-en-memoire";
@@ -56,6 +68,16 @@ import type {
   ResultatPaiement,
   SaisieMotif,
 } from "@/schemas/commerce";
+import type {
+  Chantier,
+  DossierChantier,
+  SaisieAvancement,
+  SaisieDepense,
+  SaisieJournal,
+  SaisieTache,
+  StatutTache,
+  Tache,
+} from "@/schemas/chantier";
 
 import type { AdminRepository } from "./admin-repository";
 
@@ -92,6 +114,7 @@ export class MockAdminRepository implements AdminRepository {
   private readonly leads: LeadsEnMemoire;
   private readonly devis: DevisEnMemoire;
   private readonly commerce: CommerceEnMemoire;
+  private readonly chantiers: ChantiersEnMemoire;
   private readonly latenceMs: number;
 
   constructor(options: OptionsMockRepository = {}) {
@@ -134,6 +157,22 @@ export class MockAdminRepository implements AdminRepository {
     this.commerce = new CommerceEnMemoire(COMMANDES_DEMO, PAIEMENTS_DEMO, {
       acteur: `${this.session.utilisateur.prenom} ${this.session.utilisateur.nom}`,
     });
+    this.chantiers = new ChantiersEnMemoire(
+      {
+        chantiers: CHANTIERS_DEMO,
+        taches: TACHES_DEMO,
+        journal: JOURNAL_CHANTIERS_DEMO,
+        depenses: DEPENSES_CHANTIERS_DEMO,
+        equipes: EQUIPES_DEMO,
+        rapports: RAPPORTS_DEMO,
+        approvisionnements: APPROVISIONNEMENTS_DEMO,
+        incidents: INCIDENTS_HSE_DEMO,
+        documents: DOCUMENTS_DEMO,
+      },
+      {
+        acteur: `${this.session.utilisateur.prenom} ${this.session.utilisateur.nom}`,
+      }
+    );
     this.latenceMs = Math.max(0, options.latenceMs ?? 0);
   }
 
@@ -603,6 +642,77 @@ export class MockAdminRepository implements AdminRepository {
   ): Promise<ResultatPaiement> {
     await this.attendre();
     return this.commerce.rembourserPaiement(id, saisie);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Chantiers : supervision, tâches, journal et dépenses                */
+  /* ------------------------------------------------------------------ */
+
+  async listChantiers(): Promise<Chantier[]> {
+    await this.attendre();
+    return this.chantiers.listerChantiers();
+  }
+
+  async getDossierChantier(id: string): Promise<DossierChantier> {
+    await this.attendre();
+    return this.chantiers.obtenirDossier(id);
+  }
+
+  async avancerPhaseChantier(id: string): Promise<DossierChantier> {
+    await this.attendre();
+    return this.chantiers.avancerPhase(id);
+  }
+
+  async reculerPhaseChantier(id: string): Promise<DossierChantier> {
+    await this.attendre();
+    return this.chantiers.reculerPhase(id);
+  }
+
+  async mettreAJourAvancementChantier(
+    id: string,
+    saisie: SaisieAvancement
+  ): Promise<DossierChantier> {
+    await this.attendre();
+    return this.chantiers.mettreAJourAvancement(id, saisie);
+  }
+
+  async creerTache(chantierId: string, saisie: SaisieTache): Promise<Tache> {
+    await this.attendre();
+    return this.chantiers.creerTache(chantierId, saisie);
+  }
+
+  async modifierTache(
+    chantierId: string,
+    tacheId: string,
+    saisie: SaisieTache
+  ): Promise<Tache> {
+    await this.attendre();
+    return this.chantiers.modifierTache(chantierId, tacheId, saisie);
+  }
+
+  async changerStatutTache(
+    chantierId: string,
+    tacheId: string,
+    statut: StatutTache
+  ): Promise<Tache> {
+    await this.attendre();
+    return this.chantiers.changerStatutTache(chantierId, tacheId, statut);
+  }
+
+  async ajouterEntreeJournal(
+    chantierId: string,
+    saisie: SaisieJournal
+  ): Promise<DossierChantier> {
+    await this.attendre();
+    return this.chantiers.ajouterEntreeJournal(chantierId, saisie);
+  }
+
+  async ajouterDepenseChantier(
+    chantierId: string,
+    saisie: SaisieDepense
+  ): Promise<DossierChantier> {
+    await this.attendre();
+    return this.chantiers.ajouterDepense(chantierId, saisie);
   }
 
   private async attendre(): Promise<void> {

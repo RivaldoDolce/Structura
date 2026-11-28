@@ -182,9 +182,9 @@ export const NAVIGATION: GroupeNavigation[] = [
       {
         id: "chantiers",
         libelle: "Chantiers",
-        route: "/operations/chantiers",
-        permission: null,
-        disponible: false,
+        route: "/chantiers",
+        permission: "chantiers.read",
+        disponible: true,
         icone: ClipboardList,
       },
     ],

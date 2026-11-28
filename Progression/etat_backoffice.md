@@ -593,3 +593,70 @@ npm run typecheck        # 0 erreur
 - Mobile 390 px, zoom 200 %, Axe et Lighthouse : non mesurés sur ce lot.
 - Le build conserve l’alerte antérieure « chunk > 500 Ko » du bundle unique de
   l’admin ; elle n’est pas introduite par ce lot.
+## 15. Lot 4G — Chantiers, livré le 2026-11-24
+
+> Suite verte : **1589 tests (171 fichiers)**, `tsc` 0 erreur, `eslint` 0,
+> `vite build` vert. Suite racine : **356 tests (75 fichiers)**, `tsc` racine
+> 0 erreur. 63 permissions au catalogue. Prochaine étape : le reste du cahier
+> (utilisateur/HSE avancé, paramètres) ou l'audit non fonctionnel.
+
+### 15.1 Commandes de vérification (rejouées à la livraison)
+
+```bash
+cd apps/admin
+npm test                 # 171 fichiers, 1589 tests verts
+npm run typecheck        # 0 erreur
+npm run lint             # 0 erreur
+npm run build            # tsc + vite build verts
+
+cd ../..
+npm test                 # 356 tests verts (75 fichiers)
+npm run typecheck        # 0 erreur
+```
+
+### 15.2 Ce qui est livré (base du lot 4G)
+
+| Fichier | Contenu | Testé |
+|---------|---------|-------|
+| `domaine/chantiers.ts` | Phases, bornes d'avancement, ajustement au changement de phase, refus de saut, machine à états des tâches, journal, dépenses, filtres et tri | 31 tests |
+| `schemas/chantier.ts` | DTO du dossier complet, saisies strictes (tâche, journal, dépense, avancement), URL HTTPS, dates cohérentes | 31 tests (domaine) |
+| `fixtures/chantiers.ts` | 5 chantiers couvrant toutes les phases, 11 tâches, 7 dépenses, équipes, rapports, appros, HSE, documents | intégrité via le dépôt |
+| `repositories/chantiers-en-memoire.ts` | Cohérence des fixtures (orphelins, doublons), phases avec trace automatique, avancement clampé, tâches, journal signé, dépenses | 22 tests |
+| `features/chantiers/*` | Capacités, filtres URL, liste de supervision, dossier détaillé, fiche et actions de phase, table de tâches, journal, dépenses, sous-dossiers lecture | 27 tests |
+| `packages/contracts/permissions.ts` | `chantiers.read/update/finance`, `taches.read/create/update` (63 permissions) | contrats racine |
+| `repositories/admin-repository.ts` | 10 méthodes chantiers, magasin branché dans `MockAdminRepository` | contrat |
+| `navigation/table-navigation.ts` | Entrée `Chantiers` activée, permission `chantiers.read` | navigation |
+| `app/router.tsx` | `/admin/chantiers` et `/admin/chantiers/:chantierId` | routeur (2 tests) |
+
+### 15.3 Décisions structurantes
+
+- **Aucune création de chantier depuis l'admin** : un chantier naît d'un projet
+  accepté, pas d'un formulaire administratif.
+- **La phase avance d'un cran** : pas de saut, `LIVRAISON` est terminale.
+  Changer de phase clampe l'avancement dans les bornes de la nouvelle phase
+  (ETUDE 0-10 … FINITIONS 85-100, LIVRAISON 100) et écrit une entrée de
+  journal signée par l'acteur de la session. Passer en `LIVRAISON` fixe la date
+  de fin réelle côté service, jamais antidatée par l'opérateur.
+- **Le statut d'une tâche se gagne** : `A_FAIRE → EN_COURS → TERMINEE`,
+  `EN_ATTENTE` suspend, `TERMINEE` et `ANNULEE` sont terminales et lisent
+  seules. Le formulaire ne porte jamais le statut ni l'ordre.
+- **Le journal est append-only** : une entrée publiée ne se modifie pas. Les
+  phases, l'avancement et les écritures manuelles laissent chacune leur trace.
+- **La finance est un droit séparé** : `chantiers.finance` porte les dépenses.
+  Le chef de projet conduit les tâches et le journal sans jamais recevoir les
+  montants ; le total se recalcule depuis les lignes, jamais saisi.
+- **Dépense en création seule** : montant entier positif en FCFA, catégorie
+  fermée, justificatif HTTPS facultatif. Pas de modification ni de suppression :
+  une erreur comptable se corrige par une écriture explicite en Phase 6.
+- **Sous-dossiers en lecture** : équipes, rapports journaliers,
+  approvisionnements, incidents HSE et documents sont affichés sans mutation.
+
+### 15.4 Ce que le 4G ne prétend **pas** faire
+
+- Aucun rattachement d'un chantier à un projet accepté (la chaîne projet →
+  chantier arrive avec la Phase 6) ; les fixtures représentent le dossier.
+- Aucune mutation des équipes, rapports, approvisionnements, HSE et documents.
+- Aucune photo d'avancement, aucun planning Gantt, aucune notification :
+  le cahier les cite, ce lot livre la supervision et l'opérationnel de base.
+- Mobile 390 px, zoom 200 %, Axe et Lighthouse : non mesurés sur ce lot.
+- L'alerte « chunk > 500 Ko » du build reste antérieure au lot.
