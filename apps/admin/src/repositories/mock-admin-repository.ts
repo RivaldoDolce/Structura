@@ -23,6 +23,7 @@ import { PLANS_DEMO } from "@/fixtures/plans";
 import { PROJETS_PORTFOLIO_DEMO } from "@/fixtures/projets-portfolio";
 import { SECTIONS_DEMO } from "@/fixtures/sections";
 import { TABLEAU_DE_BORD } from "@/fixtures/tableau-de-bord";
+import { UTILISATEURS_DEMO } from "@/fixtures/utilisateurs";
 import { sessionPourRole } from "@/fixtures/session";
 import { schemaSession, schemaTableauDeBord } from "@/schemas/admin";
 import { CategoriesEnMemoire } from "./categories-en-memoire";
@@ -37,9 +38,15 @@ import { CommerceEnMemoire } from "./commerce-en-memoire";
 import { DevisEnMemoire } from "./devis-en-memoire";
 import { ProjetsPortfolioEnMemoire } from "./projets-portfolio-en-memoire";
 import { SectionsEnMemoire } from "./sections-en-memoire";
+import { UtilisateursEnMemoire } from "./utilisateurs-en-memoire";
 
 import type { RoleKey } from "@contracts/roles";
 import type { SessionAdmin, TableauDeBord } from "@/schemas/admin";
+import type {
+  SaisieChangementRole,
+  SaisieIdentiteUtilisateur,
+  UtilisateurGestion,
+} from "@/schemas/utilisateurs";
 import type {
   Categorie,
   SaisieCategorie,
@@ -115,6 +122,7 @@ export class MockAdminRepository implements AdminRepository {
   private readonly devis: DevisEnMemoire;
   private readonly commerce: CommerceEnMemoire;
   private readonly chantiers: ChantiersEnMemoire;
+  private readonly utilisateurs: UtilisateursEnMemoire;
   private readonly latenceMs: number;
 
   constructor(options: OptionsMockRepository = {}) {
@@ -173,6 +181,10 @@ export class MockAdminRepository implements AdminRepository {
         acteur: `${this.session.utilisateur.prenom} ${this.session.utilisateur.nom}`,
       }
     );
+    this.utilisateurs = new UtilisateursEnMemoire(UTILISATEURS_DEMO, {
+      id: this.session.utilisateur.id,
+      role: this.session.utilisateur.role,
+    });
     this.latenceMs = Math.max(0, options.latenceMs ?? 0);
   }
 
@@ -713,6 +725,41 @@ export class MockAdminRepository implements AdminRepository {
   ): Promise<DossierChantier> {
     await this.attendre();
     return this.chantiers.ajouterDepense(chantierId, saisie);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Utilisateurs et permissions (§28)                                  */
+  /* ------------------------------------------------------------------ */
+
+  async listUtilisateurs(): Promise<UtilisateurGestion[]> {
+    await this.attendre();
+    return this.utilisateurs.lister();
+  }
+
+  async modifierIdentiteUtilisateur(
+    id: string,
+    saisie: SaisieIdentiteUtilisateur
+  ): Promise<UtilisateurGestion> {
+    await this.attendre();
+    return this.utilisateurs.modifierIdentite(id, saisie);
+  }
+
+  async changerRoleUtilisateur(
+    id: string,
+    saisie: SaisieChangementRole
+  ): Promise<UtilisateurGestion> {
+    await this.attendre();
+    return this.utilisateurs.changerRole(id, saisie);
+  }
+
+  async revoquerUtilisateur(id: string): Promise<UtilisateurGestion> {
+    await this.attendre();
+    return this.utilisateurs.revoquer(id);
+  }
+
+  async reactiverUtilisateur(id: string): Promise<UtilisateurGestion> {
+    await this.attendre();
+    return this.utilisateurs.reactiver(id);
   }
 
   private async attendre(): Promise<void> {

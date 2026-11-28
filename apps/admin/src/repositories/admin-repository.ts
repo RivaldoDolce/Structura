@@ -49,6 +49,11 @@ import type {
   StatutTache,
   Tache,
 } from "@/schemas/chantier";
+import type {
+  SaisieChangementRole,
+  SaisieIdentiteUtilisateur,
+  UtilisateurGestion,
+} from "@/schemas/utilisateurs";
 
 export interface AdminRepository {
   /** Session courante. En Phase 6, elle portera l'identité renvoyée par le serveur. */
@@ -371,4 +376,25 @@ export interface AdminRepository {
     chantierId: string,
     saisie: SaisieDepense
   ): Promise<DossierChantier>;
+
+  /* ------------------------------------------------------------------ */
+  /* Utilisateurs et permissions (§28)                                  */
+  /* ------------------------------------------------------------------ */
+
+  /** Annuaire trié par autorité décroissante, puis par nom. */
+  listUtilisateurs(): Promise<UtilisateurGestion[]>;
+  /** Modifie l'identité d'un compte, jamais son adresse ni son rôle. */
+  modifierIdentiteUtilisateur(
+    id: string,
+    saisie: SaisieIdentiteUtilisateur
+  ): Promise<UtilisateurGestion>;
+  /** Attribue un rôle strictement inférieur à celui de l'acteur. */
+  changerRoleUtilisateur(
+    id: string,
+    saisie: SaisieChangementRole
+  ): Promise<UtilisateurGestion>;
+  /** Révoque l'accès d'un compte (suppression douce). */
+  revoquerUtilisateur(id: string): Promise<UtilisateurGestion>;
+  /** Rétablit un compte révoqué dans son statut antérieur. */
+  reactiverUtilisateur(id: string): Promise<UtilisateurGestion>;
 }

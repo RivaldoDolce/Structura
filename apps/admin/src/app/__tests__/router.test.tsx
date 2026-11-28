@@ -139,6 +139,22 @@ describe("RoutesAdmin", () => {
     ).toBeInTheDocument();
   });
 
+  it("ouvre l'annuaire des utilisateurs depuis sa route", async () => {
+    afficher(cheminAdmin("/systeme/utilisateurs"));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Utilisateurs" })
+    ).toBeInTheDocument();
+  });
+
+  it("ouvre la fiche d'un utilisateur depuis sa route", async () => {
+    afficher(
+      cheminAdmin("/systeme/utilisateurs/b1c2d3e4-5555-4a5b-8c9d-000000000005")
+    );
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Sylvia Ewane" })
+    ).toBeInTheDocument();
+  });
+
   it("ouvre la liste des devis depuis sa route", async () => {
     afficher(cheminAdmin("/devis"));
     expect(await screen.findByRole("heading", { level: 1, name: "Devis" })).toBeInTheDocument();

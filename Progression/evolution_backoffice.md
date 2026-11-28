@@ -1091,3 +1091,51 @@ dépenses, équipes, rapports, approvisionnements, HSE, documents.
 d'édition. La phase est une déclaration confirmée, le statut se gagne, la trace
 s'écrit d'elle-même : chaque écran doit rendre visible ce que le domaine
 interdit, pas seulement ce qu'il permet.
+
+---
+
+## Tranche 25 — Lot 4H : Utilisateurs, rôles et permissions — livrée le 2026-11-24
+
+Le module Utilisateurs (cahier §28) ferme la boucle des lots 4 : annuaire
+filtrable, fiche d'un compte, édition de l'identité, changement de rôle dans
+la hiérarchie et révocation douce. `users.read`, `users.update` et
+`users.manageRoles` existaient déjà dans les contrats ; le lot les fait
+travailler ensemble, du domaine jusqu'à l'écran.
+
+**Décisions structurantes.**
+- Un acteur ne gère que des comptes de rang strictement inférieur, et jamais
+  lui-même pour son rôle ou son accès. `SUPER_ADMIN` reste un rôle
+  d'amorçage, hors du sélecteur.
+- Le dépôt rejoue la permission, la portée et l'état du compte à chaque
+  écriture : l'interface masque pour rester lisible, pas pour protéger.
+- Le statut se déduit des dates (`supprimeLe`, `emailVerifieLe`), et la
+  réactivation restaure `ACTIF` ou `INVITE` sans fabriquer de vérification.
+- La fiche sélectionne sa ligne dans l'annuaire au lieu d'ouvrir une seconde
+  route de lecture, puis remplace la ligne par la réponse écrite du service.
+
+**Points de vigilance.**
+1. Le panneau de rôle doit se remonter quand le rôle change : une clé
+   `id-rôle` remplace un effet qui recopiait la prop dans l'état, geste que
+   la règle `react-hooks/set-state-in-effect` refuse à juste titre.
+2. Le libellé d'un champ obligatoire contient l'astérisque décorative : les
+   tests ciblent `/^Nom/` et le sélecteur par son rôle `combobox`, pas le
+   texte brut de la section qui porte aussi le titre « Rôle ».
+3. La suite racine `npm test` est en mode watch ; la vérification de
+   livraison utilise `npx vitest run`.
+4. Les 9 échecs initiaux venaient des tests, pas du code : sélecteurs trop
+   stricts, message d'erreur générique attendu à la place du message brut, et
+   branche d'explication du rôle prise dans le mauvais ordre pour un `ADMIN`.
+   Chaque attente a été corrigée contre le comportement réel voulu.
+
+**Vérifications.**
+- `npm test` (admin) : **1660 verts (178 fichiers)**, dont 69 tests dédiés au
+  lot et 2 tests de routeur.
+- `npm run typecheck` / `npm run lint` / `npm run build` (admin) : 0 erreur,
+  0 avertissement.
+- Suite racine : **356 verts (75 fichiers)**, `tsc` racine 0 erreur.
+- `vite build` vert ; l'alerte « chunk > 500 Ko » reste antérieure au lot.
+
+**Règle à retenir :** une permission accordée n'est pas une permission
+exercée. Le droit de gestion des rôles ouvre le geste, la hiérarchie et
+l'état du compte décident s'il est possible — et c'est le service qui tranche,
+jamais le bouton.

@@ -198,7 +198,7 @@ export const NAVIGATION: GroupeNavigation[] = [
         libelle: "Utilisateurs",
         route: "/systeme/utilisateurs",
         permission: "users.read",
-        disponible: false,
+        disponible: true,
         icone: Users,
       },
       {

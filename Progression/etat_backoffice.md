@@ -1,31 +1,32 @@
 # Back-office — État à date
 
-> Dernière mise à jour : 2026-11-22 — **Phase 0 + Phase 1**, **lots 2A, 2B,
+> Dernière mise à jour : 2026-11-24 — **Phase 0 + Phase 1**, **lots 2A, 2B,
 > 2C** (sections, catégories) et **Phase 3 complète** (3A médiathèque, 3B
-> contenus, 3C portfolio) livrés et vérifiés. **Lots 4A à 4F livrés** : plans,
-> ébénisterie, immobilier, leads, devis, commandes et paiements (cahiers §20
-> à §26). **Prochaine étape** : lot 4G (Chantiers). La projection publique
-> est en cours parallèlement.
+> contenus, 3C portfolio) livrés et vérifiés. **Lots 4A à 4H livrés** : plans,
+> ébénisterie, immobilier, leads, devis, commandes et paiements, chantiers,
+> utilisateurs (cahiers §20 à §28). **Prochaine étape** : paramètres de la
+> plateforme (§30) et journal d'activité, puis audits d'accessibilité reportés.
+> La projection publique est en cours parallèlement.
 
 ## 1. Ce que contient le lot
 
 | Couche            | Emplacement                                       | Contenu                                             |
 | ----------------- | ------------------------------------------------- | --------------------------------------------------- |
-| Contrats partagés | `packages/contracts/`                             | 4 rôles, 57 permissions, matrice par rôle, libellés |
+| Contrats partagés | `packages/contracts/`                             | 4 rôles, 63 permissions, matrice par rôle, libellés |
 | Application       | `apps/admin/`                                     | App React 19 + Vite 8 + Tailwind 4, autonome        |
 | Données           | `apps/admin/src/{schemas,repositories,fixtures}/` | Validation Zod à la frontière, dépôt mock, magasins |
 | Domaine           | `apps/admin/src/domaine/`                         | Règles métier pures, partagées écran / dépôt        |
 | Règles            | `apps/admin/src/{permissions,navigation}/`        | Filtrage par permission, table de navigation §46    |
 | États             | `apps/admin/src/hooks/`                           | Machine d'états unique + thème                      |
 | Interface         | `apps/admin/src/components/{ui,etat,shell}/`      | Primitives, états non-happy, ossature, cartouche    |
-| Écrans            | `apps/admin/src/features/`                        | Tableau de bord, sections, catégories, médiathèque, contenus, portfolio, plans, ébénisterie, immobilier, leads, devis, commandes et paiements |
+| Écrans            | `apps/admin/src/features/`                        | Tableau de bord, sections, catégories, médiathèque, contenus, portfolio, plans, ébénisterie, immobilier, leads, devis, commandes et paiements, chantiers, utilisateurs |
 | Garde-fous        | `apps/admin/src/__tests__/interdits.test.ts`      | 11 règles statiques                                 |
 
 ## 2. Commandes
 
 ```bash
 npm run dev:admin        # http://localhost:5173/admin
-npm run test:admin       # 1505 tests verts (162 fichiers)
+npm run test:admin       # 1660 tests verts (178 fichiers)
 npm run typecheck:admin  # 0 erreur
 npm run lint:admin       # 0 erreur
 npm run build:admin      # tsc + bundle de production
@@ -35,7 +36,7 @@ npm run build:admin      # tsc + bundle de production
 
 | Vérification                 | Résultat                                                                                       |
 | ---------------------------- | ---------------------------------------------------------------------------------------------- |
-| `npm run test:admin`         | **1505 verts** (162 fichiers) — voir `evolution` tranche 23                                |
+| `npm run test:admin`         | **1660 verts** (178 fichiers) — voir `evolution` tranche 25                                |
 | `npm run typecheck:admin`    | 0 erreur                                                                                       |
 | `npm run lint:admin`         | 0 erreur, 0 avertissement                                                                      |
 | `npm run build:admin`        | Vert — `tsc + vite build` (l'alerte « chunk > 500 Ko » est antérieure, bundle unique de l'admin) |
@@ -658,5 +659,79 @@ npm run typecheck        # 0 erreur
 - Aucune mutation des équipes, rapports, approvisionnements, HSE et documents.
 - Aucune photo d'avancement, aucun planning Gantt, aucune notification :
   le cahier les cite, ce lot livre la supervision et l'opérationnel de base.
+- Mobile 390 px, zoom 200 %, Axe et Lighthouse : non mesurés sur ce lot.
+- L'alerte « chunk > 500 Ko » du build reste antérieure au lot.
+
+## 16. Lot 4H — Utilisateurs, rôles et permissions, livré le 2026-11-24
+
+Le module Utilisateurs (cahier §28) rend l'annuaire consultable et les
+comptes administrables : `/systeme/utilisateurs` liste les comptes par
+autorité décroissante ; `/systeme/utilisateurs/:utilisateurId` réunit
+l'identité, le rôle et l'état de l'accès. La règle du §28.2 structure tout le
+lot : l'interface rend le geste lisible, le dépôt revérifie la permission
+**et** la hiérarchie avant d'écrire.
+
+### 16.1 Commandes de vérification (rejouées à la livraison)
+
+```bash
+cd apps/admin
+npm test                 # 178 fichiers, 1660 tests verts
+npm run typecheck        # 0 erreur
+npm run lint             # 0 erreur, 0 avertissement
+npm run build            # tsc + vite build verts
+
+cd ../..
+npx vitest run           # 356 tests verts (75 fichiers)
+npm run typecheck        # 0 erreur
+```
+
+### 16.2 Ce qui est livré (base du lot 4H)
+
+| Fichier | Contenu | Testé |
+|---------|---------|-------|
+| `domaine/utilisateurs.ts` | Statuts, rôles attribuables, portée par cible, transitions de révocation/réactivation, filtres, tri, mesures | 10 tests |
+| `schemas/utilisateurs.ts` | DTO strict, cohérence statut / `supprimeLe` / `emailVerifieLe`, saisies d'identité et de rôle | 6 tests |
+| `fixtures/utilisateurs.ts` | 8 comptes : deux administrateurs, deux chefs de projet, trois clients (actif, invité, révoqué) | intégrité via le dépôt |
+| `repositories/utilisateurs-en-memoire.ts` | Permission + hiérarchie revérifiées, unicité des fixtures, alignement du rôle de l'acteur, refus `FORBIDDEN` / `VALIDATION_ERROR` / `NOT_FOUND` / `CONFLICT` | 19 tests |
+| `features/utilisateurs/*` | Capacités par cible, filtres URL, badges, tableau, fiche, formulaire d'identité, panneaux rôle et accès, annonces | 34 tests |
+| `repositories/admin-repository.ts` | 5 méthodes utilisateurs, magasin branché dans `MockAdminRepository` | contrat |
+| `navigation/table-navigation.ts` | Entrée `Utilisateurs` activée (`users.read`) | navigation |
+| `app/router.tsx` | `/admin/systeme/utilisateurs` et `/admin/systeme/utilisateurs/:utilisateurId` | routeur (2 tests) |
+
+### 16.3 Décisions structurantes
+
+- **L'autorité est une hiérarchie, pas un booléen** : un acteur ne gère que
+  des comptes de rang strictement inférieur. Un `ADMIN` administre les chefs
+  de projet et les clients, jamais un pair ; un `SUPER_ADMIN` ne touche pas
+  non plus un autre `SUPER_ADMIN`.
+- **Le masquage est ergonomique, jamais protecteur** : `users.manageRoles` est
+  nécessaire mais pas suffisant. Le magasin rejoue la permission, la portée
+  et l'état du compte à chaque écriture, comme le fera l'API.
+- **`SUPER_ADMIN` est un rôle d'amorçage** : il n'est jamais proposé dans le
+  sélecteur et ne peut pas être attribué depuis le back-office. Un compte de
+  ce rang se crée par le processus d'exploitation, pas par un formulaire.
+- **Nul ne s'élève soi-même** : changer son propre rôle ou révoquer son propre
+  accès est refusé. L'édition de sa propre identité reste permise.
+- **L'adresse électronique est figée** : elle identifie la connexion. Le
+  back-office modifie prénom, nom, téléphone et pays, jamais l'adresse.
+- **Le statut se projette depuis les dates** : `REVOQUE` équivaut à
+  `supprimeLe` non nul ; `ACTIF` exige une adresse vérifiée ; `INVITE` une
+  adresse non vérifiée. La réactivation restaure `ACTIF` ou `INVITE` selon
+  `emailVerifieLe`, sans jamais inventer une vérification.
+- **La révocation est douce** : la ligne reste en base, la fiche et
+  l'historique restent consultables, l'accès peut être rétabli.
+- **La fiche lit l'annuaire** : le module n'ajoute pas une seconde route de
+  lecture qui pourrait diverger ; le détail sélectionne la ligne de la liste,
+  puis remplace la ligne écrite par la réponse du service.
+
+### 16.4 Ce que le 4H ne prétend **pas** faire
+
+- Aucune création de compte ni invitation depuis le back-office :
+  l'inscription et la vérification d'adresse restent les seuls chemins.
+- Aucun renvoi de courriel, aucune double authentification, aucune gestion de
+  mot de passe : ces gestes dépendent du service de courriel et de la Phase 6.
+- Aucun journal d'audit lisible : les mutations sont horodatées dans
+  `misAJourLe`, mais l'écran `audit.read` reste à livrer.
+- Aucun écran de paramètres (§30) ni tableau de bord d'activité.
 - Mobile 390 px, zoom 200 %, Axe et Lighthouse : non mesurés sur ce lot.
 - L'alerte « chunk > 500 Ko » du build reste antérieure au lot.
