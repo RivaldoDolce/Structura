@@ -6,8 +6,8 @@
 > devis, commandes et paiements, chantiers, utilisateurs, paramètres et
 > activité) livrés et vérifiés : les écrans du cahier §20 à §30 sont couverts
 > côté interface. **Prochaine étape** : revue visuelle et audits d'accessibilité
-> complets, poursuite de la projection publique, puis Phase 6 (backend réel).
-> La projection publique est en cours parallèlement.
+> complets, puis Phase 6 (backend réel). La projection publique est livrée au
+> niveau de la couche de données et des écrans : l'adaptateur HTTP reste à écrire.
 
 ## 1. Ce que contient le lot
 
@@ -41,11 +41,11 @@ npm run build:admin      # tsc + bundle de production
 | `npm run typecheck:admin`    | 0 erreur                                                                                       |
 | `npm run lint:admin`         | 0 erreur, 0 avertissement                                                                      |
 | `npm run build:admin`        | Vert — `tsc + vite build` (l'alerte « chunk > 500 Ko » est antérieure, bundle unique de l'admin) |
-| `npm test` (suite racine)    | **356 tests** verts (75 fichiers), dont 11 tests de permissions                                |
+| `npm test` (suite racine)    | **363 tests** verts (77 fichiers), dont 11 tests de permissions et la projection publique      |
 | `npm run typecheck` (racine) | 0 erreur                                                                                       |
 | Contraste AA clair + sombre  | vérifié par test sur les valeurs lues dans `admin.css` (25 paires par thème)                   |
 | Jetons de thème              | chaque utilitaire de couleur et d'ombre employé correspond à un jeton déclaré                  |
-| `next build` (site public)   | 28 pages générées (site non touché)                                                            |
+| `next build` (site public)   | 26 pages générées, projection publique branchée sur le magasin asynchrone                       |
 
 ## 4. Vérifications **non** passées
 
@@ -106,15 +106,15 @@ et 2E ne sont pas faits :
 
 - le dépôt mock rend ses changements **en mémoire** : recharger la page
   restaure l'état de démonstration, et l'interface ne prétend pas le contraire ;
-- le site public ne lit aucune donnée de l'admin ;
+- le site public lit une source de démonstration propre, pas les données saisies dans l'admin ; la bascule HTTP est la Phase 6 ;
 - la création et l'édition d'une section et d'une catégorie sont **ouvertes** (lots 2B et 2C livrés) :
   formulaires deux colonnes avec aperçu vivant, code figé, confirmation avant
   de quitter un formulaire modifié ; en revanche l'action « Prévisualiser »
   de la liste reste fermée (projection serveur du lot 2E requise).
 
-> Le lot 3C ferme la Phase 3 **côté interface**. La projection publique, les
-> lots 2D/2E et le passage du mock à l'API restent la partie serveur, non
-> ouverte dans ce lot.
+> Le lot 3C ferme la Phase 3 **côté interface**. La projection publique est
+> désormais branchée sur un contrat asynchrone, mais les lots 2D/2E, l'adaptateur
+> HTTP et le passage du mock à l'API restent la partie serveur, non ouverte ici.
 
 ## 8. Lot 2C — livré le 2026-10-18
 
