@@ -6,8 +6,6 @@ import {
   listBiensImmobilierPublies,
   listProjetsPortfolioPublies,
   listSectionsPubliees,
-  type PlanPublic,
-  type BienImmobilierPublic,
 } from "../magasin-public";
 
 /**
