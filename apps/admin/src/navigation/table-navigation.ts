@@ -206,7 +206,7 @@ export const NAVIGATION: GroupeNavigation[] = [
         libelle: "Activité",
         route: "/systeme/activite",
         permission: "audit.read",
-        disponible: false,
+        disponible: true,
         icone: ScrollText,
       },
       {
@@ -214,7 +214,7 @@ export const NAVIGATION: GroupeNavigation[] = [
         libelle: "Paramètres",
         route: "/systeme/parametres",
         permission: "settings.read",
-        disponible: false,
+        disponible: true,
         icone: Settings,
       },
     ],

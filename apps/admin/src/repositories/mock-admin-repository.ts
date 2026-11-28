@@ -24,6 +24,8 @@ import { PROJETS_PORTFOLIO_DEMO } from "@/fixtures/projets-portfolio";
 import { SECTIONS_DEMO } from "@/fixtures/sections";
 import { TABLEAU_DE_BORD } from "@/fixtures/tableau-de-bord";
 import { UTILISATEURS_DEMO } from "@/fixtures/utilisateurs";
+import { PARAMETRES_DEMO } from "@/fixtures/parametres";
+import { EVENEMENTS_AUDIT_DEMO } from "@/fixtures/activite";
 import { sessionPourRole } from "@/fixtures/session";
 import { schemaSession, schemaTableauDeBord } from "@/schemas/admin";
 import { CategoriesEnMemoire } from "./categories-en-memoire";
@@ -39,6 +41,8 @@ import { DevisEnMemoire } from "./devis-en-memoire";
 import { ProjetsPortfolioEnMemoire } from "./projets-portfolio-en-memoire";
 import { SectionsEnMemoire } from "./sections-en-memoire";
 import { UtilisateursEnMemoire } from "./utilisateurs-en-memoire";
+import { ParametresEnMemoire } from "./parametres-en-memoire";
+import { JournalAuditEnMemoire } from "./journal-audit-en-memoire";
 
 import type { RoleKey } from "@contracts/roles";
 import type { SessionAdmin, TableauDeBord } from "@/schemas/admin";
@@ -47,6 +51,8 @@ import type {
   SaisieIdentiteUtilisateur,
   UtilisateurGestion,
 } from "@/schemas/utilisateurs";
+import type { EvenementAudit } from "@/schemas/activite";
+import type { ParametresPlateforme, SaisieParametres } from "@/schemas/parametres";
 import type {
   Categorie,
   SaisieCategorie,
@@ -123,6 +129,8 @@ export class MockAdminRepository implements AdminRepository {
   private readonly commerce: CommerceEnMemoire;
   private readonly chantiers: ChantiersEnMemoire;
   private readonly utilisateurs: UtilisateursEnMemoire;
+  private readonly parametres: ParametresEnMemoire;
+  private readonly journal: JournalAuditEnMemoire;
   private readonly latenceMs: number;
 
   constructor(options: OptionsMockRepository = {}) {
@@ -181,10 +189,25 @@ export class MockAdminRepository implements AdminRepository {
         acteur: `${this.session.utilisateur.prenom} ${this.session.utilisateur.nom}`,
       }
     );
-    this.utilisateurs = new UtilisateursEnMemoire(UTILISATEURS_DEMO, {
+    const acteurAudit = {
       id: this.session.utilisateur.id,
       role: this.session.utilisateur.role,
-    });
+      nom: `${this.session.utilisateur.prenom} ${this.session.utilisateur.nom}`,
+    };
+    this.journal = new JournalAuditEnMemoire(EVENEMENTS_AUDIT_DEMO, acteurAudit);
+    this.parametres = new ParametresEnMemoire(
+      PARAMETRES_DEMO,
+      acteurAudit,
+      (entree) => this.journal.consigner(entree)
+    );
+    this.utilisateurs = new UtilisateursEnMemoire(
+      UTILISATEURS_DEMO,
+      {
+        id: this.session.utilisateur.id,
+        role: this.session.utilisateur.role,
+      },
+      (entree) => this.journal.consigner(entree)
+    );
     this.latenceMs = Math.max(0, options.latenceMs ?? 0);
   }
 
@@ -760,6 +783,23 @@ export class MockAdminRepository implements AdminRepository {
   async reactiverUtilisateur(id: string): Promise<UtilisateurGestion> {
     await this.attendre();
     return this.utilisateurs.reactiver(id);
+  }
+
+  async lireParametres(): Promise<ParametresPlateforme> {
+    await this.attendre();
+    return this.parametres.lire();
+  }
+
+  async enregistrerParametres(
+    saisie: SaisieParametres
+  ): Promise<ParametresPlateforme> {
+    await this.attendre();
+    return this.parametres.enregistrer(saisie);
+  }
+
+  async listerActivite(): Promise<EvenementAudit[]> {
+    await this.attendre();
+    return this.journal.lister();
   }
 
   private async attendre(): Promise<void> {

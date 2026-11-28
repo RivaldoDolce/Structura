@@ -39,6 +39,8 @@ import { EcranChantiers } from "@/features/chantiers/ecran-chantiers";
 import { EcranChantierDetail } from "@/features/chantiers/ecran-chantier-detail";
 import { EcranUtilisateurs } from "@/features/utilisateurs/ecran-utilisateurs";
 import { EcranUtilisateurDetail } from "@/features/utilisateurs/ecran-utilisateur-detail";
+import { EcranActivite } from "@/features/activite/ecran-activite";
+import { EcranParametres } from "@/features/parametres/ecran-parametres";
 import {
   EtatChargement,
   EtatErreur,
@@ -115,6 +117,8 @@ export function RoutesAdmin() {
           path="systeme/utilisateurs/:utilisateurId"
           element={<EcranUtilisateurDetail />}
         />
+        <Route path="systeme/activite" element={<EcranActivite />} />
+        <Route path="systeme/parametres" element={<EcranParametres />} />
         <Route path="*" element={<EcranEnPreparation />} />
       </Route>
       <Route path="*" element={<PageHorsBackOffice />} />

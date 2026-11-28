@@ -54,6 +54,8 @@ import type {
   SaisieIdentiteUtilisateur,
   UtilisateurGestion,
 } from "@/schemas/utilisateurs";
+import type { EvenementAudit } from "@/schemas/activite";
+import type { ParametresPlateforme, SaisieParametres } from "@/schemas/parametres";
 
 export interface AdminRepository {
   /** Session courante. En Phase 6, elle portera l'identité renvoyée par le serveur. */
@@ -397,4 +399,15 @@ export interface AdminRepository {
   revoquerUtilisateur(id: string): Promise<UtilisateurGestion>;
   /** Rétablit un compte révoqué dans son statut antérieur. */
   reactiverUtilisateur(id: string): Promise<UtilisateurGestion>;
+
+  /* ------------------------------------------------------------------ */
+  /* Paramètres et activité (§30, §37)                                  */
+  /* ------------------------------------------------------------------ */
+
+  /** Paramètres uniques de la plateforme, recopiés à la lecture. */
+  lireParametres(): Promise<ParametresPlateforme>;
+  /** Enregistre les paramètres complets, signés par l'acteur de la session. */
+  enregistrerParametres(saisie: SaisieParametres): Promise<ParametresPlateforme>;
+  /** Journal d'audit en lecture seule, du plus récent au plus ancien. */
+  listerActivite(): Promise<EvenementAudit[]>;
 }

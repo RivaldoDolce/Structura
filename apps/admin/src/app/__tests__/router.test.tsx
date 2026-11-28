@@ -8,7 +8,6 @@ import { CHANTIERS_DEMO } from "@/fixtures/chantiers";
 import { COMMANDES_DEMO } from "@/fixtures/commerce";
 import { DEVIS_DEMO } from "@/fixtures/devis";
 import { MockAdminRepository } from "@/repositories/mock-admin-repository";
-import { NAVIGATION } from "@/navigation/table-navigation";
 import { cheminAdmin } from "@/navigation/chemins";
 import { ErreurRepository } from "@/repositories/erreur-repository";
 import type { AdminRepository } from "@/repositories/admin-repository";
@@ -105,13 +104,8 @@ describe("RoutesAdmin", () => {
     ).toBeInTheDocument();
   });
 
-  it("annonce un module prévu mais non livré, au lieu d'un écran vide", async () => {
-    const cible = NAVIGATION.flatMap((groupe) => groupe.entrees).find(
-      (entree) => !entree.disponible
-    );
-    expect(cible, "aucun module non livré à vérifier").toBeDefined();
-
-    afficher(cheminAdmin(cible!.route));
+  it("annonce une route inconnue, au lieu d'un écran vide", async () => {
+    afficher(cheminAdmin("/module/futur"));
     expect(await screen.findByRole("heading", { name: /en préparation/i })).toBeInTheDocument();
   });
 
@@ -152,6 +146,20 @@ describe("RoutesAdmin", () => {
     );
     expect(
       await screen.findByRole("heading", { level: 1, name: "Sylvia Ewane" })
+    ).toBeInTheDocument();
+  });
+
+  it("ouvre le journal d'activité depuis sa route", async () => {
+    afficher(cheminAdmin("/systeme/activite"));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Activité" })
+    ).toBeInTheDocument();
+  });
+
+  it("ouvre les paramètres depuis leur route", async () => {
+    afficher(cheminAdmin("/systeme/parametres"));
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Paramètres" })
     ).toBeInTheDocument();
   });
 

@@ -735,3 +735,78 @@ npm run typecheck        # 0 erreur
 - Aucun écran de paramètres (§30) ni tableau de bord d'activité.
 - Mobile 390 px, zoom 200 %, Axe et Lighthouse : non mesurés sur ce lot.
 - L'alerte « chunk > 500 Ko » du build reste antérieure au lot.
+## 17. Lot 4I — Paramètres et Activité, livré le 2026-11-28
+
+Les deux derniers modules du groupe Système sont ouverts : les paramètres
+de la plateforme (cahier §30) et le journal d'activité (cahier §37). Le
+groupe Système n'a plus d'entrée inerte ; les sept modules du cahier §46
+sont désormais des écrans réels.
+
+### 17.1 Commandes de vérification (rejouées à la livraison)
+
+```bash
+cd apps/admin
+npm test                 # 189 fichiers, 1729 tests verts
+npm run typecheck        # 0 erreur
+npm run lint             # 0 erreur, 0 avertissement
+npm run build            # tsc + vite build verts
+
+cd ../..
+npx vitest run           # 356 tests verts (75 fichiers)
+npm run typecheck        # 0 erreur
+```
+
+### 17.2 Ce qui est livré (base du lot 4I)
+
+| Fichier | Contenu | Testé |
+|---------|---------|-------|
+| `domaine/parametres.ts` | Bornes, cohérence de la maintenance, comparaison et différences de réglages | 5 tests |
+| `schemas/parametres.ts` | Objet strict en trois groupes, téléphone normalisé, message conditionnel, e-mail de copie | 6 tests |
+| `fixtures/parametres.ts` | Identité Structura, Douala, 24 h de réponse, 1 h d'alerte, maintenance inactive | intégrité via le dépôt |
+| `repositories/parametres-en-memoire.ts` | `settings.read` / `settings.update`, validation, no-op si identique, audit `SETTING_CHANGE` | 8 tests |
+| `features/parametres/*` | Brouillon, capacités, formulaire en trois panneaux, barre d'action collante, états | 11 tests |
+| `domaine/activite.ts` | Actions, entités, périodes, recherche, tri, mesures, actions sensibles | 7 tests |
+| `schemas/activite.ts` | Événement strict, JSON avant/après, filtres nés de l'adresse | 6 tests |
+| `fixtures/activite.ts` | 12 écritures représentatives du 21 au 28 novembre 2026 | intégrité via le dépôt |
+| `repositories/journal-audit-en-memoire.ts` | `audit.read`, ajout seul, tri décroissant, copie, refus des doublons | 7 tests |
+| `repositories/utilisateurs-en-memoire.ts` | Callback d'audit branché après mutation réussie | 5 tests |
+| `features/activite/*` | Filtres URL, barre de recherche, groupement par jour, trace dépliable, écran | 12 tests |
+| `navigation/table-navigation.ts` | Entrées `Activité` (`audit.read`) et `Paramètres` (`settings.read`) activées | navigation |
+| `app/router.tsx` | `/admin/systeme/activite` et `/admin/systeme/parametres` | routeur (2 tests) |
+
+### 17.3 Décisions structurantes
+
+- **Un objet de paramètres, pas un magasin de clés** : le schéma ferme les
+  trois groupes. Un champ inconnu est refusé, jamais ignoré.
+- **La maintenance exige un message** : cocher le mode sans dire pourquoi
+  laisserait le site public muet. Le message est borné à 280 caractères et
+  écarté de la charge utile dès que la maintenance est décochée.
+- **Une écriture atomique** : le formulaire envoie l'objet complet, le dépôt
+  revalide, et une valeur identique ne produit ni écriture ni audit.
+- **Aucun secret dans les paramètres** : les clés CinetPay, Resend ou
+  WhatsApp restent dans l'environnement du serveur. L'écran le dit
+  explicitement plutôt que de laisser un champ libre tenter l'opérateur.
+- **Le journal est append-only** : aucune méthode de modification ou de
+  suppression, aucune action d'export ou de purge dans l'interface.
+- **L'auteur vient de la session** : les utilisateurs et les paramètres
+  écrivent leur trace par callback ; le formulaire ne choisit jamais qui a
+  agi. Les écritures des utilisateurs sont couvertes par des tests dédiés.
+- **La période est calculée à l'affichage** : le domaine reçoit `maintenant`
+  en paramètre, ce qui rend les tests déterministes et le journal lisible
+  sans requête serveur supplémentaire.
+- **Le détail technique est disponible, pas dominant** : le résumé et
+  l'acteur restent la lecture première ; l'avant/après, l'identifiant et
+  l'adresse IP sont dans un bloc dépliable.
+
+### 17.4 Ce que le 4I ne prétend **pas** faire
+
+- Aucun test de connectivité vers CinetPay, Resend ou WhatsApp Business :
+  les paramètres décrivent la plateforme, ils n'appellent aucun prestataire.
+- Aucune pagination serveur ni export du journal : le mock rend tout, le
+  service et l'archivage viendront avec la Phase 6.
+- Aucun barème du simulateur ni taux de conversion dans les paramètres :
+  ces valeurs restent dans les modules qui les calculent.
+- Aucun historique de version des paramètres : le journal d'audit conserve
+  les différences, pas un instantané restaurable.
+- Mobile 390 px, zoom 200 %, Axe et Lighthouse : non mesurés sur ce lot.
+- L'alerte « chunk > 500 Ko » du build reste antérieure au lot.

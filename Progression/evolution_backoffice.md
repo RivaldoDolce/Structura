@@ -1139,3 +1139,59 @@ travailler ensemble, du domaine jusqu'à l'écran.
 exercée. Le droit de gestion des rôles ouvre le geste, la hiérarchie et
 l'état du compte décident s'il est possible — et c'est le service qui tranche,
 jamais le bouton.
+---
+
+## Tranche 26 — Lot 4I : Paramètres et Activité — livrée le 2026-11-28
+
+Le groupe Système est complet. Les paramètres de la plateforme (cahier §30)
+et le journal d'activité (cahier §37) sortent de l'état « bientôt » et
+deviennent deux écrans alimentés par le contrat `AdminRepository`. Le
+back-office couvre désormais les sept groupes du cahier §46 sans entrée
+inerte.
+
+**Décisions structurantes.**
+- Un seul objet de paramètres, strict, en trois groupes : identité,
+  exploitation, alertes. Aucune clé libre, aucun secret de prestataire.
+- La maintenance exige un message de 10 à 280 caractères. Si elle est
+  décochée, le message masqué est écarté de la charge utile : un champ
+  caché ne doit jamais bloquer un enregistrement.
+- Le dépôt revalide chaque écriture et ne produit ni trace ni mise à jour
+  quand la valeur est identique. L'écran remplace son état par la réponse
+  du service, sans refetch ni clignotement de squelette.
+- Le journal est append-only : lecture seule, tri décroissant, aucune
+  mutation, aucun export. Les filtres vivent dans l'adresse ; la période
+  reçoit l'instant de référence, ce qui rend les tests déterministes.
+- Les mutations d'utilisateurs et de paramètres écrivent leur trace par un
+  callback branché dans le dépôt mock, après succès uniquement. L'auteur
+  vient de la session, jamais d'un champ.
+- L'écran d'activité groupe par jour, résume l'acteur et l'action, puis
+  cache l'avant/après, l'identifiant et l'adresse IP dans un dépliable.
+
+**Points de vigilance.**
+1. La barre latérale défile désormais à l'intérieur de la liste des groupes :
+   le sceau et le profil restent fixes. Sans cela, le profil sortait de
+   l'écran dès que les derniers modules Système devenaient visibles.
+2. Tous les modules étant livrés, les tests qui exigeaient encore un module
+   « bientôt » ont été réécrits : la palette compare ses liens aux entrées
+   réellement disponibles, le routeur vérifie une route inconnue, et la
+   barre latérale n'attend plus d'étiquette d'attente.
+3. Les dates de démonstration sont postérieures à l'instant de référence de
+   certains tests : `formatDateRelative` affiche alors la date formatée au
+   lieu d'un « dans 2 h » trompeur.
+4. Les tests d'activité comptent les en-têtes de jour par expression
+   régulière : le titre de section « Entrées » est aussi un `h2`.
+
+**Vérifications.**
+- `npm test` (admin) : **1729 verts (189 fichiers)**, dont 69 tests dédiés
+  au lot et 2 tests de routeur ajoutés.
+- `npm run typecheck` / `npm run lint` / `npm run build` (admin) : 0 erreur,
+  0 avertissement.
+- Suite racine : **356 verts (75 fichiers)**, `tsc` racine 0 erreur.
+- `vite build` vert ; l'alerte « chunk > 500 Ko » reste antérieure au lot.
+- Lint racine : 6 avertissements `no-console` antérieurs dans `scripts/`.
+
+**Règle à retenir :** un réglage n'est pas un champ libre. Chaque paramètre
+nécessaire est nommé, borné et validé deux fois ; tout le reste — secrets,
+barèmes, données financières — reste hors de l'écran. Et un journal
+d'activité ne vaut que s'il est en ajout seul : le jour où l'interface
+permet de le corriger, il cesse d'être une preuve.

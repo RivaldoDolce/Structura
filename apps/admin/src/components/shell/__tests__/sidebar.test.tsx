@@ -55,7 +55,7 @@ describe("Sidebar", () => {
     expect(screen.getByRole("navigation")).toBeEmptyDOMElement();
   });
 
-  it("rend un module livré cliquable, et un module non livré visible mais inerte", () => {
+  it("rend chaque module livré cliquable, sans étiquette d'attente", () => {
     afficher("ADMIN");
 
     const livrees = entrees.filter((entree) => entree.disponible && entree.route !== "/");
@@ -67,14 +67,8 @@ describe("Sidebar", () => {
       );
     }
 
-    const nonLivrees = entrees.filter((entree) => !entree.disponible);
-    expect(nonLivrees.length).toBeGreaterThan(0);
-    for (const entree of nonLivrees) {
-      expect(screen.queryByRole("link", { name: entree.libelle })).not.toBeInTheDocument();
-      const ligne = screen.getByText(entree.libelle).closest("li");
-      expect(ligne).toHaveAttribute("aria-disabled", "true");
-      expect(ligne).toHaveTextContent("Bientôt");
-    }
+    expect(entrees.filter((entree) => !entree.disponible)).toHaveLength(0);
+    expect(screen.queryByText("Bientôt")).not.toBeInTheDocument();
   });
 
   it("annonce la page courante", () => {

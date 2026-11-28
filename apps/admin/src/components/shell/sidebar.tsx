@@ -44,11 +44,11 @@ export function Sidebar({ session, onNavigation }: ProprietesSidebar) {
     <nav
       aria-label="Navigation principale"
       className={cn(
-        "border-ligne bg-surface/70 shadow-panneau flex h-full flex-col overflow-y-auto",
+        "border-ligne bg-surface/70 shadow-panneau flex h-full flex-col overflow-hidden",
         "rounded-lg border px-3 py-5 backdrop-blur-xl"
       )}
     >
-      <div className="flex items-center gap-3 px-1 pb-5">
+      <div className="flex shrink-0 items-center gap-3 px-1 pb-5">
         <span
           aria-hidden="true"
           className="sceau-marque text-accent-encre flex size-9 shrink-0 items-center justify-center rounded-md font-mono text-base font-bold"
@@ -63,7 +63,7 @@ export function Sidebar({ session, onNavigation }: ProprietesSidebar) {
         </div>
       </div>
 
-      <ol className="flex flex-col gap-6">
+      <ol className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto pr-1">
         {groupes.map((groupe) => (
           <li key={groupe.id}>
             <Groupe groupe={groupe} onNavigation={onNavigation} />
@@ -71,7 +71,7 @@ export function Sidebar({ session, onNavigation }: ProprietesSidebar) {
         ))}
       </ol>
 
-      <div className="border-ligne bg-surface-2/60 mt-auto flex items-center gap-3 rounded-md border p-2.5">
+      <div className="border-ligne bg-surface-2/60 mt-4 flex shrink-0 items-center gap-3 rounded-md border p-2.5">
         <span
           aria-hidden="true"
           className="bg-accent/12 text-accent flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold"

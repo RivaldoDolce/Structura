@@ -23,7 +23,7 @@ import { schemaDateIso, schemaIdentifiant, schemaTexteOptionnel } from "./base";
 
 export const schemaStatutUtilisateur = z.enum(STATUTS_UTILISATEUR);
 
-const schemaEmail = z
+export const schemaEmail = z
   .string()
   .trim()
   .max(254, "Adresse électronique trop longue")

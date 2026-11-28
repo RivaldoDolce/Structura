@@ -1,9 +1,11 @@
 import { peut } from "@contracts/permissions";
+import { ROLES } from "@contracts/roles";
 
 import { copier } from "@/lib/copier-json";
 import { premierProbleme } from "@/lib/premier-probleme";
 import {
   messageRefusGestion,
+  nomComplet,
   normaliserTelephone,
   trierUtilisateurs,
   verifierChangementRole,
@@ -24,6 +26,7 @@ import type {
   ActeurUtilisateurs,
   RaisonRefusGestion,
 } from "@/domaine/utilisateurs";
+import type { EntreeAudit } from "@/schemas/activite";
 import type { UtilisateurGestion } from "@/schemas/utilisateurs";
 
 type PermissionUtilisateur = "users.read" | "users.update" | "users.manageRoles";
@@ -38,12 +41,15 @@ type PermissionUtilisateur = "users.read" | "users.update" | "users.manageRoles"
 export class UtilisateursEnMemoire {
   private readonly utilisateurs: UtilisateurGestion[];
   private readonly acteur: ActeurUtilisateurs;
+  private readonly surEcriture: ((entree: EntreeAudit) => void) | undefined;
 
   constructor(
     source: readonly UtilisateurGestion[],
-    acteur: ActeurUtilisateurs
+    acteur: ActeurUtilisateurs,
+    surEcriture?: (entree: EntreeAudit) => void
   ) {
     this.acteur = acteur;
+    this.surEcriture = surEcriture;
     this.utilisateurs = source.map((candidat, index) => {
       const valide = schemaUtilisateurGestion.safeParse(candidat);
       if (!valide.success) {
@@ -86,14 +92,36 @@ export class UtilisateursEnMemoire {
       throw new ErreurRepository("VALIDATION_ERROR", premierProbleme(valide.error.issues));
     }
 
-    return this.remplacer(cible.id, {
+    const telephone = normaliserTelephone(valide.data.telephone);
+    const suivant = this.remplacer(cible.id, {
       ...cible,
       prenom: valide.data.prenom,
       nom: valide.data.nom,
-      telephone: normaliserTelephone(valide.data.telephone),
+      telephone,
       pays: valide.data.pays,
       misAJourLe: maintenant(),
     });
+
+    this.consigner({
+      action: "UPDATE",
+      entite: "Utilisateur",
+      entiteId: cible.id,
+      resume: `Identité de ${nomComplet(cible)} mise à jour`,
+      ancien: {
+        prenom: cible.prenom,
+        nom: cible.nom,
+        telephone: cible.telephone,
+        pays: cible.pays,
+      },
+      nouveau: {
+        prenom: suivant.prenom,
+        nom: suivant.nom,
+        telephone: suivant.telephone,
+        pays: suivant.pays,
+      },
+    });
+
+    return suivant;
   }
 
   async changerRole(
@@ -116,11 +144,22 @@ export class UtilisateursEnMemoire {
       ["COMPTE_REVOQUE"]
     );
 
-    return this.remplacer(cible.id, {
+    const suivant = this.remplacer(cible.id, {
       ...cible,
       role: valide.data.role,
       misAJourLe: maintenant(),
     });
+
+    this.consigner({
+      action: "ROLE_CHANGE",
+      entite: "Utilisateur",
+      entiteId: cible.id,
+      resume: `Rôle de ${nomComplet(cible)} : ${ROLES[cible.role].label} → ${ROLES[suivant.role].label}`,
+      ancien: { role: cible.role },
+      nouveau: { role: suivant.role },
+    });
+
+    return suivant;
   }
 
   async revoquer(id: unknown): Promise<UtilisateurGestion> {
@@ -129,12 +168,23 @@ export class UtilisateursEnMemoire {
     this.refuser(verifierRevocation(this.acteur, cible), ["DEJA_REVOQUE"]);
 
     const horodatage = maintenant();
-    return this.remplacer(cible.id, {
+    const suivant = this.remplacer(cible.id, {
       ...cible,
       statut: "REVOQUE",
       supprimeLe: horodatage,
       misAJourLe: horodatage,
     });
+
+    this.consigner({
+      action: "UPDATE",
+      entite: "Utilisateur",
+      entiteId: cible.id,
+      resume: `Accès de ${nomComplet(cible)} révoqué`,
+      ancien: { statut: cible.statut },
+      nouveau: { statut: suivant.statut },
+    });
+
+    return suivant;
   }
 
   async reactiver(id: unknown): Promise<UtilisateurGestion> {
@@ -142,18 +192,33 @@ export class UtilisateursEnMemoire {
     const cible = this.trouver(id);
     this.refuser(verifierReactivation(this.acteur, cible), ["DEJA_ACTIF"]);
 
-    return this.remplacer(cible.id, {
+    const suivant = this.remplacer(cible.id, {
       ...cible,
       statut: cible.emailVerifieLe === null ? "INVITE" : "ACTIF",
       supprimeLe: null,
       misAJourLe: maintenant(),
     });
+
+    this.consigner({
+      action: "UPDATE",
+      entite: "Utilisateur",
+      entiteId: cible.id,
+      resume: `Accès de ${nomComplet(cible)} réactivé`,
+      ancien: { statut: cible.statut },
+      nouveau: { statut: suivant.statut },
+    });
+
+    return suivant;
   }
 
   private remplacer(id: string, suivant: UtilisateurGestion): UtilisateurGestion {
     const index = this.utilisateurs.findIndex((utilisateur) => utilisateur.id === id);
     this.utilisateurs[index] = suivant;
     return copier(suivant);
+  }
+
+  private consigner(entree: EntreeAudit): void {
+    this.surEcriture?.(entree);
   }
 
   private trouver(id: unknown): UtilisateurGestion {
