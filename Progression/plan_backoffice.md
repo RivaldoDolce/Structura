@@ -55,7 +55,7 @@ Conséquence : le cahier décrit une cible, pas un état. Rien n'est « déjà l
 | Écran de connexion / logout                                                                | `§29` auth réelle = Phase 6. Un bouton « Se déconnecter » sans session serveur mentirait sur l'état du produit.            |
 | Sections / Catégories / Contenus / Médias / Catalogue / CRM                                | Phases 2 à 5 du cahier. Le contrat grandit **par lot**, méthode écrite avec son écran et ses tests.                        |
 | E2E (mockés et réels)                                                                      | Suites séparées prévues par le cahier §49 ; elles supposent un shell stable et une API de test.                            |
-| Tauri                                                                                      | Phases 8/9.                                                                                                                |
+| Tauri                                                                                      | Phases 8/9 ; cible **desktop uniquement**, jamais déployée sur le web.                                                                                                                |
 | Migration Prisma (`SectionMetier`, `Categorie` hiérarchique, `MediaAsset`, `ContentEntry`) | Phase 2+. Aucune modification de schéma dans ce lot.                                                                       |
 
 ---
@@ -84,6 +84,18 @@ public (`§63.2`).
 | A10 | Canvas clair       | **Neutre `#f6f7f9` / surface `#ffffff`**, et non le `paper #f1ece2` du site                                                                               | Le thème ivoire « atelier vivant » est éditorial : sur une grille dense de tableaux, il délave les filets et réduit la hiérarchie perçue. Accent, rayons, typo, focus et surfaces restent repris du site (§44).         |
 | A11 | Typographie admin  | **Inter** en corps (déjà la police de corps du site) + **JetBrains Mono** pour la signature « cartouche technique ». Pas de Space Grotesk en display      | Un écran dense n'a pas besoin d'une display ; en revanche la signature exige une mono, déjà présente dans le système du site (`--font-mono`). Deux familles à rôle nommé, pas trois.                                    |
 | A12 | Contrat repository | `getSession` et `getDashboard` **seulement**                                                                                                              | `listActivity` était prévu au cadrage : le journal d'activité est déjà un bloc du DTO tableau de bord. Une méthode sans écran serait de la surface morte.                                                               |
+| A13 | Distribution | **Application desktop Tauri uniquement**, jamais hébergée par le site public ; le binaire appelle l'API en HTTPS | L'admin n'est pas une route du site Next et son bundle n'est jamais publié par Netlify. Le futur serveur API reste le seul composant exposé ; il refuse toute origine non autorisée et vérifie le RBAC côté serveur. Le client Tauri utilisera un jeton, pas le cookie de session web. |
+
+### Distribution desktop (Tauri) — contrainte planifiée, non implémentée
+
+Cette cible est actée mais **aucun code Tauri n'est ajouté dans le lot courant**. Elle conditionne les phases 8 et 9 :
+
+- `apps/admin` reste la source Vite/React ; la coque `apps/admin/src-tauri/` sera ajoutée en phase 8, jamais publiée sur le web.
+- Aucune route `/admin`, aucun build `apps/admin/dist` et aucun binaire ne doit être exposé par Netlify ou par le site Next. Le site public et son API restent les seuls composants en ligne.
+- Le binaire Tauri appelle l'API en HTTPS. C'est un client public : aucun secret n'est embarqué ; l'authentification utilise un jeton courte durée et un refresh token conservé dans le trousseau du système.
+- Le serveur applique le RBAC, la validation et l'audit ; le filtrage de permissions côté interface reste ergonomique et ne fait jamais autorité.
+- Les origines Tauri autorisées sont explicites (ou les appels passent par le client HTTP natif) ; aucun cookie de session web n'est utilisé par l'admin.
+- La distribution se fait par installateurs signés et mises à jour signées, pas par une URL publique.
 
 ---
 
@@ -92,7 +104,8 @@ public (`§63.2`).
 ```text
 structura/
 ├── apps/admin/                      # app indépendante
-│   ├── index.html
+│   ├── src-tauri/ # coque bureau (phase 8), jamais publiée sur le web
+│ ├── index.html
 │   ├── package.json                 # scripts dev/build/test/typecheck/lint
 │   ├── tsconfig.json                # strict, propres à l'app
 │   ├── vite.config.ts               # @vitejs/plugin-react + tailwind vite plugin
