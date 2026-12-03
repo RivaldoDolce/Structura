@@ -111,13 +111,13 @@ export function GalerieImages({
                       Image non consultable
                     </span>
                   )}
-                  <span className="bg-surface/95 text-encre border-ligne absolute top-1.5 left-1.5 rounded border px-1.5 py-0.5 font-mono text-[0.6875rem] font-semibold tabular-nums">
+                  <span className="bg-surface/95 text-encre border-ligne absolute top-1.5 left-1.5 rounded border px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                 </div>
 
                 <div className="flex flex-col gap-2 px-2.5 py-2">
-                  <p className="text-encre truncate font-mono text-[0.6875rem]">
+                  <p className="text-encre truncate font-mono text-xs">
                     {media?.nomFichier ?? "Média indisponible"}
                   </p>
 

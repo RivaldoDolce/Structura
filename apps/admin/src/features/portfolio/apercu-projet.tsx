@@ -5,13 +5,14 @@ import { VignetteMedia } from "@/features/medias/vignette-media";
 
 import type { ValeursFormulaireProjet } from "./valeurs-formulaire-projet";
 import type { MediaAsset } from "@/schemas/media";
+import { NOTE_APERCU_VITRINE } from "@/features/copie-vitrine";
 
 /**
  * Aperçu éditorial d'un projet, pendant la saisie.
  *
  * Il montre la carte telle que la lira un visiteur — couverture, rattachement,
  * titre, résumé, faits, galerie — et l'ordre réel des images. Il ne simule pas
- * le rendu du site public : celui-ci n'est pas branché, et une maquette qui
+ * le rendu du site public : la vitrine lit sa propre projection de démonstration, et une maquette qui
  * prétendrait le contraire ferait valider autre chose que ce qui sera publié.
  *
  * La couverture manquante n'est pas un décor vide : elle est nommée, et la
@@ -59,13 +60,13 @@ export function ApercuProjet({
           </div>
 
           <div className="flex flex-col gap-2 p-3">
-            <p className="text-encre-3 text-[0.6875rem] font-semibold tracking-wide uppercase">
+            <p className="font-mono text-encre-3 font-medium tracking-[0.04em] uppercase text-xs">
               {section?.nom ?? "Section à préciser"}
               {categorie === undefined ? "" : ` · ${categorie.nom}`}
               {annee.length === 0 ? "" : ` · ${annee}`}
             </p>
 
-            <h4 className="text-encre text-base leading-snug font-semibold tracking-tight text-balance">
+            <h4 className="text-encre text-base leading-snug font-semibold text-balance">
               {titre.length === 0 ? "Titre du projet" : titre}
             </h4>
 
@@ -106,7 +107,7 @@ export function ApercuProjet({
                   className="border-ligne bg-surface-2 relative aspect-square overflow-hidden rounded border"
                 >
                   <VignetteMedia media={media} />
-                  <span className="bg-surface/95 text-encre border-ligne absolute top-0.5 left-0.5 rounded border px-1 font-mono text-[0.625rem] font-semibold tabular-nums">
+                  <span className="bg-surface/95 text-encre border-ligne absolute top-0.5 left-0.5 rounded border px-1 font-mono text-xs font-semibold tabular-nums">
                     {index + 1}
                   </span>
                 </li>
@@ -121,8 +122,7 @@ export function ApercuProjet({
         ) : null}
 
         <p className="text-encre-3 text-xs leading-snug text-pretty">
-          Le site public n'est pas branché : cet aperçu montre la carte éditoriale, pas le rendu
-          final.
+          {NOTE_APERCU_VITRINE}
         </p>
       </div>
     </Panneau>

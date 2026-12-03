@@ -32,7 +32,7 @@ export function JournalChantier({
       <Panneau>
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div>
-            <h2 className="text-encre text-sm font-semibold tracking-tight">
+            <h2 className="text-encre text-sm font-semibold">
               Journal de chantier
             </h2>
             <p className="text-encre-3 mt-0.5 text-xs tabular-nums">

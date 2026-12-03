@@ -45,7 +45,7 @@ export function FicheBienArchivee({
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-encre text-lg leading-tight font-semibold tracking-tight">
+          <h2 className="text-encre text-lg leading-tight font-semibold">
             {bien.titre}
           </h2>
           <BadgeStatut statut={bien.statut} />
@@ -100,7 +100,7 @@ export function FicheBienArchivee({
                       className="border-ligne bg-surface-2 relative aspect-[4/3] overflow-hidden rounded-md border"
                     >
                       <VignetteMedia media={media} />
-                      <span className="bg-surface/95 text-encre border-ligne absolute top-1.5 left-1.5 rounded border px-1.5 py-0.5 font-mono text-[0.6875rem] font-semibold tabular-nums">
+                      <span className="bg-surface/95 text-encre border-ligne absolute top-1.5 left-1.5 rounded border px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                     </li>
@@ -174,7 +174,7 @@ export function FicheBienArchivee({
 function Fait({ libelle, children }: { libelle: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="text-encre-3 text-xs font-semibold tracking-wide uppercase">
+      <dt className="font-mono text-encre-3 text-xs font-medium tracking-[0.04em] uppercase">
         {libelle}
       </dt>
       <dd className="text-encre text-sm">{children}</dd>

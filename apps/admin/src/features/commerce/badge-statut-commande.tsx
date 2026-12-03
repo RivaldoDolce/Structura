@@ -18,7 +18,7 @@ export function BadgeStatutCommande({ statut }: { statut: StatutCommande }) {
     case "EN_ATTENTE":
       return <Badge ton="attention">{LIBELLES_STATUTS_COMMANDE[statut]}</Badge>;
     case "REMBOURSE":
-      return <Badge ton="danger">{LIBELLES_STATUTS_COMMANDE[statut]}</Badge>;
+      return <Badge ton="attention">{LIBELLES_STATUTS_COMMANDE[statut]}</Badge>;
     case "ANNULE":
       return <Badge ton="neutre">{LIBELLES_STATUTS_COMMANDE[statut]}</Badge>;
   }

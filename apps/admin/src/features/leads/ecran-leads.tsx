@@ -27,6 +27,7 @@ import type { ActionsLeads, DonneesLeads } from "./use-leads-ecran";
 import type { MesureCartouche } from "@/components/ui";
 import type { EtatRessource } from "@/hooks/use-ressource";
 import type { FiltresLeads, Lead } from "@/schemas/leads";
+import { NOTE_FILE_LEADS } from "@/features/copie-vitrine";
 
 /**
  * File de travail des leads (cahier §24).
@@ -57,7 +58,7 @@ export function EcranLeads() {
   return (
     <>
       <header className="mb-7">
-        <h1 className="text-encre text-2xl leading-tight font-semibold tracking-tight">
+        <h1 className="text-encre">
           Leads
         </h1>
         <p className="text-encre-2 mt-1 text-sm text-pretty">
@@ -126,7 +127,7 @@ function Contenu({
             statut={libelleStatut(leads.length)}
             misAJour={dernierEcrit(leads)}
             mesures={mesuresDe(leads)}
-            note="Le site public n'est pas branché : les leads restent dans l'admin."
+            note={NOTE_FILE_LEADS}
           />
 
           {leads.length === 0 ? (

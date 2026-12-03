@@ -106,9 +106,9 @@ describe("ApercuPlan", () => {
     expect(screen.getByText("+ 1 autre")).toBeVisible();
   });
 
-  it("rappelle que le site public n'est pas branché", () => {
+  it("rappelle que la vitrine lit sa propre projection", () => {
     afficher(valeursDepuisPlan(PLAN_COMPLET), null);
 
-    expect(screen.getByText(/Le site public n'est pas branché/)).toBeVisible();
+    expect(screen.getByText(/projection de démonstration/)).toBeVisible();
   });
 });

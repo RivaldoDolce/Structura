@@ -133,7 +133,7 @@ export function ContenusAssocies({
                 key={contenuId}
                 className="border-ligne bg-surface flex items-start gap-2 rounded-md border px-2.5 py-2"
               >
-                <span className="text-encre-3 mt-0.5 shrink-0 font-mono text-[0.6875rem] tabular-nums">
+                <span className="text-encre-3 mt-0.5 shrink-0 font-mono text-xs tabular-nums">
                   {String(index + 1).padStart(2, "0")}
                 </span>
 

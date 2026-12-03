@@ -36,7 +36,7 @@ export function EcranSectionEdition() {
   if (etat.statut === "erreur") {
     return (
       <div className="flex flex-col gap-2">
-        <h1 className="text-encre text-xl font-semibold tracking-tight">Modifier la section</h1>
+        <h1 className="text-encre text-xl font-semibold">Modifier la section</h1>
         <p role="alert" className="text-danger text-sm">
           {etat.erreur.message}
         </p>
@@ -73,7 +73,7 @@ export function EcranSectionEdition() {
     <div className="flex max-w-5xl flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-encre text-xl font-semibold tracking-tight">Modifier la section</h1>
+          <h1 className="text-encre text-xl font-semibold">Modifier la section</h1>
           <p className="text-encre-2 text-sm leading-relaxed">
             {section.nom} — l&apos;identifiant technique reste figé dans le formulaire.
           </p>
@@ -102,7 +102,7 @@ export function EcranSectionEdition() {
           <Dialog.Portal>
             <Dialog.Overlay className="bg-overlay fixed inset-0 z-40" />
             <Dialog.Content className="border-ligne bg-surface fixed top-1/2 left-1/2 z-50 w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-lg border p-5">
-              <Dialog.Title className="text-encre text-base font-semibold tracking-tight">
+              <Dialog.Title className="text-encre font-display text-sm leading-5 font-semibold">
                 Quitter sans enregistrer ?
               </Dialog.Title>
               <Dialog.Description className="text-encre-2 mt-2 text-sm leading-relaxed">

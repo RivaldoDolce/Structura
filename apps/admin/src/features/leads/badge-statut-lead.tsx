@@ -17,7 +17,7 @@ export function BadgeStatutLead({ statut }: { statut: Lead["statut"] }) {
     case "QUALIFIE":
       return <Badge ton="info">Qualifié</Badge>;
     case "EN_COURS":
-      return <Badge ton="attention">En cours</Badge>;
+      return <Badge ton="neutre">En cours</Badge>;
     case "PERDU":
       return <Badge ton="neutre">Perdu</Badge>;
     default:

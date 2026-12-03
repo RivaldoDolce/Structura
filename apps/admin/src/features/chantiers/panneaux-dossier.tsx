@@ -99,7 +99,7 @@ function PanneauRapports({ rapports }: { rapports: RapportJournalier[] }) {
               <div className="flex items-baseline justify-between gap-2">
                 <time
                   dateTime={rapport.date}
-                  className="text-encre text-sm font-medium tabular-nums"
+                  className="text-encre font-mono text-xs font-medium"
                 >
                   {formatDate(rapport.date)}
                 </time>
@@ -238,7 +238,7 @@ function PanneauDocuments({ documents }: { documents: DocumentChantier[] }) {
 function EnTetePanneau({ titre, detail }: { titre: string; detail: string }) {
   return (
     <div className="border-ligne border-b px-4 py-3">
-      <h2 className="text-encre text-sm font-semibold tracking-tight">{titre}</h2>
+      <h2 className="text-encre text-sm font-semibold">{titre}</h2>
       <p className="text-encre-3 mt-0.5 text-xs tabular-nums">{detail}</p>
     </div>
   );

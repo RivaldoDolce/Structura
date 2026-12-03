@@ -37,7 +37,7 @@ export function EcranSections() {
 
   return (
     <>
-      <h1 className="text-encre mb-6 text-xl leading-tight font-semibold tracking-tight">
+      <h1 className="text-encre mb-6 text-xl leading-tight font-semibold">
         Sections
       </h1>
 

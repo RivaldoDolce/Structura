@@ -190,7 +190,7 @@ export function FormulaireProduit({
         <div className="lg:col-span-7 flex flex-col gap-6">
           <Panneau>
             <div className="flex items-center justify-between gap-2 mb-4">
-              <h3 className="text-encre text-sm font-semibold tracking-tight uppercase">
+              <h3 className="font-mono text-encre text-sm font-medium uppercase text-xs">
                 Identité
               </h3>
               {mode === "creation" ? (
@@ -279,7 +279,7 @@ export function FormulaireProduit({
 
           <Panneau>
             <div className="flex items-center justify-between gap-2 mb-4">
-              <h3 className="text-encre text-sm font-semibold tracking-tight uppercase">
+              <h3 className="font-mono text-encre text-sm font-medium uppercase text-xs">
                 Description et options
               </h3>
             </div>
@@ -304,7 +304,7 @@ export function FormulaireProduit({
 
         <div className="lg:col-span-5 flex flex-col gap-6">
           <Panneau>
-            <h3 className="text-encre text-sm font-semibold tracking-tight uppercase mb-4">
+            <h3 className="font-mono text-encre text-sm font-medium uppercase mb-4 text-xs">
               Couverture et galerie
             </h3>
             <ChoixCouverture
@@ -325,7 +325,7 @@ export function FormulaireProduit({
           </Panneau>
 
           <Panneau>
-            <h3 className="text-encre text-sm font-semibold tracking-tight uppercase mb-4">
+            <h3 className="font-mono text-encre text-sm font-medium uppercase mb-4 text-xs">
               Publication
             </h3>
             <p className="text-encre-2 text-xs leading-snug text-pretty mb-4">

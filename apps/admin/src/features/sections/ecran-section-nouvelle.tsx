@@ -34,7 +34,7 @@ export function EcranSectionNouvelle() {
   if (etat.statut === "erreur") {
     return (
       <div className="flex flex-col gap-2">
-        <h1 className="text-encre text-xl font-semibold tracking-tight">Nouvelle section</h1>
+        <h1 className="text-encre text-xl font-semibold">Nouvelle section</h1>
         <p role="alert" className="text-danger text-sm">
           {etat.erreur.message}
         </p>
@@ -61,7 +61,7 @@ export function EcranSectionNouvelle() {
   return (
     <div className="flex max-w-5xl flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h1 className="text-encre text-xl font-semibold tracking-tight">Nouvelle section</h1>
+        <h1 className="text-encre text-xl font-semibold">Nouvelle section</h1>
         <p className="text-encre-2 text-sm leading-relaxed">
           Une section structure le site public. Elle nait en brouillon : la publication reste un
           geste delibere depuis la liste.

@@ -105,7 +105,7 @@ export function EcranCategorieNouvelle() {
   return (
     <div className="flex max-w-5xl flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h1 className="text-encre text-xl font-semibold tracking-tight">Nouvelle catégorie</h1>
+        <h1 className="text-encre text-xl font-semibold">Nouvelle catégorie</h1>
         <p className="text-encre-2 text-sm leading-relaxed">
           La catégorie naît en brouillon : la publication reste un geste délibéré depuis l'arbre.
         </p>

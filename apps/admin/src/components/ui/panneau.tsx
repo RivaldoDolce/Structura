@@ -17,11 +17,24 @@ export interface PanneauProps {
   niveauTitre?: 2 | 3;
   /** Action secondaire alignée à droite du titre. */
   action?: ReactNode;
+  /**
+   * Cran de section (« 02 »), écrit en monospace avant le titre.
+   * Un tableau de bord se parcourt dans un ordre connu ; le numéro rend cet
+   * ordre lisible sans ajouter une ligne de texte par panneau.
+   */
+  indice?: string;
   className?: string;
   children: ReactNode;
 }
 
-export function Panneau({ titre, niveauTitre = 2, action, className, children }: PanneauProps) {
+export function Panneau({
+  titre,
+  niveauTitre = 2,
+  action,
+  indice,
+  className,
+  children,
+}: PanneauProps) {
   const idTitre = useId();
   const BaliseTitre = niveauTitre === 3 ? "h3" : "h2";
 
@@ -29,7 +42,10 @@ export function Panneau({ titre, niveauTitre = 2, action, className, children }:
     <section
       aria-labelledby={titre ? idTitre : undefined}
       className={cn(
-        "carte-lumiere panneau-hud border-ligne bg-surface shadow-panneau flex min-w-0 flex-col overflow-hidden rounded-lg border",
+        // Un panneau = une surface + un filet. Pas d'ombre, pas de projecteur
+        // qui suit la souris : la hiérarchie se lit dans l'écart entre deux
+        // crans de surface et dans le titre, pas dans la lumière.
+        "border-ligne bg-surface flex min-w-0 flex-col overflow-hidden rounded-md border",
         className
       )}
     >
@@ -37,11 +53,21 @@ export function Panneau({ titre, niveauTitre = 2, action, className, children }:
         /* Conteneur neutre, et non `<header>` : imbriqué dans une section,
            un header est interprété comme un second repère « banner » par les
            technologies d'assistance. Un panneau n'est pas un bandeau de page. */
-        <div className="panneau-entete border-ligne flex items-center justify-between gap-3 border-b px-5 py-3">
+        <div className="border-ligne flex items-center justify-between gap-3 border-b px-4 py-2.5">
           {titre ? (
-            <BaliseTitre id={idTitre} className="text-encre text-sm font-semibold tracking-tight">
-              {titre}
-            </BaliseTitre>
+            <span className="flex min-w-0 items-baseline gap-2">
+              {indice ? (
+                <span aria-hidden="true" className="indice-section">
+                  {indice}
+                </span>
+              ) : null}
+              <BaliseTitre
+                id={idTitre}
+                className="text-encre font-display text-sm leading-5 font-semibold"
+              >
+                {titre}
+              </BaliseTitre>
+            </span>
           ) : (
             <span />
           )}

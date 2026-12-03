@@ -48,7 +48,7 @@ export function ArbreCategories({
   return (
     <Panneau>
       <div className="flex items-center justify-between gap-3 px-4 py-3">
-        <h2 className="text-encre text-sm font-semibold tracking-tight">Arbre des catégories</h2>
+        <h2 className="text-encre text-sm font-semibold">Arbre des catégories</h2>
         {capacites.creer ? (
           <Bouton
             variante="primaire"

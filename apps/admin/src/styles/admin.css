@@ -414,7 +414,18 @@
   /* Liseré de statut d'une carte : 2 px de matière, posés sur le bord
      intérieur pour ne jamais déplacer le contenu d'un pixel. C'est le seul
      filet coloré autorisé sur une surface. */
-  .carte-liser {
+  /* Rampe d'entonnoir : un seul pigment, six paliers de la matière latérite.
+   Quatre couleurs différentes ne raconteraient pas une profondeur de pipeline,
+   elles décoreraient. Les paliers bas sont volontairement ténus — la valeur est
+   écrite à côté, la barre n'est qu'un repère de comparaison. */
+.rampe-1 { background-color: var(--couleur-accent-fond); }
+.rampe-2 { background-color: color-mix(in oklab, var(--couleur-accent-fond) 76%, transparent); }
+.rampe-3 { background-color: color-mix(in oklab, var(--couleur-accent-fond) 54%, transparent); }
+.rampe-4 { background-color: color-mix(in oklab, var(--couleur-accent-fond) 36%, transparent); }
+.rampe-5 { background-color: color-mix(in oklab, var(--couleur-accent-fond) 22%, transparent); }
+.rampe-6 { background-color: color-mix(in oklab, var(--couleur-accent-fond) 12%, transparent); }
+
+.carte-liser {
     box-shadow: inset 2px 0 0 0 var(--couleur-accent-fond);
   }
 
@@ -543,6 +554,13 @@ main .animate-pulse {
     opacity: 0;
     transform: translateY(4px);
   }
+}
+
+/* Un bloc dépliable sur place reprend le mouvement d'une couche : 4 px, 160 ms.
+   Il naît sous le doigt qui l'a ouvert, il ne glisse pas depuis le bord de
+   l'écran. `prefers-reduced-motion` le coupe plus bas, comme tout le reste. */
+.entree-revelation {
+  animation: entree-couche var(--duree-courte) ease-out both;
 }
 
 /* La scène change par une fondue courte ; le chrome reste immobile. Les

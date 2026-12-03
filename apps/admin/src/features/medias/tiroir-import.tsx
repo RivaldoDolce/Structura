@@ -95,10 +95,10 @@ export function TiroirImport({
     >
       <Dialog.Portal>
         <Dialog.Overlay className="bg-overlay fixed inset-0 z-40" />
-        <Dialog.Content className="border-ligne bg-surface shadow-panneau fixed inset-y-0 right-0 z-50 flex w-[min(30rem,100vw)] flex-col border-l">
+        <Dialog.Content className="border-ligne bg-surface fixed inset-y-0 right-0 z-50 flex w-[min(30rem,100vw)] flex-col border-l">
           <header className="border-ligne flex items-start justify-between gap-3 border-b px-4 py-3">
             <div className="min-w-0">
-              <Dialog.Title className="text-encre text-sm font-semibold tracking-tight">
+              <Dialog.Title className="text-encre text-sm font-semibold">
                 Importer des fichiers
               </Dialog.Title>
               <Dialog.Description className="text-encre-2 mt-1 text-xs leading-snug text-pretty">
@@ -235,7 +235,7 @@ function Ligne({ ligne, onChange, onRetirer }: ProprietesLigne) {
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-encre truncate font-mono text-xs font-medium">{ligne.nomFichier}</p>
-          <p className="text-encre-3 font-mono text-[0.6875rem] tabular-nums">
+          <p className="text-encre-3 font-mono text-xs tabular-nums">
             {etiquetteFormat(ligne.mimeType)} · {mesuresLigne(ligne)}
           </p>
         </div>

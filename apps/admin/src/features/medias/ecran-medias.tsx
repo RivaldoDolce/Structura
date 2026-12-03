@@ -75,7 +75,7 @@ export function EcranMedias() {
     <>
       <header className="border-ligne mb-4 flex flex-wrap items-end justify-between gap-3 border-b pb-4">
         <div>
-          <h1 className="text-encre text-2xl leading-tight font-semibold tracking-tight">
+          <h1 className="text-encre">
             Médiathèque
           </h1>
           <p className="text-encre-2 mt-1 max-w-2xl text-sm leading-snug text-pretty">

@@ -82,7 +82,7 @@ describe("EcranContenus", () => {
     expect(mesures.getByText("Brouillons")).toBeVisible();
     expect(mesures.getByText("Publiés")).toBeVisible();
     expect(mesures.getByText("Archivés")).toBeVisible();
-    expect(screen.getByText(/Le site public n'est pas branché/)).toBeVisible();
+    expect(screen.getByText(/projection de démonstration/)).toBeVisible();
   });
 
   it("lit le statut depuis l'adresse et ne montre que les brouillons", async () => {

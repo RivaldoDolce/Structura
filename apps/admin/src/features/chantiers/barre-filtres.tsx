@@ -27,7 +27,7 @@ export function BarreFiltresChantiers({
   const actifs = filtresChantiersActifs(filtres);
 
   return (
-    <div className="border-ligne bg-surface flex flex-wrap items-end gap-3 rounded-lg border px-3 py-3">
+    <div className="border-ligne bg-surface flex flex-wrap items-end gap-3 rounded-md border px-3 py-2.5">
       <div className="min-w-48 flex-1">
         <Champ
           id="filtre-chantiers-recherche"
@@ -74,7 +74,7 @@ export function BarreFiltresChantiers({
           </Bouton>
         ) : null}
 
-        <p className="text-encre-2 flex items-center gap-1.5 text-sm tabular-nums">
+        <p className="text-encre-2 flex items-center gap-1.5 whitespace-nowrap text-sm">
           <Search aria-hidden="true" className="text-encre-3 size-3.5" strokeWidth={1.75} />
           {`${resultats} sur ${total}`}
         </p>

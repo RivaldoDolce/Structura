@@ -106,7 +106,7 @@ export function FormulaireSection({
             <p
               role="status"
               aria-labelledby="section-code-libelle"
-              className="bg-surface-2 text-encre-2 rounded-md px-3 py-2 font-mono text-sm tracking-wide"
+              className="border-ligne bg-surface-2 text-encre-2 rounded-xs border px-3 py-2 font-mono text-sm"
             >
               {codeAffiche.length > 0 ? codeAffiche : "—"}
             </p>
@@ -215,10 +215,10 @@ export function FormulaireSection({
       </Panneau>
       <Panneau titre="Apercu public">
         <div className="flex flex-col gap-2 px-4 py-4">
-          <p className="text-encre-3 text-xs font-semibold tracking-wide uppercase">
+          <p className="font-mono text-encre-3 text-xs font-medium tracking-[0.04em] uppercase">
             Carte du site public
           </p>
-          <p className="text-encre text-base font-semibold tracking-tight">{apercu.nom}</p>
+          <p className="text-encre font-display text-sm leading-5 font-semibold">{apercu.nom}</p>
           {apercu.resume ? (
             <p className="text-encre-2 text-sm leading-relaxed">{apercu.resume}</p>
           ) : (

@@ -23,6 +23,7 @@ import type { MesureCartouche } from "@/components/ui";
 import type { EtatRessource } from "@/hooks/use-ressource";
 import type { Categorie } from "@/schemas/categorie";
 import type { Contenu, FiltresContenus } from "@/schemas/contenu";
+import { NOTE_ETAT_VITRINE } from "@/features/copie-vitrine";
 
 /**
  * Écran « Contenus » — le moteur éditorial du site public (cahier §8).
@@ -64,7 +65,7 @@ export function EcranContenus() {
   return (
     <>
       <header className="mb-7">
-        <h1 className="text-encre text-2xl leading-tight font-semibold tracking-tight">
+        <h1 className="text-encre">
           Contenus
         </h1>
         <p className="text-encre-2 mt-1 text-sm text-pretty">
@@ -134,7 +135,7 @@ function Contenu({
             statut={libelleStatut(contenus.length)}
             misAJour={dernierEcrit(contenus)}
             mesures={mesuresDe(contenus)}
-            note="Le site public n'est pas branché : publier enregistre un statut, pas encore une page en ligne."
+            note={NOTE_ETAT_VITRINE}
           />
 
           {contenus.length === 0 ? (

@@ -58,7 +58,7 @@ export function VignetteMedia({ media, className }: VignetteMediaProps) {
         <FileText aria-hidden="true" className="text-encre-3 size-5" strokeWidth={1.75} />
       )}
 
-      <span className="text-encre-3 text-[0.6875rem] leading-tight text-pretty">
+      <span className="text-encre-3 text-xs leading-tight text-pretty">
         {image ? "Aperçu non conservé" : "Sans aperçu : document à ouvrir"}
       </span>
     </div>

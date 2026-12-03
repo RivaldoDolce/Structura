@@ -57,7 +57,7 @@ export function EcranProduitNouveau() {
   return (
     <>
       <header className="mb-7">
-        <h1 className="text-encre text-2xl leading-tight font-semibold tracking-tight">
+        <h1 className="text-encre">
           Nouveau produit
         </h1>
         <p className="text-encre-2 mt-1 text-sm text-pretty">

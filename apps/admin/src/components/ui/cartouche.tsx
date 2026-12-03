@@ -51,17 +51,18 @@ export function Cartouche({
   return (
     <div
       className={cn(
-        // La signature tient dans une classe du thème : filet d'accent
-        // dégradé sur surface teintée. Un bandeau plat serait une règle,
-        // pas un bord d'instrument.
-        "cartouche-signal rounded-lg px-4 py-3",
+        // Le cartouche est un bandeau d'instrument : une surface en retrait
+        // (surface-2), un filet, et un liseré latérite de 2 px qui dit « ici on
+        // cote la ressource ». Rien de mobile — la signature se reconnaît à sa
+        // forme, pas à une lumière.
+        "border-ligne bg-surface-2 carte-liser rounded-md border px-4 py-2.5",
         "flex flex-wrap items-center gap-x-4 gap-y-1.5",
         className
       )}
     >
       <span className="flex items-baseline gap-1.5">
         <MicroLabel>Réf</MicroLabel>
-        <span className="text-encre font-mono text-xs font-semibold tracking-tight">
+        <span className="text-encre font-mono text-xs font-semibold">
           {reference}
         </span>
       </span>
@@ -80,12 +81,15 @@ export function Cartouche({
         <div
           role="group"
           aria-label="Mesures"
-          className="border-ligne flex flex-wrap items-center gap-x-4 gap-y-1 border-l pl-4"
+          // Les mesures se lisent sur leur propre rang, séparées du bandeau
+          // d'identité par un filet : deux informations de nature différente
+          // ne partagent pas la même ligne.
+          className="border-ligne mt-2 border-t pt-2"
         >
-          <dl className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <dl className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
             {mesures.map((mesure) => (
               <div key={mesure.libelle} className="flex items-baseline gap-1.5">
-                <dt className="text-encre-3 text-[0.6875rem] font-semibold tracking-wide uppercase">
+                <dt className="font-mono text-encre-3 text-xs font-medium tracking-[0.04em] uppercase">
                   {mesure.libelle}
                 </dt>
                 <dd className="text-encre font-mono text-xs font-medium tabular-nums">
@@ -98,7 +102,7 @@ export function Cartouche({
       ) : null}
 
       {note ? (
-        <p className="text-encre-2 basis-full text-xs leading-snug text-pretty">{note}</p>
+        <p className="text-encre-2 mt-2 text-xs leading-snug text-pretty">{note}</p>
       ) : null}
     </div>
   );
@@ -112,7 +116,7 @@ export function Cartouche({
  */
 function MicroLabel({ children }: { children: ReactNode }) {
   return (
-    <span className="text-encre-3 text-[0.6875rem] font-semibold tracking-wide uppercase">
+    <span className="font-mono text-encre-3 font-medium tracking-[0.04em] uppercase text-xs">
       {children}
     </span>
   );

@@ -50,7 +50,7 @@ export const Zone = forwardRef<HTMLTextAreaElement, ZoneProps>(function Zone(
         aria-required={obligatoire || undefined}
         aria-describedby={descriptions || undefined}
         className={cn(
-          "bg-surface text-encre w-full resize-y rounded-md border px-3.5 py-2.5 text-sm leading-relaxed transition-colors duration-150",
+          "bg-surface text-encre w-full resize-y rounded-md border px-3 py-2 text-sm leading-relaxed transition-colors duration-100",
           "disabled:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-60",
           "placeholder:text-encre-3",
           erreur ? "border-danger" : "border-bordure",

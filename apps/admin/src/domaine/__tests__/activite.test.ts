@@ -39,10 +39,10 @@ const MAINTENANT = new Date("2026-11-28T12:00:00.000Z");
 const SANS_FILTRE = { recherche: "", action: null, entite: null, periode: null };
 
 const EVENEMENTS = [
-  evenement("a1", "UPDATE", "Contenu", "2026-11-28T10:00:00.000Z", "Aïssa Mballa", "Mise à jour du guide"),
+  evenement("a1", "UPDATE", "Contenu", "2026-11-28T10:00:00.000Z", "Samuel Talla", "Mise à jour du guide"),
   evenement("a2", "ROLE_CHANGE", "Utilisateur", "2026-11-26T10:00:00.000Z", "Nadine Fotso", "Rôle de Claude Ndzana", "b2c3d4e5-6666-4a5b-8c9d-000000000002"),
   evenement("a3", "SETTING_CHANGE", "Parametre", "2026-11-20T10:00:00.000Z", "Claude Ndzana", "Réglages de la plateforme", "c3d4e5f6-7777-4a5b-8c9d-000000000003"),
-  evenement("a4", "PUBLISH", "SectionMetier", "2026-11-27T10:00:00.000Z", "Aïssa Mballa", "Publication de la section Charpente"),
+  evenement("a4", "PUBLISH", "SectionMetier", "2026-11-27T10:00:00.000Z", "Samuel Talla", "Publication de la section Charpente"),
 ];
 
 describe("journal d'activité", () => {
@@ -63,7 +63,7 @@ describe("journal d'activité", () => {
   });
 
   it("cherche sans tenir compte des accents ni des libellés techniques", () => {
-    const filtres = { ...SANS_FILTRE, recherche: "aissa" };
+    const filtres = { ...SANS_FILTRE, recherche: "samuel" };
     expect(filtrerEvenements(EVENEMENTS, filtres, MAINTENANT).map((e) => e.id)).toEqual([
       "a1",
       "a4",

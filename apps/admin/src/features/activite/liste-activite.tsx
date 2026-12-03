@@ -29,7 +29,7 @@ export function ListeActivite({ evenements, maintenant }: ProprietesListeActivit
         <section key={groupe.jour} aria-labelledby={`activite-${groupe.jour}`}>
           <h2
             id={`activite-${groupe.jour}`}
-            className="text-encre-3 mb-3 text-xs font-semibold tracking-wider uppercase"
+            className="font-mono text-encre-3 mb-3 text-xs font-medium tracking-[0.04em] uppercase"
           >
             {groupe.jour}
           </h2>
@@ -141,7 +141,7 @@ function BlocTrace({ titre, valeur }: { titre: string; valeur: Record<string, un
 
   return (
     <div className="border-ligne bg-surface-2/50 rounded-md border px-3 py-2">
-      <p className="text-encre-3 text-[0.6875rem] font-semibold tracking-wide uppercase">
+      <p className="font-mono text-encre-3 font-medium tracking-[0.04em] uppercase text-xs">
         {titre}
       </p>
       {entrees.length === 0 ? (

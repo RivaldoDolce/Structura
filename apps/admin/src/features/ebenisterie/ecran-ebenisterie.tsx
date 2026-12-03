@@ -27,6 +27,7 @@ import type { CapacitesEbenisterie } from "./capacites";
 import type { EtatRessource } from "@/hooks/use-ressource";
 import type { FiltresProduits, ProduitEbenisterie } from "@/schemas/ebenisterie";
 import type { MesureCartouche } from "@/components/ui";
+import { NOTE_ETAT_VITRINE } from "@/features/copie-vitrine";
 
 export function EcranEbenisterie() {
   const depot = useDepot();
@@ -51,7 +52,7 @@ export function EcranEbenisterie() {
   return (
     <>
       <header className="mb-7">
-        <h1 className="text-encre text-2xl leading-tight font-semibold tracking-tight">
+        <h1 className="text-encre">
           Ébénisterie
         </h1>
         <p className="text-encre-2 mt-1 text-sm text-pretty">
@@ -125,7 +126,7 @@ function Contenu({
             statut={libelleStatut(produits.length)}
             misAJour={dernierEcrit(produits)}
             mesures={mesuresDe(produits)}
-            note="Le site public n'est pas branché : publier enregistre un statut, pas encore une page de catalogue."
+            note={NOTE_ETAT_VITRINE}
           />
 
           {produits.length === 0 ? (

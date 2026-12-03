@@ -81,7 +81,7 @@ describe("EcranPlans", () => {
     // Total des ventes du catalogue : celles d'un plan archivé restent
     // réelles, le cartouche ne les efface pas de l'histoire.
     expect(mesures.getByText("26")).toBeVisible();
-    expect(screen.getByText(/Le site public n'est pas branché/)).toBeVisible();
+    expect(screen.getByText(/projection de démonstration/)).toBeVisible();
   });
 
   it("lit le statut depuis l'adresse et ne montre que les brouillons", async () => {

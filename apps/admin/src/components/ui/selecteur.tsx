@@ -54,7 +54,7 @@ export const Selecteur = forwardRef<HTMLSelectElement, SelecteurProps>(function 
         aria-describedby={descriptions || undefined}
         onChange={(evenement) => onChangement(evenement.target.value)}
         className={cn(
-          "bg-surface text-encre h-10 w-full rounded-md border px-3.5 text-sm transition-colors duration-150",
+          "bg-surface text-encre h-9 w-full rounded-md border px-3 text-sm transition-colors duration-100",
           "disabled:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-60",
           erreur ? "border-danger" : "border-bordure",
           className

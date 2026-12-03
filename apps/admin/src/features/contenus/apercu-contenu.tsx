@@ -7,13 +7,14 @@ import { apercuDepuisValeurs } from "./valeurs-formulaire-contenu";
 
 import type { ValeursFormulaireContenu } from "./valeurs-formulaire-contenu";
 import type { MediaAsset } from "@/schemas/media";
+import { NOTE_APERCU_VITRINE } from "@/features/copie-vitrine";
 
 /**
  * Aperçu éditorial d'un contenu, pendant la saisie.
  *
  * Il montre ce que l'opérateur est en train d'écrire — type, rattachement,
  * titre, extrait, couverture — et le bloc de référencement tel qu'il sera lu.
- * Il ne simule pas le rendu du site public : celui-ci n'est pas branché, et
+ * Il ne simule pas le rendu du site public : la vitrine lit sa propre projection de démonstration, et
  * une maquette qui prétendrait le contraire ferait valider autre chose que ce
  * qui sera publié.
  */
@@ -37,7 +38,7 @@ export function ApercuContenu({ valeurs, section, categorie, couverture }: Aperc
             ) : (
               <div className="flex size-full flex-col items-center justify-center gap-1.5 px-3 text-center">
                 <ImageOff aria-hidden="true" className="text-encre-3 size-5" strokeWidth={1.75} />
-                <span className="text-encre-3 text-[0.6875rem] leading-tight">
+                <span className="text-encre-3 text-xs leading-tight">
                   Sans couverture
                 </span>
               </div>
@@ -46,7 +47,7 @@ export function ApercuContenu({ valeurs, section, categorie, couverture }: Aperc
 
           <div className="px-3 py-3">
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span className="text-encre-3 font-mono text-[0.6875rem] font-semibold tracking-wide uppercase">
+              <span className="text-encre-3 font-mono font-medium tracking-[0.04em] uppercase text-xs">
                 {apercu.typeLibelle}
               </span>
               <span aria-hidden="true" className="text-encre-3 text-xs">
@@ -58,7 +59,7 @@ export function ApercuContenu({ valeurs, section, categorie, couverture }: Aperc
               </span>
             </div>
 
-            <h4 className="text-encre mt-1 text-base leading-tight font-semibold tracking-tight text-pretty">
+            <h4 className="text-encre mt-1 text-base leading-tight font-semibold text-pretty">
               {apercu.titre}
             </h4>
 
@@ -75,7 +76,7 @@ export function ApercuContenu({ valeurs, section, categorie, couverture }: Aperc
         </article>
 
         <div className="border-ligne border-t pt-3">
-          <h4 className="text-encre-2 text-[0.6875rem] font-semibold tracking-wide uppercase">
+          <h4 className="font-mono text-encre-2 font-medium tracking-[0.04em] uppercase text-xs">
             Référencement
           </h4>
           <p className="text-encre mt-1 text-sm leading-snug text-pretty">
@@ -90,9 +91,8 @@ export function ApercuContenu({ valeurs, section, categorie, couverture }: Aperc
           </p>
         </div>
 
-        <p className="text-encre-3 border-ligne border-t pt-3 text-[0.6875rem] leading-snug text-pretty">
-          Le site public n'est pas branché : cet aperçu montre la carte éditoriale, pas le rendu
-          final.
+        <p className="text-encre-3 border-ligne border-t pt-3 text-xs leading-snug text-pretty">
+          {NOTE_APERCU_VITRINE}
         </p>
       </div>
     </Panneau>

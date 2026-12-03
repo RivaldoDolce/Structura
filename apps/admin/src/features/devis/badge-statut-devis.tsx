@@ -19,9 +19,9 @@ export function BadgeStatutDevis({ statut }: { statut: StatutDevis }) {
     case "EXPIRE":
       return <Badge ton="neutre">Expiré</Badge>;
     case "EN_COURS":
-      return <Badge ton="info">En cours</Badge>;
+      return <Badge ton="neutre">En cours</Badge>;
     case "QUALIFIE":
-      return <Badge ton="attention">Qualifié</Badge>;
+      return <Badge ton="info">Qualifié</Badge>;
     default:
       return <Badge ton="attention">Reçu</Badge>;
   }

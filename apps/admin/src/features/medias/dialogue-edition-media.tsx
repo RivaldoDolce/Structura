@@ -72,10 +72,10 @@ export function DialogueEditionMedia({
     >
       <Dialog.Portal>
         <Dialog.Overlay className="bg-overlay fixed inset-0 z-40" />
-        <Dialog.Content className="border-ligne bg-surface shadow-panneau fixed top-1/2 left-1/2 z-50 flex max-h-[min(46rem,calc(100vh-2rem))] w-[min(34rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border">
+        <Dialog.Content className="border-ligne bg-surface fixed top-1/2 left-1/2 z-50 flex max-h-[min(46rem,calc(100vh-2rem))] w-[min(34rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border">
           <header className="border-ligne flex items-start justify-between gap-3 border-b px-5 py-4">
             <div className="min-w-0">
-              <Dialog.Title className="text-encre text-sm font-semibold tracking-tight">
+              <Dialog.Title className="text-encre text-sm font-semibold">
                 Métadonnées du média
               </Dialog.Title>
               <Dialog.Description className="text-encre-2 mt-1 font-mono text-xs tabular-nums text-pretty">

@@ -60,9 +60,9 @@ describe("ApercuContenu", () => {
     ).toBeVisible();
   });
 
-  it("dit que le site public n'est pas branché", () => {
+  it("dit que la vitrine lit sa propre projection", () => {
     render(<ApercuContenu valeurs={valeurs()} couverture={null} />);
 
-    expect(screen.getByText(/Le site public n'est pas branché/)).toBeVisible();
+    expect(screen.getByText(/projection de démonstration/)).toBeVisible();
   });
 });

@@ -212,7 +212,7 @@ describe("garde-fous : discipline des tokens", () => {
       "dotted",
       "solid",
       ..."b t r l x y s e".split(" "), // côtés d'une bordure
-      ..."xs sm base lg xl 2xl 3xl 4xl 5xl 6xl".split(" "), // corps de texte
+      ..."xs sm base lg xl 2xl 3xl 4xl 5xl 6xl mesure".split(" "), // corps de texte
       ..."left right center justify start end pretty balance wrap nowrap ellipsis clip".split(" "),
     ]);
 
@@ -295,5 +295,40 @@ describe("garde-fous : discipline des tokens", () => {
       }
       expect(fautes).toEqual([]);
     });
+  });
+
+  /**
+   * La charte fixe un plancher de 12 px pour le corps de texte, y compris le
+   * libellé technique. Un `text-[0.6875rem]` glissé dans une carte se lit bien
+   * sur un écran 27" et plus du tout sur un portable : la règle est donc
+   * statique, et une taille hors échelle doit être une décision, pas un reste.
+   */
+  it("n'emploie aucune taille de texte hors de l'échelle", () => {
+    const coupables: string[] = [];
+    for (const { chemin, contenu } of FICHIERS) {
+      if (chemin.endsWith(".css")) {
+        continue;
+      }
+      if (/text-\[[\d.]+rem\]/.test(contenu)) {
+        coupables.push(chemin);
+      }
+    }
+    expect(coupables).toEqual([]);
+  });
+});
+
+describe("garde-fous : copie de l'état du produit", () => {
+  /**
+   * Une phrase qui décrit l'état de la bascule est une donnée de produit, pas
+   * un ornement : recopiée écran par écran, elle vieillit et se met à mentir —
+   * cinq écrans affirmaient encore que la vitrine n'était pas branchée. Elle
+   * n'a donc le droit d'exister que dans `features/copie-vitrine.ts`.
+   */
+  it("n'écrit l'état de la bascule nulle part ailleurs que dans sa source", () => {
+    const coupables = FICHIERS.filter(
+      ({ chemin, contenu }) =>
+        chemin !== "features/copie-vitrine.ts" && /n'est pas branch[ée]/.test(contenu)
+    ).map(({ chemin }) => chemin);
+    expect(coupables).toEqual([]);
   });
 });

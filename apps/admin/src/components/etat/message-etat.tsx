@@ -21,21 +21,23 @@ export function MessageEtat({ icone, titre, message, niveauTitre = 2, action }: 
   const BaliseTitre = niveauTitre === 3 ? "h3" : "h2";
 
   return (
-    <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
+    <div className="flex flex-col items-start gap-2.5 px-4 py-8">
+      {/* Le signal de l'état est une pastille carrée filetee — un pictogramme
+          dans un rond pastel est un ornement, pas un etat de système. */}
       <span
         aria-hidden="true"
-        className="bg-surface-2 text-encre-2 flex size-11 items-center justify-center rounded-full"
+        className="border-ligne bg-surface-2 text-encre-3 flex size-9 items-center justify-center rounded-xs border"
       >
         {icone}
       </span>
 
-      <BaliseTitre className="text-encre text-base font-semibold tracking-tight">
+      <BaliseTitre className="text-encre font-display text-sm leading-5 font-semibold">
         {titre}
       </BaliseTitre>
 
-      <p className="text-encre-2 max-w-sm text-sm leading-relaxed">{message}</p>
+      <p className="text-encre-2 max-w-md text-sm leading-relaxed text-pretty">{message}</p>
 
-      {action ? <div className="mt-1">{action}</div> : null}
+      {action ? <div className="mt-1.5">{action}</div> : null}
     </div>
   );
 }

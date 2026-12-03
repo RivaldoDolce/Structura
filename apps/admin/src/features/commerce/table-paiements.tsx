@@ -31,7 +31,7 @@ export function TablePaiements({
   return (
     <Panneau>
       <div className="flex items-center justify-between gap-3 px-4 py-3">
-        <h2 className="text-encre text-sm font-semibold tracking-tight">
+        <h2 className="text-encre text-sm font-semibold">
           Liste des paiements
         </h2>
       </div>
@@ -139,8 +139,8 @@ function EnTete({ children, aligne }: { children: string; aligne?: "droite" }) {
       scope="col"
       className={
         aligne === "droite"
-          ? "text-encre-2 px-4 py-2 text-right text-xs font-semibold tracking-wide uppercase"
-          : "text-encre-2 px-4 py-2 text-xs font-semibold tracking-wide uppercase"
+          ? "px-4 py-2 text-right"
+          : "px-4 py-2"
       }
     >
       {children}

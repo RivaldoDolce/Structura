@@ -23,6 +23,7 @@ import type { MesureCartouche } from "@/components/ui";
 import type { EtatRessource } from "@/hooks/use-ressource";
 import type { Categorie } from "@/schemas/categorie";
 import type { FiltresProjets, ProjetPortfolio } from "@/schemas/portfolio";
+import { NOTE_ETAT_VITRINE } from "@/features/copie-vitrine";
 
 /**
  * Écran « Portfolio » — les réalisations du site public (cahier §10.1 et §23).
@@ -64,7 +65,7 @@ export function EcranPortfolio() {
   return (
     <>
       <header className="mb-7">
-        <h1 className="text-encre text-2xl leading-tight font-semibold tracking-tight">
+        <h1 className="text-encre">
           Portfolio
         </h1>
         <p className="text-encre-2 mt-1 text-sm text-pretty">
@@ -135,7 +136,7 @@ function Contenu({
             statut={libelleStatut(projets.length)}
             misAJour={dernierEcrit(projets)}
             mesures={mesuresDe(projets)}
-            note="Le site public n'est pas branché : publier enregistre un statut, pas encore une page en ligne."
+            note={NOTE_ETAT_VITRINE}
           />
 
           {projets.length === 0 ? (

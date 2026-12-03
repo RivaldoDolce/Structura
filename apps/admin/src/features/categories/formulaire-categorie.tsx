@@ -202,10 +202,10 @@ function Emplacement({ placement }: { placement: PlacementCategorie }) {
   return (
     <Panneau titre="Emplacement dans l'arbre">
       <div className="flex flex-col gap-2 px-4 py-4">
-        <p className="text-encre-3 text-xs font-semibold tracking-wide uppercase">Section</p>
+        <p className="font-mono text-encre-3 text-xs font-medium tracking-[0.04em] uppercase">Section</p>
         <p className="text-encre font-medium">{placement.libelleSection}</p>
 
-        <p className="text-encre-3 mt-2 text-xs font-semibold tracking-wide uppercase">Position</p>
+        <p className="font-mono text-encre-3 mt-2 text-xs font-medium tracking-[0.04em] uppercase">Position</p>
         <p className="text-encre text-sm">
           {dernierParent ? `Sous « ${dernierParent} »` : "Racine de la section"}
         </p>

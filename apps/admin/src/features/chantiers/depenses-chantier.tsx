@@ -35,7 +35,7 @@ export function DepensesChantier({ depenses, actions }: DepensesChantierProps) {
       <Panneau>
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div>
-            <h2 className="text-encre text-sm font-semibold tracking-tight">
+            <h2 className="text-encre text-sm font-semibold">
               Dépenses
             </h2>
             <p className="text-encre-3 mt-0.5 text-xs tabular-nums">
@@ -58,7 +58,7 @@ export function DepensesChantier({ depenses, actions }: DepensesChantierProps) {
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-sm">
+            <table className="w-full min-w-[44rem] border-collapse text-sm">
               <caption className="sr-only">
                 Dépenses du chantier, de la plus récente à la plus ancienne
               </caption>
@@ -142,8 +142,8 @@ function EnTete({ children, aligne }: { children: string; aligne?: "droite" }) {
       scope="col"
       className={
         aligne === "droite"
-          ? "text-encre-2 px-4 py-2 text-right text-xs font-semibold tracking-wide uppercase"
-          : "text-encre-2 px-4 py-2 text-xs font-semibold tracking-wide uppercase"
+          ? "px-4 py-2 text-right"
+          : "px-4 py-2"
       }
     >
       {children}

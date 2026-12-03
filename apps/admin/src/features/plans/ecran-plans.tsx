@@ -21,6 +21,7 @@ import type { CapacitesPlans } from "./capacites";
 import type { MesureCartouche } from "@/components/ui";
 import type { EtatRessource } from "@/hooks/use-ressource";
 import type { FiltresPlans, Plan } from "@/schemas/plan";
+import { NOTE_ETAT_VITRINE } from "@/features/copie-vitrine";
 
 /**
  * Écran « Plans » — le catalogue des produits vendus (cahier §20).
@@ -56,7 +57,7 @@ export function EcranPlans() {
   return (
     <>
       <header className="mb-7">
-        <h1 className="text-encre text-2xl leading-tight font-semibold tracking-tight">Plans</h1>
+        <h1 className="text-encre">Plans</h1>
         <p className="text-encre-2 mt-1 text-sm text-pretty">
           Le catalogue des plans vendus : référence technique, mesures, prix en FCFA et fichier
           complet livré après paiement.
@@ -122,7 +123,7 @@ function Contenu({
             statut={libelleStatut(plans.length)}
             misAJour={dernierEcrit(plans)}
             mesures={mesuresDe(plans)}
-            note="Le site public n'est pas branché : publier enregistre un statut, pas encore une page de catalogue."
+            note={NOTE_ETAT_VITRINE}
           />
 
           {plans.length === 0 ? (

@@ -105,7 +105,7 @@ export function EcranPlanEdition() {
     <>
       <header className="mb-7">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-encre text-2xl leading-tight font-semibold tracking-tight">
+          <h1 className="text-encre">
             {titreEcran}
           </h1>
           {plan !== null && plan.statut !== "ARCHIVE" ? (

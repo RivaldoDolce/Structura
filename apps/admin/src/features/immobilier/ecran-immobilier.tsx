@@ -27,6 +27,7 @@ import type { CapacitesImmobilier } from "./capacites";
 import type { EtatRessource } from "@/hooks/use-ressource";
 import type { FiltresBiens, BienImmobilier } from "@/schemas/immobilier";
 import type { MesureCartouche } from "@/components/ui";
+import { NOTE_ETAT_VITRINE } from "@/features/copie-vitrine";
 
 export function EcranImmobilier() {
   const depot = useDepot();
@@ -51,7 +52,7 @@ export function EcranImmobilier() {
   return (
     <>
       <header className="mb-7">
-        <h1 className="text-encre text-2xl leading-tight font-semibold tracking-tight">
+        <h1 className="text-encre">
           Immobilier
         </h1>
         <p className="text-encre-2 mt-1 text-sm text-pretty">
@@ -120,7 +121,7 @@ function Contenu({
             statut={libelleStatut(biens.length)}
             misAJour={dernierEcrit(biens)}
             mesures={mesuresDe(biens)}
-            note="Le site public n'est pas branché : publier enregistre un statut, pas encore une page d'annonces."
+            note={NOTE_ETAT_VITRINE}
           />
 
           {biens.length === 0 ? (

@@ -11,13 +11,14 @@ import { formatFcfa } from "@/lib/formatage";
 
 import type { ValeursFormulairePlan } from "./valeurs-formulaire-plan";
 import type { MediaAsset } from "@/schemas/media";
+import { NOTE_APERCU_VITRINE } from "@/features/copie-vitrine";
 
 /**
  * Aperçu éditorial d'un plan, pendant la saisie.
  *
  * Il montre la carte telle que la lira un visiteur — couverture, type, titre,
  * prix, mesures, traits et galerie — et l'ordre réel des images. Il ne simule
- * pas le rendu du site public : celui-ci n'est pas branché, et une maquette qui
+ * pas le rendu du site public : la vitrine lit sa propre projection de démonstration, et une maquette qui
  * prétendrait le contraire ferait valider autre chose que ce qui sera publié.
  *
  * Chaque absence est nommée : un cadre muet ferait croire à un défaut
@@ -55,17 +56,17 @@ export function ApercuPlan({ valeurs, couverture, galerie, fichier }: ApercuPlan
                 <p className="text-encre-2 text-xs font-medium">Sans couverture</p>
               </div>
             )}
-            <span className="bg-surface/95 text-encre border-ligne absolute top-2 left-2 rounded border px-1.5 py-0.5 text-[0.6875rem] font-semibold tracking-wide uppercase">
+            <span className="bg-surface/95 font-mono text-encre border-ligne absolute top-2 left-2 rounded border px-1.5 py-0.5 font-medium tracking-[0.04em] uppercase text-xs">
               {type}
             </span>
           </div>
 
           <div className="flex flex-col gap-2 p-3">
-            <p className="text-encre-3 block truncate font-mono text-[0.6875rem]">
+            <p className="text-encre-3 block truncate font-mono text-xs">
               {valeurs.reference.trim().length === 0 ? "Référence à préciser" : valeurs.reference}
             </p>
 
-            <h4 className="text-encre text-base leading-snug font-semibold tracking-tight text-balance">
+            <h4 className="text-encre text-base leading-snug font-semibold text-balance">
               {titre.length === 0 ? "Titre du plan" : titre}
             </h4>
 
@@ -118,7 +119,7 @@ export function ApercuPlan({ valeurs, couverture, galerie, fichier }: ApercuPlan
                   className="border-ligne bg-surface-2 relative aspect-square overflow-hidden rounded border"
                 >
                   <VignetteMedia media={media} />
-                  <span className="bg-surface/95 text-encre border-ligne absolute top-0.5 left-0.5 rounded border px-1 font-mono text-[0.625rem] font-semibold tabular-nums">
+                  <span className="bg-surface/95 text-encre border-ligne absolute top-0.5 left-0.5 rounded border px-1 font-mono text-xs font-semibold tabular-nums">
                     {index + 1}
                   </span>
                 </li>
@@ -133,8 +134,7 @@ export function ApercuPlan({ valeurs, couverture, galerie, fichier }: ApercuPlan
         ) : null}
 
         <p className="text-encre-3 text-xs leading-snug text-pretty">
-          Le site public n'est pas branché : cet aperçu montre la carte éditoriale, pas le rendu
-          final.
+          {NOTE_APERCU_VITRINE}
         </p>
       </div>
     </Panneau>

@@ -45,7 +45,7 @@ export function TableContenus({
   return (
     <Panneau>
       <div className="flex items-center justify-between gap-3 px-4 py-3">
-        <h2 className="text-encre text-sm font-semibold tracking-tight">Liste des contenus</h2>
+        <h2 className="text-encre text-sm font-semibold">Liste des contenus</h2>
         {capacites.creer ? (
           <Bouton
             variante="primaire"
@@ -104,7 +104,7 @@ export function TableContenus({
                   </td>
 
                   <td className="px-4 py-2.5">
-                    <span className="text-encre-2 font-mono text-[0.6875rem] font-semibold tracking-wide uppercase">
+                    <span className="text-encre-2 font-mono font-medium tracking-[0.04em] uppercase text-xs">
                       {LIBELLES_TYPE_CONTENU[contenu.type]}
                     </span>
                   </td>
@@ -166,8 +166,8 @@ function EnTete({ children, aligne }: { children: string; aligne?: "droite" }) {
       scope="col"
       className={
         aligne === "droite"
-          ? "text-encre-2 px-4 py-2 text-right text-xs font-semibold tracking-wide uppercase"
-          : "text-encre-2 px-4 py-2 text-xs font-semibold tracking-wide uppercase"
+          ? "px-4 py-2 text-right"
+          : "px-4 py-2"
       }
     >
       {children}

@@ -14,7 +14,7 @@ import { cheminAdmin } from "@/navigation/chemins";
 
 import { BadgePhaseChantier } from "./badge-phase-chantier";
 import { DialogueAvancement } from "./dialogue-avancement";
-import { BarreAvancement } from "./table-chantiers";
+import { BarreAvancement } from "./barre-avancement";
 
 import type { CapacitesChantiers } from "./capacites";
 import type { ActionsDossierChantier } from "./use-dossier-chantier";
@@ -65,12 +65,12 @@ export function FicheChantier({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="text-encre-3 text-xs font-semibold tracking-wide uppercase tabular-nums">
+              <p className="font-mono text-encre-3 text-xs font-medium tracking-[0.04em] uppercase tabular-nums">
                 {chantier.reference}
               </p>
               <BadgePhaseChantier phase={chantier.phase} />
             </div>
-            <h1 className="text-encre mt-1 text-2xl leading-tight font-semibold tracking-tight">
+            <h1 className="text-encre mt-1">
               {chantier.titre}
             </h1>
             <p className="text-encre-2 mt-1 text-sm text-pretty">
@@ -224,7 +224,7 @@ export function FicheChantier({
 function Donnee({ libelle, valeur }: { libelle: string; valeur: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-encre-3 text-xs font-medium tracking-wide uppercase">
+      <dt className="font-mono text-encre-3 text-xs font-medium tracking-[0.04em] uppercase">
         {libelle}
       </dt>
       <dd className="text-encre mt-0.5 truncate text-sm" title={valeur}>

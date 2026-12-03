@@ -93,7 +93,7 @@ export function FicheProjetArchivee({
                       className="border-ligne bg-surface-2 relative aspect-[4/3] overflow-hidden rounded-md border"
                     >
                       <VignetteMedia media={media} />
-                      <span className="bg-surface/95 text-encre border-ligne absolute top-1.5 left-1.5 rounded border px-1.5 py-0.5 font-mono text-[0.6875rem] font-semibold tabular-nums">
+                      <span className="bg-surface/95 text-encre border-ligne absolute top-1.5 left-1.5 rounded border px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                     </li>
@@ -118,7 +118,7 @@ export function FicheProjetArchivee({
                         key={contenuId}
                         className="border-ligne bg-surface flex items-start gap-2 rounded-md border px-2.5 py-2"
                       >
-                        <span className="text-encre-3 mt-0.5 shrink-0 font-mono text-[0.6875rem] tabular-nums">
+                        <span className="text-encre-3 mt-0.5 shrink-0 font-mono text-xs tabular-nums">
                           {String(index + 1).padStart(2, "0")}
                         </span>
                         <div className="min-w-0 flex-1">
@@ -202,7 +202,7 @@ export function FicheProjetArchivee({
 function Fait({ libelle, children }: { libelle: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="text-encre-3 text-[0.6875rem] font-semibold tracking-wide uppercase">
+      <dt className="font-mono text-encre-3 font-medium tracking-[0.04em] uppercase text-xs">
         {libelle}
       </dt>
       <dd className="text-encre text-sm">{children}</dd>

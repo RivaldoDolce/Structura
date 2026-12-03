@@ -73,7 +73,7 @@ function ligneAudit(id: string): LigneAuditCommerce {
   return {
     id,
     action: "COMMANDE_PAYEE",
-    acteur: "Aïssa Mballa",
+    acteur: "Samuel Talla",
     motif: null,
     avant: "EN_ATTENTE",
     apres: "PAYE",

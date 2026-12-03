@@ -75,7 +75,7 @@ export function EcranCategorieEdition() {
   if (!categorie) {
     return (
       <div className="flex max-w-5xl flex-col gap-5">
-        <h1 className="text-encre text-xl font-semibold tracking-tight">Catégorie introuvable</h1>
+        <h1 className="text-encre text-xl font-semibold">Catégorie introuvable</h1>
         <p role="alert" className="text-danger text-sm">
           Cette catégorie n'existe pas ou n'est plus atteignable dans cette section.
         </p>
@@ -117,7 +117,7 @@ export function EcranCategorieEdition() {
     <div className="flex max-w-5xl flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-encre text-xl font-semibold tracking-tight">Modifier la catégorie</h1>
+          <h1 className="text-encre text-xl font-semibold">Modifier la catégorie</h1>
           <p className="text-encre-2 text-sm leading-relaxed">
             Identité et classement au sein de sa fratrie. Pour changer de place dans l'arbre,
             revenez à l'arbre et déplacez la ligne.

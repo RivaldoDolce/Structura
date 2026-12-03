@@ -55,15 +55,15 @@ export function CarteMedia({ media, capacites, onModifier, onArchiver }: CarteMe
 
       <div className="flex flex-1 flex-col gap-2 px-3 py-2.5">
         <div className="min-w-0">
-          <h3 className="text-encre truncate text-sm font-semibold tracking-tight">{nom}</h3>
+          <h3 className="text-encre truncate text-sm font-semibold">{nom}</h3>
           {media.titre !== null ? (
-            <p className="text-encre-3 truncate font-mono text-[0.6875rem]">{media.nomFichier}</p>
+            <p className="text-encre-3 truncate font-mono text-xs">{media.nomFichier}</p>
           ) : null}
         </div>
 
         {/* Chaque mesure est sa propre valeur : un lecteur d'écran les annonce
             l'une après l'autre, au lieu d'une ligne où « · » se lit « point ». */}
-        <p className="text-encre-2 font-mono text-[0.6875rem] tabular-nums">
+        <p className="text-encre-2 font-mono text-xs tabular-nums">
           <span>{dimensionsAffichees(media)}</span>
           <span aria-hidden="true"> · </span>
           <span>{formatOctets(media.tailleOctets)}</span>
@@ -76,13 +76,13 @@ export function CarteMedia({ media, capacites, onModifier, onArchiver }: CarteMe
         ) : null}
 
         {media.pointFocalX !== null && media.pointFocalY !== null ? (
-          <p className="text-encre-3 font-mono text-[0.6875rem] tabular-nums">
+          <p className="text-encre-3 font-mono text-xs tabular-nums">
             Point focal {formatPointFocal(media.pointFocalX)} × {formatPointFocal(media.pointFocalY)}
           </p>
         ) : null}
 
         <div className="mt-auto flex items-center justify-between gap-2 pt-1">
-          <span className="text-encre-3 truncate font-mono text-[0.6875rem]">
+          <span className="text-encre-3 truncate font-mono text-xs">
             {media.dossier ?? "Racine"}
           </span>
 

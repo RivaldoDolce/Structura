@@ -61,7 +61,7 @@ export function EcranCategories() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-encre text-xl font-semibold tracking-tight">Catégories</h1>
+          <h1 className="text-encre text-xl font-semibold">Catégories</h1>
           <p className="text-encre-2 max-w-2xl text-sm leading-relaxed">
             Arbre des contenus de la section — trois niveaux au maximum. La place choisie ici est
             celle du site public.
