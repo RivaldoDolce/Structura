@@ -11,7 +11,11 @@ import {
   SqueletteFormulaire,
 } from "@/components/etat";
 import { Bouton, Panneau } from "@/components/ui";
-import { nomComplet } from "@/domaine/utilisateurs";
+import {
+  messageRefusGestion,
+  nomComplet,
+  raisonRoleNonModifiable,
+} from "@/domaine/utilisateurs";
 import { formatDate, formatDateHeure, initiales } from "@/lib/formatage";
 import { cheminAdmin } from "@/navigation/chemins";
 
@@ -73,7 +77,7 @@ function FicheUtilisateur({ utilisateurId }: { utilisateurId: string }) {
       {utilisateur ? (
         <Entete utilisateur={utilisateur} />
       ) : (
-        <h1 className="text-encre text-2xl leading-tight font-semibold tracking-tight">
+        <h1 className="text-encre">
           Utilisateur
         </h1>
       )}
@@ -100,12 +104,12 @@ function Entete({ utilisateur }: { utilisateur: UtilisateurGestion }) {
     <header className="flex flex-wrap items-center gap-4">
       <span
         aria-hidden="true"
-        className="bg-surface-2 text-encre-2 flex size-14 shrink-0 items-center justify-center rounded-full text-base font-semibold tracking-wide"
+        className="border-ligne bg-surface-2 text-encre-2 flex size-14 shrink-0 items-center justify-center rounded-xs border font-mono text-base"
       >
         {initiales(utilisateur.prenom, utilisateur.nom)}
       </span>
       <div className="min-w-0">
-        <h1 className="text-encre text-2xl leading-tight font-semibold tracking-tight">
+        <h1 className="text-encre">
           {nomComplet(utilisateur)}
         </h1>
         <p className="text-encre-2 mt-0.5 truncate text-sm">{utilisateur.email}</p>
@@ -195,7 +199,9 @@ function Contenu({
                 />
               ) : (
                 <p className="text-encre-2 p-5 text-sm leading-relaxed text-pretty">
-                  {raisonRoleNonModifiable(utilisateur, capacites, acteur)}
+                  {messageRefusGestion(
+                    raisonRoleNonModifiable(acteur, utilisateur, capacites.gererRoles) ?? "HORS_PORTEE"
+                  )}
                 </p>
               )}
             </Panneau>
@@ -264,21 +270,4 @@ function Ligne({ libelle, children }: { libelle: string; children: ReactNode }) 
       <dd className="text-encre text-right text-sm font-medium">{children}</dd>
     </div>
   );
-}
-
-function raisonRoleNonModifiable(
-  utilisateur: UtilisateurGestion,
-  capacites: CapacitesUtilisateurs,
-  acteur: ActeurUtilisateurs
-): string {
-  if (!capacites.gererRoles) {
-    return "Votre rôle ne permet pas d’attribuer un rôle. Seul un super administrateur peut modifier les privilèges d’un compte.";
-  }
-  if (utilisateur.id === acteur.id) {
-    return "Vous ne pouvez pas changer votre propre rôle : une session ne doit pas élever ses propres privilèges.";
-  }
-  if (utilisateur.statut === "REVOQUE") {
-    return "Ce compte est révoqué. Réactivez-le avant de changer son rôle.";
-  }
-  return "Ce compte est de niveau égal ou supérieur au vôtre. Seule une autorité supérieure peut changer son rôle.";
 }

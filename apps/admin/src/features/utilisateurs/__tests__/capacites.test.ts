@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { UTILISATEURS_DEMO } from "@/fixtures/utilisateurs";
-import { UTILISATEUR_DEMO } from "@/fixtures/session";
+import { PAIR_SUPER_ADMIN, UTILISATEUR_DEMO } from "@/fixtures/session";
 
 import { capacitesUtilisateurs } from "../capacites";
 
@@ -17,7 +17,6 @@ function parRole(role: string): UtilisateurGestion {
   return trouve;
 }
 
-const nadine = parRole("SUPER_ADMIN");
 const claude = parRole("ADMIN");
 const sylvia = UTILISATEURS_DEMO.find((utilisateur) => utilisateur.nom === "Ewane")!;
 const georges = UTILISATEURS_DEMO.find((utilisateur) => utilisateur.statut === "REVOQUE")!;
@@ -67,7 +66,9 @@ describe("capacitesUtilisateurs", () => {
       "ADMIN",
     ]);
     expect(capacites.peutChangerRole(claude)).toBe(true);
-    expect(capacites.peutChangerRole(nadine)).toBe(false);
+    // Un second sommet (jamais dans l'annuaire, toujours dans la règle) : même
+    // rang, donc aucune prise.
+    expect(capacites.peutChangerRole(PAIR_SUPER_ADMIN)).toBe(false);
     expect(capacites.peutChangerRole(UTILISATEURS_DEMO[0]!)).toBe(false);
   });
 

@@ -61,6 +61,9 @@ describe("EcranUtilisateurs", () => {
 
     const lignes = screen.getAllByRole("row");
     expect(lignes).toHaveLength(9);
+    // Tri par autorité puis par nom : sous une session administrateur, Samuel
+    // (le sommet de l'annuaire) est ramené au rang de la session et Nadine ouvre la
+    // liste des administrateurs.
     expect(lignes[1]).toHaveTextContent("Nadine Fotso");
 
     const mesures = within(screen.getByRole("group", { name: "Mesures" }));

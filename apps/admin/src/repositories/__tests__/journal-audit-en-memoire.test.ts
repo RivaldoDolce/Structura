@@ -9,7 +9,7 @@ import type { ActeurAudit } from "@/domaine/activite";
 const ACTEUR: ActeurAudit = {
   id: "3f1a2b7c-9d4e-4f60-8a1b-2c3d4e5f6a7b",
   role: "ADMIN",
-  nom: "Aïssa Mballa",
+  nom: "Samuel Talla",
 };
 
 describe("JournalAuditEnMemoire", () => {

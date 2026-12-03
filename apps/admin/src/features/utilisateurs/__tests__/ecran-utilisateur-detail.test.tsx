@@ -11,6 +11,7 @@ import { MockAdminRepository } from "@/repositories/mock-admin-repository";
 import { EcranUtilisateurDetail } from "../ecran-utilisateur-detail";
 
 import type { RoleKey } from "@contracts/roles";
+import type { SessionAdmin } from "@/schemas/admin";
 import type { AdminRepository } from "@/repositories/admin-repository";
 
 const SYLVIA = "b1c2d3e4-5555-4a5b-8c9d-000000000005";
@@ -21,11 +22,12 @@ const NADINE = "b1c2d3e4-1111-4a5b-8c9d-000000000001";
 function afficher(
   id: string,
   role: RoleKey = "ADMIN",
-  depot: AdminRepository = new MockAdminRepository({ role })
+  depot: AdminRepository = new MockAdminRepository({ role }),
+  session = sessionPourRole(role)
 ) {
   return render(
     <FournisseurDepot depot={depot}>
-      <FournisseurSession session={sessionPourRole(role)}>
+      <FournisseurSession session={session}>
         <MemoryRouter initialEntries={[`/admin/systeme/utilisateurs/${id}`]}>
           <Routes>
             <Route
@@ -96,9 +98,9 @@ describe("EcranUtilisateurDetail", () => {
   it("explique qu'on ne change pas son propre rôle", async () => {
     afficher(UTILISATEUR_DEMO.id, "SUPER_ADMIN");
 
-    await screen.findByRole("heading", { level: 1, name: "Aïssa Mballa" });
+    await screen.findByRole("heading", { level: 1, name: "Samuel Talla" });
     expect(
-      screen.getByText(/Vous ne pouvez pas changer votre propre rôle/)
+      screen.getByText(/ni changer votre propre rôle/)
     ).toBeVisible();
     expect(screen.getByRole("button", { name: "Enregistrer l’identité" })).toBeVisible();
   });
@@ -201,12 +203,39 @@ describe("EcranUtilisateurDetail", () => {
     expect(await screen.findByText("Permission insuffisante")).toBeVisible();
   });
 
-  it("n'offre aucun rôle sur un compte de niveau supérieur", async () => {
-    afficher(NADINE, "SUPER_ADMIN");
+  it("n'offre aucun rôle sur un compte de rang égal", async () => {
+    // Nadine Fotso est administratrice comme l'acteur : lecture possible,
+    // écriture refusée — mais la raison invoquée est d'abord l'absence de
+    // `users.manageRoles`, qui prime sur la hiérarchie.
+    afficher(NADINE, "ADMIN");
 
     await screen.findByRole("heading", { level: 1, name: "Nadine Fotso" });
-    expect(
-      screen.getByText(/niveau égal ou supérieur/)
-    ).toBeVisible();
+    expect(screen.getByText(/Votre rôle ne permet pas d’attribuer un rôle/)).toBeVisible();
+  });
+
+  it("n'offre aucun rôle sur le sommet de la hiérarchie", async () => {
+    // Samuel Talla est l'unique super administrateur : même un pair de même
+    // niveau ne peut pas le déclasse — la hiérarchie est strictement
+    // descendante, sinon deux comptes pourraient s'effacer l'un l'autre.
+    const pair: SessionAdmin = {
+      ...sessionPourRole("SUPER_ADMIN"),
+      utilisateur: {
+        ...UTILISATEUR_DEMO,
+        id: CLAUDE,
+        prenom: "Claude",
+        nom: "Ndzana",
+        role: "SUPER_ADMIN",
+      },
+    };
+
+    afficher(
+      UTILISATEUR_DEMO.id,
+      "SUPER_ADMIN",
+      new MockAdminRepository({ role: "SUPER_ADMIN" }),
+      pair
+    );
+
+    await screen.findByRole("heading", { level: 1, name: "Samuel Talla" });
+    expect(screen.getByText(/niveau égal ou supérieur/)).toBeVisible();
   });
 });

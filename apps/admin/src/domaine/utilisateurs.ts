@@ -78,6 +78,7 @@ export interface ActeurUtilisateurs {
 
 export type RaisonRefusGestion =
   | "SOI_MEME"
+  | "GESTION_ROLES_INTERDITE"
   | "HORS_PORTEE"
   | "ROLE_NON_ATTRIBUABLE"
   | "COMPTE_REVOQUE"
@@ -85,6 +86,8 @@ export type RaisonRefusGestion =
   | "DEJA_ACTIF";
 
 export const MESSAGES_REFUS_GESTION: Record<RaisonRefusGestion, string> = {
+  GESTION_ROLES_INTERDITE:
+    "Votre rôle ne permet pas d’attribuer un rôle. Seul un super administrateur peut modifier les privilèges d’un compte.",
   SOI_MEME:
     "Vous ne pouvez ni changer votre propre rôle ni révoquer votre propre compte depuis cet écran.",
   HORS_PORTEE:
@@ -198,7 +201,7 @@ export function verifierReactivation(
 
 /**
  * Recherche insensible à la casse et aux accents : « Aissa » doit trouver
- * « Aïssa ». Le terme vide ne filtre rien.
+ * « Samuel ». Le terme vide ne filtre rien.
  */
 export function filtrerUtilisateurs(
   utilisateurs: readonly UtilisateurGestion[],
@@ -284,4 +287,31 @@ function normaliserRecherche(valeur: string): string {
     .replace(/[\u0300-\u036f]/g, "")
     .trim()
     .toLocaleLowerCase("fr");
+}
+
+/**
+ * Pourquoi le rôle d'un compte n'est pas modifiable par cet acteur.
+ *
+ * La décision et son message sont centralisés ici : les recopier dans l'écran
+ * ferait diverger la règle de ce que l'opérateur lit. `null` signifie que le
+ * changement est ouvert.
+ */
+export function raisonRoleNonModifiable(
+  acteur: ActeurUtilisateurs,
+  cible: Pick<UtilisateurGestion, "id" | "role" | "statut">,
+  gestionRoles: boolean
+): RaisonRefusGestion | null {
+  if (!gestionRoles) {
+    return "GESTION_ROLES_INTERDITE";
+  }
+  if (acteur.id === cible.id) {
+    return "SOI_MEME";
+  }
+  if (!peutAgirSur(acteur, cible)) {
+    return "HORS_PORTEE";
+  }
+  if (cible.statut === "REVOQUE") {
+    return "COMPTE_REVOQUE";
+  }
+  return null;
 }

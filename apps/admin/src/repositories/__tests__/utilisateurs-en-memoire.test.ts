@@ -17,8 +17,10 @@ const IDS = {
   georges: "b1c2d3e4-7777-4a5b-8c9d-000000000007",
 } as const;
 
+// La session de la plateforme est Samuel Talla, super administrateur : c'est le
+// cas nominal. Les cas de restriction nomment explicitement un rôle plus bas.
 function magasin(
-  role: RoleKey = "ADMIN",
+  role: RoleKey = "SUPER_ADMIN",
   source: readonly UtilisateurGestion[] = UTILISATEURS_DEMO
 ): UtilisateursEnMemoire {
   return new UtilisateursEnMemoire(source, { id: UTILISATEUR_DEMO.id, role });
@@ -69,18 +71,18 @@ describe("UtilisateursEnMemoire", () => {
 
   it("autorise l'édition de sa propre identité", async () => {
     const modifie = await depot.modifierIdentite(UTILISATEUR_DEMO.id, {
-      prenom: "Aïssa",
-      nom: "Mballa Ebodé",
+      prenom: "Samuel",
+      nom: "Talla Ebodé",
       telephone: null,
       pays: "Cameroun",
     });
 
-    expect(modifie.nom).toBe("Mballa Ebodé");
+    expect(modifie.nom).toBe("Talla Ebodé");
   });
 
   it("refuse l'édition d'un compte de même rang", async () => {
     await expect(
-      depot.modifierIdentite(IDS.claude, {
+      magasin("ADMIN").modifierIdentite(IDS.claude, {
         prenom: "Claude",
         nom: "Ndzana",
         telephone: null,
@@ -111,17 +113,19 @@ describe("UtilisateursEnMemoire", () => {
   it("refuse l'attribution d'un rôle hors hiérarchie", async () => {
     const superAdmin = magasin("SUPER_ADMIN");
 
+    // Le sommet ne s'attribue pas depuis l'interface…
     await expect(
       superAdmin.changerRole(IDS.sylvia, { role: "SUPER_ADMIN" })
     ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    // … et le seul super administrateur ne se déclasse pas lui-même.
     await expect(
-      superAdmin.changerRole(IDS.nadine, { role: "ADMIN" })
+      superAdmin.changerRole(UTILISATEUR_DEMO.id, { role: "ADMIN" })
     ).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
   it("refuse un changement de rôle à un administrateur sans users.manageRoles", async () => {
     await expect(
-      depot.changerRole(IDS.sylvia, { role: "CHEF_DE_PROJET" })
+      magasin("ADMIN").changerRole(IDS.sylvia, { role: "CHEF_DE_PROJET" })
     ).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 

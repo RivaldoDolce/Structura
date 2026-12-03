@@ -1,18 +1,21 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { UTILISATEURS_DEMO } from "@/fixtures/utilisateurs";
+import { UTILISATEUR_DEMO } from "@/fixtures/session";
 import { UtilisateursEnMemoire } from "../utilisateurs-en-memoire";
 
 import type { EntreeAudit } from "@/schemas/activite";
 
-const NADINE = UTILISATEURS_DEMO.find((utilisateur) => utilisateur.prenom === "Nadine")!;
+// Samuel Talla est l'unique super administrateur : la seule écriture refusée sur le
+// sommet, c'est celle du sommet sur lui-même — une session ne s'efface pas.
+const SOMMET = UTILISATEURS_DEMO.find((utilisateur) => utilisateur.role ==='SUPER_ADMIN')!;
 const CLAUDE = UTILISATEURS_DEMO.find((utilisateur) => utilisateur.prenom === "Claude")!;
 const BORIS = UTILISATEURS_DEMO.find((utilisateur) => utilisateur.prenom === "Boris")!;
 
 function magasin(journal: (entree: EntreeAudit) => void = () => undefined) {
   return new UtilisateursEnMemoire(
     UTILISATEURS_DEMO,
-    { id: NADINE.id, role: "SUPER_ADMIN" },
+    { id: UTILISATEUR_DEMO.id, role: "SUPER_ADMIN" },
     journal
   );
 }
@@ -69,14 +72,14 @@ describe("audit des mutations d'utilisateurs", () => {
     const annuaire = magasin(journal);
 
     await expect(
-      annuaire.changerRole(NADINE.id, { role: "ADMIN" })
+      annuaire.changerRole(SOMMET.id, { role: "ADMIN" })
     ).rejects.toMatchObject({ code: "FORBIDDEN" });
     expect(journal).not.toHaveBeenCalled();
   });
 
   it("fonctionne sans callback, comme avant l'audit", async () => {
     const annuaire = new UtilisateursEnMemoire(UTILISATEURS_DEMO, {
-      id: NADINE.id,
+      id: UTILISATEUR_DEMO.id,
       role: "SUPER_ADMIN",
     });
     await expect(annuaire.revoquer(BORIS.id)).resolves.toMatchObject({

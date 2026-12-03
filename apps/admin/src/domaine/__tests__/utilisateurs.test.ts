@@ -30,8 +30,8 @@ function utilisateur(partiel: Partial<UtilisateurGestion> = {}): UtilisateurGest
 
 describe("domaine des utilisateurs", () => {
   it("compose le nom d'usage sans espace superflu", () => {
-    expect(nomComplet({ prenom: "Aïssa", nom: "Mballa" })).toBe("Aïssa Mballa");
-    expect(nomComplet({ prenom: null, nom: "Mballa" })).toBe("Mballa");
+    expect(nomComplet({ prenom: "Samuel", nom: "Talla" })).toBe("Samuel Talla");
+    expect(nomComplet({ prenom: null, nom: "Talla" })).toBe("Talla");
   });
 
   it("compacte un numéro et tolère les séparateurs de lecture", () => {
@@ -123,9 +123,9 @@ describe("domaine des utilisateurs", () => {
 
     const accent = filtrerUtilisateurs(UTILISATEURS_DEMO, {
       ...FILTRES_UTILISATEURS_VIDES,
-      recherche: "aissa",
+      recherche: "samuel",
     });
-    expect(accent.map((u) => u.prenom)).toEqual(["Aïssa"]);
+    expect(accent.map((u) => u.prenom)).toEqual(["Samuel"]);
 
     const courriel = filtrerUtilisateurs(UTILISATEURS_DEMO, {
       ...FILTRES_UTILISATEURS_VIDES,

@@ -26,7 +26,11 @@ export interface CapacitesUtilisateurs {
   gererRoles: boolean;
   rolesAttribuables: readonly RoleKey[];
   peutModifierIdentite: (cible: UtilisateurGestion) => boolean;
-  peutChangerRole: (cible: UtilisateurGestion) => boolean;
+  /**
+   * Le type ne demande que ce que la règle lit : un compte de test hors
+   * annuaire peut donc être interrogé, ce qui est utile au sommet unique.
+   */
+  peutChangerRole: (cible: Pick<UtilisateurGestion, "id" | "role" | "statut">) => boolean;
   peutRevoquer: (cible: UtilisateurGestion) => boolean;
   peutReactiver: (cible: UtilisateurGestion) => boolean;
 }

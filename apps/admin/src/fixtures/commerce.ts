@@ -48,7 +48,7 @@ function audit(
   return {
     id,
     action,
-    acteur: "Aïssa Mballa",
+    acteur: "Samuel Talla",
     motif,
     avant,
     apres,

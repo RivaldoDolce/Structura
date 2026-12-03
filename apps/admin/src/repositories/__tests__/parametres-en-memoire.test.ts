@@ -9,7 +9,7 @@ import type { SaisieParametres } from "@/schemas/parametres";
 const ACTEUR: ActeurAudit = {
   id: "3f1a2b7c-9d4e-4f60-8a1b-2c3d4e5f6a7b",
   role: "ADMIN",
-  nom: "Aïssa Mballa",
+  nom: "Samuel Talla",
 };
 
 function saisieDemo(): SaisieParametres {
@@ -47,7 +47,7 @@ describe("ParametresEnMemoire", () => {
     const resultat = await magasin.enregistrer(saisie);
     expect(resultat.exploitation.delaiReponseHeures).toBe(48);
     expect(resultat.misAJourLe).toBe("2026-11-28T04:00:00.000Z");
-    expect(resultat.modifiePar).toBe("Aïssa Mballa");
+    expect(resultat.modifiePar).toBe("Samuel Talla");
   });
 
   it("refuse une saisie invalide sans rien écrire", async () => {

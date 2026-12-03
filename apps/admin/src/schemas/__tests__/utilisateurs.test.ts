@@ -56,8 +56,8 @@ describe("schémas des utilisateurs", () => {
 
   it("accepte la saisie d'identité avec séparateurs de téléphone", () => {
     const valide = schemaSaisieIdentite.safeParse({
-      prenom: "  Aïssa ",
-      nom: "  Mballa ",
+      prenom: "  Samuel ",
+      nom: "  Talla ",
       telephone: "+237 6 99 12 34 56",
       pays: "Cameroun",
     });
@@ -77,8 +77,8 @@ describe("schémas des utilisateurs", () => {
 
     expect(
       schemaSaisieIdentite.safeParse({
-        prenom: "Aïssa",
-        nom: "Mballa",
+        prenom: "Samuel",
+        nom: "Talla",
         telephone: "1234567",
         pays: "Cameroun",
       }).success

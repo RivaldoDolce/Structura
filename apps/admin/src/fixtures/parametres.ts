@@ -30,5 +30,5 @@ export const PARAMETRES_DEMO: ParametresPlateforme = {
   // Même instant et même auteure que l'écriture SETTING_CHANGE du journal :
   // la démonstration ne raconte pas deux histoires différentes.
   misAJourLe: "2026-11-28T01:45:00.000Z",
-  modifiePar: "Aïssa Mballa",
+  modifiePar: "Samuel Talla",
 };

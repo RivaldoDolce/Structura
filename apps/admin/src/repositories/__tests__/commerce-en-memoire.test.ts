@@ -6,7 +6,7 @@ import { CommerceEnMemoire } from "../commerce-en-memoire";
 
 import type { Commande, Paiement } from "@/schemas/commerce";
 
-const ACTEUR = "Aïssa Mballa";
+const ACTEUR = "Samuel Talla";
 
 function magasin(
   commandes: readonly Commande[] = COMMANDES_DEMO,

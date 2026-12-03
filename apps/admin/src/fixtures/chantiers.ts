@@ -290,7 +290,7 @@ export const JOURNAL_CHANTIERS_DEMO: readonly EntreeJournal[] = [
     titre: "Semelles nord coulées",
     contenu: "Coulage terminé et contrôle de niveau effectué.",
     publieLe: "2026-10-12T16:00:00.000Z",
-    publiePar: "Aïssa Mballa",
+    publiePar: "Samuel Talla",
   },
   {
     id: "e2c3d4e5-0002-4f60-8b12-000000000002",
@@ -298,7 +298,7 @@ export const JOURNAL_CHANTIERS_DEMO: readonly EntreeJournal[] = [
     titre: "Attente du fer à béton",
     contenu: "Livraison annoncée pour le 22 octobre.",
     publieLe: "2026-10-18T10:00:00.000Z",
-    publiePar: "Aïssa Mballa",
+    publiePar: "Samuel Talla",
   },
   {
     id: "e2c3d4e5-0003-4f60-8b12-000000000003",
@@ -306,7 +306,7 @@ export const JOURNAL_CHANTIERS_DEMO: readonly EntreeJournal[] = [
     titre: "Élévation en cours",
     contenu: "Le rez-de-chaussée est monté sur la moitié du périmètre.",
     publieLe: "2026-10-19T14:00:00.000Z",
-    publiePar: "Aïssa Mballa",
+    publiePar: "Samuel Talla",
   },
   {
     id: "e2c3d4e5-0004-4f60-8b12-000000000004",
@@ -314,7 +314,7 @@ export const JOURNAL_CHANTIERS_DEMO: readonly EntreeJournal[] = [
     titre: "Menuiseries posées",
     contenu: "Contrôle d’étanchéité prévu avant peinture.",
     publieLe: "2026-10-02T16:00:00.000Z",
-    publiePar: "Aïssa Mballa",
+    publiePar: "Samuel Talla",
   },
   {
     id: "e2c3d4e5-0005-4f60-8b12-000000000005",
@@ -322,7 +322,7 @@ export const JOURNAL_CHANTIERS_DEMO: readonly EntreeJournal[] = [
     titre: "Chantier livré",
     contenu: "PV de réception signé par le client.",
     publieLe: "2026-10-15T17:00:00.000Z",
-    publiePar: "Aïssa Mballa",
+    publiePar: "Samuel Talla",
   },
 ];
 

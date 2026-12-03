@@ -26,7 +26,7 @@ import type {
   Tache,
 } from "@/schemas/chantier";
 
-const ACTEUR = "Aïssa Mballa";
+const ACTEUR = "Samuel Talla";
 
 function source(overrides: {
   chantiers?: readonly Chantier[];

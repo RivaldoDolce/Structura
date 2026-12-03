@@ -20,7 +20,7 @@ export function TableUtilisateurs({ utilisateurs, total }: TableUtilisateursProp
   return (
     <Panneau>
       <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3">
-        <h2 className="text-encre text-sm font-semibold tracking-tight">
+        <h2 className="text-encre text-sm font-semibold">
           Liste des comptes
         </h2>
         <p className="text-encre-2 text-xs tabular-nums">
@@ -55,7 +55,7 @@ export function TableUtilisateurs({ utilisateurs, total }: TableUtilisateursProp
                     <div className="flex items-center gap-3">
                       <span
                         aria-hidden="true"
-                        className="bg-surface-2 text-encre-2 flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold tracking-wide"
+                        className="border-ligne bg-surface-2 text-encre-2 flex size-9 shrink-0 items-center justify-center rounded-xs border font-mono text-xs"
                       >
                         {initiales(utilisateur.prenom, utilisateur.nom)}
                       </span>
@@ -106,7 +106,7 @@ function EnTete({
     <th
       scope="col"
       className={[
-        "text-encre-3 px-4 py-2 text-[0.6875rem] font-semibold tracking-wide uppercase",
+        "px-4 py-2",
         aligne === "droite" ? "text-right" : "",
       ]
         .filter(Boolean)

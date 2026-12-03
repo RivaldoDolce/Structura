@@ -3,9 +3,12 @@
  *
  * Les dates racontent une histoire plausible : un compte d'amorçage, deux
  * administrateurs, deux chefs de projet, des clients dont un invité et un
- * révoqué. Le compte de session (Aïssa) est présent pour que l'écran puisse
- * toujours désigner l'acteur courant ; le dépôt aligne son rôle sur la
- * session.
+ * révoqué. Samuel Talla est le **seul** super administrateur de la plateforme —
+ * c'est aussi le compte de session : l'opérateur qui ouvre le back-office voit
+ * donc l'intégralité des actions disponibles.
+ *
+ * `SUPER_ADMIN` ne se propose jamais dans l'interface (voir
+ * `domaine/utilisateurs.ts`) : il ne se transmet pas par un menu déroulant.
  */
 
 import { UTILISATEUR_DEMO } from "./session";
@@ -20,7 +23,7 @@ export const UTILISATEURS_DEMO: readonly UtilisateurGestion[] = [
     email: UTILISATEUR_DEMO.email,
     telephone: "+237699123456",
     pays: "Cameroun",
-    role: "ADMIN",
+    role: "SUPER_ADMIN",
     statut: "ACTIF",
     emailVerifieLe: "2025-11-04T09:20:00.000Z",
     derniereConnexion: UTILISATEUR_DEMO.derniereConnexion,
@@ -33,9 +36,10 @@ export const UTILISATEURS_DEMO: readonly UtilisateurGestion[] = [
     prenom: "Nadine",
     nom: "Fotso",
     email: "nadine.fotso@structura.cm",
+    // Redescendue administratrice : le sommet de la hiérarchie reste unique.
     telephone: "+237655001122",
     pays: "Cameroun",
-    role: "SUPER_ADMIN",
+    role: "ADMIN",
     statut: "ACTIF",
     emailVerifieLe: "2025-09-15T10:00:00.000Z",
     derniereConnexion: "2026-09-27T16:45:00.000Z",
