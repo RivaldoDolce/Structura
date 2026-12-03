@@ -28,40 +28,77 @@ interface PaireControlee {
 }
 
 const PAIRES: PaireControlee[] = [
-  // Texte courant
-  { avant: "--couleur-encre", arriere: "--couleur-surface", seuil: 4.5, famille: "texte" },
-  { avant: "--couleur-encre", arriere: "--couleur-page", seuil: 4.5, famille: "texte" },
-  { avant: "--couleur-encre", arriere: "--couleur-surface-2", seuil: 4.5, famille: "texte" },
-  { avant: "--couleur-encre-2", arriere: "--couleur-surface", seuil: 4.5, famille: "texte" },
-  { avant: "--couleur-encre-2", arriere: "--couleur-page", seuil: 4.5, famille: "texte" },
-  { avant: "--couleur-encre-2", arriere: "--couleur-surface-2", seuil: 4.5, famille: "texte" },
-  { avant: "--couleur-encre-3", arriere: "--couleur-surface", seuil: 4.5, famille: "texte" },
-  { avant: "--couleur-encre-3", arriere: "--couleur-page", seuil: 4.5, famille: "texte" },
-  { avant: "--couleur-encre-3", arriere: "--couleur-surface-2", seuil: 4.5, famille: "texte" },
-  { avant: "--couleur-accent-encre", arriere: "--couleur-accent", seuil: 4.5, famille: "texte" },
+  // Texte courant, sur les quatre crans de surface
+  ...(["--couleur-encre", "--couleur-encre-2", "--couleur-encre-3"] as const).flatMap((avant) =>
+    (
+      ["--couleur-surface", "--couleur-surface-2", "--couleur-surface-3", "--couleur-page"] as const
+    ).map((arriere) => ({
+      avant,
+      arriere,
+      seuil: 4.5,
+      famille: "texte" as const,
+    })),
+  ),
+  // Signal de marque : liens, icônes actives, statuts écrits en accent.
+  { avant: "--couleur-accent", arriere: "--couleur-surface", seuil: 4.5, famille: "texte" },
+  { avant: "--couleur-accent", arriere: "--couleur-surface-2", seuil: 4.5, famille: "texte" },
+  { avant: "--couleur-accent", arriere: "--couleur-page", seuil: 4.5, famille: "texte" },
   {
-    avant: "--couleur-accent-encre",
-    arriere: "--couleur-accent-survol",
+    avant: "--couleur-accent-survol",
+    arriere: "--couleur-surface",
     seuil: 4.5,
     famille: "texte",
   },
-  { avant: "--couleur-accent-encre", arriere: "--couleur-danger", seuil: 4.5, famille: "texte" },
-  { avant: "--couleur-accent-encre", arriere: "--couleur-succes", seuil: 4.5, famille: "texte" },
-  // Texte de marque et de statut, sur chaque fond possible
-  { avant: "--couleur-accent", arriere: "--couleur-surface", seuil: 4.5, famille: "texte" },
-  { avant: "--couleur-accent", arriere: "--couleur-surface-2", seuil: 4.5, famille: "texte" },
+  {
+    avant: "--couleur-accent-survol",
+    arriere: "--couleur-surface-2",
+    seuil: 4.5,
+    famille: "texte",
+  },
+  // Textes de statut
+  { avant: "--couleur-succes", arriere: "--couleur-surface", seuil: 4.5, famille: "texte" },
   { avant: "--couleur-succes", arriere: "--couleur-surface-2", seuil: 4.5, famille: "texte" },
+  { avant: "--couleur-attention", arriere: "--couleur-surface", seuil: 4.5, famille: "texte" },
   { avant: "--couleur-attention", arriere: "--couleur-surface-2", seuil: 4.5, famille: "texte" },
+  { avant: "--couleur-danger", arriere: "--couleur-surface", seuil: 4.5, famille: "texte" },
   { avant: "--couleur-danger", arriere: "--couleur-surface-2", seuil: 4.5, famille: "texte" },
-  // Graphiques : bordures de composants et anneau de focus
+  // Encre des surfaces pleines : bouton latérite, bouton danger, au survol
+  {
+    avant: "--couleur-accent-encre",
+    arriere: "--couleur-accent-fond",
+    seuil: 4.5,
+    famille: "texte",
+  },
+  {
+    avant: "--couleur-accent-encre",
+    arriere: "--couleur-accent-fond-survol",
+    seuil: 4.5,
+    famille: "texte",
+  },
+  { avant: "--couleur-accent-encre", arriere: "--couleur-danger-fond", seuil: 4.5, famille: "texte" },
+  // Graphiques : bordures de composants, anneau de focus, barre de mesure
   { avant: "--couleur-bordure", arriere: "--couleur-surface", seuil: 3, famille: "graphique" },
   { avant: "--couleur-bordure", arriere: "--couleur-page", seuil: 3, famille: "graphique" },
   { avant: "--couleur-bordure", arriere: "--couleur-surface-2", seuil: 3, famille: "graphique" },
   { avant: "--couleur-focus", arriere: "--couleur-surface", seuil: 3, famille: "graphique" },
   { avant: "--couleur-focus", arriere: "--couleur-page", seuil: 3, famille: "graphique" },
+  {
+    avant: "--couleur-accent-fond",
+    arriere: "--couleur-surface",
+    seuil: 3,
+    famille: "graphique",
+  },
+  { avant: "--couleur-accent-fond", arriere: "--couleur-page", seuil: 3, famille: "graphique" },
   // Séparations : visibles sans être présomptueuses
   { avant: "--couleur-ligne", arriere: "--couleur-surface", seuil: 1.25, famille: "separation" },
   { avant: "--couleur-ligne", arriere: "--couleur-page", seuil: 1.25, famille: "separation" },
+  // Un champ doit se détacher de la carte qui le contient
+  {
+    avant: "--couleur-surface-3",
+    arriere: "--couleur-surface",
+    seuil: 1.25,
+    famille: "separation",
+  },
 ];
 
 /** Extrait les paires `variable: valeur;` d'un bloc de déclaration CSS. */

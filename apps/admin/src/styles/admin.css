@@ -1,28 +1,46 @@
 /**
- * Feuille de style du back-office — v3 « console aurora ».
+ * Feuille de style du back-office — v4 « atelier ».
+ *
+ * Identité : celle du site Structura (logo vectoriel, Space Grotesk / Inter /
+ * IBM Plex Mono, latérite comme seul accent) mais adaptée au poste de travail.
+ * La charte publique est une charte de vitrine ; un back-office se porte huit
+ * heures par jour, sur 1 280 px, avec des tableaux de 12 colonnes. D'où trois
+ * écarts assumés :
+ *
+ * — la rampe de surfaces est la bleue nuit de la charte, désaturée et étendue
+ *   à cinq crans pour que « carte posée sur le fond » et « champ enfoncé dans
+ *   la carte » restent lisibles sans ombre ;
+ * — l'accent latérite est décliné en deux valeurs mesurées : une pour la
+ *   matière (Bouton, barre de progression, liseré), une pour le signal (lien,
+ *   icône active, focus) — la première n'atteint 4,5:1 qu'avec de l'encre
+ *   blanche, la seconde tient 4,5:1 sur les trois surfaces ;
+ * — pas d'aurore, pas de halo, pas de lueur, pas de projecteur qui suit la
+ *   souris, pas de balayage infini : la profondeur vient du filet à 1 px et de
+ *   l'écart entre deux surfaces, comme sur une planche cotée.
  *
  * Organisation en deux couches, plus une couche de composition :
  * — `--couleur-*` : la palette de chaque thème, écrite ici et nulle part
- *   ailleurs. `styles/__tests__/contraste.test.ts` la relit pour garantir
- *   le seuil AA dans les deux thèmes ;
+ *   ailleurs. `styles/__tests__/contraste.test.ts` la relit et garantit le
+ *   seuil AA dans les deux thèmes ;
  * — `@theme inline` : le pont vers les utilitaires Tailwind (`bg-surface`,
  *   `text-encre`, `border-ligne`). C'est la seule couche qu'un composant
  *   connaît : un hex écrit dans un composant casse le thème sans prévenir.
  *
- * Aucune valeur magique côté composant : rayons, espacements, ombres et
+ * Aucune valeur magique côté composant : rayons, espacements, élévations et
  * durées d'animation viennent tous d'ici.
  */
 
 @import "tailwindcss";
 
 /**
- * Polices auto-hébergées, sous-conset latin uniquement.
+ * Polices auto-hébergées, sous-ensemble latin.
  *
- * Les paquets Fontsource déclarent sept sous-ensembles (latin, cyrillique,
- * grec…) ; un back-office francophone n'en utilise qu'un. Déclarer nous-mêmes
- * les deux `@font-face` évite d'embarquer dans le bundle des fichiers que
- * personne ne demandera jamais — et garde les polices sur notre propre
- * domaine, sans appel tiers à un CDN de Google.
+ * Les trois familles sont celles de la marque : Inter porte l'interface,
+ * Space Grotesk les titres et les chiffres, IBM Plex Mono les références et les
+ * cotes. Le kit fourni par le client livre les sources ; les déclarer nous-mêmes
+ * évite d'embarquer sept sous-ensembles inutilisés et garde les polices sur
+ * notre domaine — un back-office Tauri doit fonctionner sans réseau au
+ * démarrage, donc sans appel à un CDN.
  */
 @font-face {
   font-family: "Inter Variable";
@@ -34,41 +52,81 @@
 }
 
 @font-face {
-  font-family: "JetBrains Mono Variable";
+  font-family: "Space Grotesk";
   font-style: normal;
   font-display: swap;
-  font-weight: 100 800;
-  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2")
-    format("woff2-variations");
+  font-weight: 400;
+  src: url("./fonts/SpaceGrotesk-Regular.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("./fonts/SpaceGrotesk-SemiBold.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("./fonts/IBMPlexMono-Regular.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("./fonts/IBMPlexMono-Medium.ttf") format("truetype");
 }
 
 @theme {
-  /* Typographie : deux familles à rôle nommé, celles du site public (§44).
-     Inter porte tout le texte de l'interface ; JetBrains Mono ne sert qu'à
-     la signature « cartouche technique » et aux identifiants. */
+  /* Typographie : trois familles à rôle nommé, celles du site public.
+     `font-display` (Space Grotesk) est un utilitaire Tailwind issu de ce jeton —
+     le nom de la clé n'a rien à voir avec la propriété CSS `font-display`. */
   --font-sans:
     "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     sans-serif;
-  --font-mono:
-    "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-display: "Space Grotesk", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
-  /* Rayons v3 : 10 / 12 / 18 px. La refonte donne de l'air : un contrôle
-     reste précis (10), une carte respire (18), une modale s'ouvre franchement
-     (20, via rounded-[20px] des dialogues). Un écran aéré n'est pas un écran
-     lent : les rayons adoucissent la densité sans la réduire. */
-  --radius-sm: 10px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
+  /* Échelle de corps : 13 px de base. Une console de gestion se lit à
+     60 cm, pas à 30 : descendre sous 13 px ne fait que multiplier les retours
+     ligne, monter à 16 px fait tenir 4 colonnes de moins. */
+  /* Échelle bornée : 13 px au plus bas, 28 px au plus haut d'un écran de
+     travail, et aucun cran entre les deux sans raison. Un nom employé sans
+     jeton correspondant est ignoré en silence par Tailwind — la classe ne
+     produit aucune règle et le texte garde la taille héritée. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.15rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.375rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.5rem;
+  --text-mesure: 1.75rem; /* 28px — la valeur d'une tuile de mesure */
+  --text-mesure--line-height: 2.25rem;
 
-  /* Élévation : déléguée aux jetons de thème. Le relief naît de la lumière
-     au-dessus des surfaces, jamais d'un empilement de bordures sombres. */
-  --shadow-panneau: var(--elevation-repos);
-  --shadow-survol: var(--elevation-haut);
+  /* Rayons : la charte fixe 4 px au maximum. Les angles vifs sont la
+     deuxieme signature de la marque, après la latérite. */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
 
-  /* Mouvement : trois durées suffisent à un outil de travail. */
-  --duree-rapide: 120ms;
-  --duree-courte: 180ms;
-  --duree-scene: 260ms;
+  /* Élévation : le relief d'une carte se lit au filet, pas à l'ombre. Seule la
+     couche posée AU-DESSUS du travail (boîte de dialogue, palette, tiroir) a
+     droit à une ombre — sans elle, on ne sait plus sur quel plan on tape. */
+  --shadow-survol: var(--elevation-couche);
+
+  /* Mouvement : trois durées, aucune boucle. */
+  --duree-rapide: 110ms;
+  --duree-courte: 160ms;
+  --duree-scene: 180ms;
 }
 
 /* ------------------------------------------------------------------ */
@@ -79,81 +137,87 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Surfaces, du fond de page à la surface survolée. Le clair v3 refroidit
-     légèrement le canvas : la page se retire, les cartes avancent. */
-  --couleur-page: #f3f5f9;
+  /* Cinq crans, du béton au papier. `surface-3` est le fond d'un champ ou
+     d'une ligne alternée : enfoncé, donc plus foncé que la carte. */
+  --couleur-page: #eef1f4;
   --couleur-surface: #ffffff;
-  --couleur-surface-2: #eaeef5;
+  --couleur-surface-2: #e9ecef;
+  --couleur-surface-3: #dee3e8;
 
-  /* Filets : `ligne` sépare sans alourdir l'écran, `bordure` cerne un
-     interactif et atteint le seuil 3:1 du critère 1.4.11. */
-  --couleur-ligne: #d2dae8;
-  --couleur-bordure: #7b86a0;
+  /* Filets : `ligne` sépare sans alourdir, `bordure` cerne un interactif et
+     atteint le seuil 3:1 du critère 1.4.11. */
+  --couleur-ligne: #ccd4dc;
+  --couleur-bordure: #77828f;
 
-  /* Encre : trois niveaux, tous lisibles en texte courant. Le troisième
-     porte les métadonnées et les libellés secondaires : il tient le seuil
-     4,5:1, pas 3:1. */
-  --couleur-encre: #0d1526;
-  --couleur-encre-2: #49536b;
-  --couleur-encre-3: #5f6a84;
+  /* Encre : les trois gris fonctionnels de la charte, tous au-dessus de
+     4,5:1 sur les trois surfaces — le troisième porte les métadonnées. */
+  --couleur-encre: #0b1622;
+  --couleur-encre-2: #42505f;
+  --couleur-encre-3: #55636f;
 
-  /* Accent unique : steel-encre du site public (§44). Un seul accent,
-     trois à cinq usages par écran. */
-  --couleur-accent: #1a3fa0;
-  --couleur-accent-survol: #16357f;
+  /* Accent unique : la latérite de la marque, sous deux valeurs mesurées.
+     `accent-fond` est une matière (Bouton, barre, liseré) ; `accent` est un
+     signal (lien, icône active, focus, filet de statut). */
+  --couleur-accent: #a64d1c;
+  --couleur-accent-survol: #8a3f12;
+  --couleur-accent-fond: #b9561f;
+  --couleur-accent-fond-survol: #a04a18;
   --couleur-accent-encre: #ffffff;
-  --couleur-focus: #1a3fa0;
+  --couleur-focus: #a64d1c;
 
-  /* Palette sémantique : statut, jamais décoration. */
+  /* Palette sémantique : statut, jamais décoration. Le `*-fond` n'existe que
+     pour les surfaces pleines (Bouton danger) et tient 4,5:1 avec l'encre
+     blanche ; la valeur sèche porte le texte de statut. */
   --couleur-succes: #0f7a4d;
   --couleur-attention: #8a5a00;
   --couleur-danger: #b3261e;
+  --couleur-danger-fond: #a01f18;
 
   /* Voile des couches modales : il sépare sans rien raconter. */
-  --couleur-overlay: rgb(11 17 30 / 0.45);
+  --couleur-overlay: rgb(11 22 34 / 0.45);
 
-  /* Élévation du clair : presque un conseil de poids, pas une ombre. */
-  --elevation-repos: 0 1px 2px rgb(13 21 38 / 0.04), 0 2px 6px rgb(13 21 38 / 0.05);
-  --elevation-haut: 0 4px 16px rgb(13 21 38 / 0.09), 0 1px 3px rgb(13 21 38 / 0.06);
+  /* Élévation : en clair, une carte ne flotte pas — elle a un bord. Seule la
+     couche posée au-dessus du travail projette une ombre neutre. */
+  --elevation-couche: 0 18px 48px -24px rgb(11 22 34 / 0.28), 0 2px 8px -4px rgb(11 22 34 / 0.18);
 }
 
 /* ------------------------------------------------------------------ */
-/* Thème sombre — l'aurora, intentionnelle pas une inversion           */
+/* Thème sombre — bleu nuit de la marque, pas un noir bleuté           */
 /* ------------------------------------------------------------------ */
 
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --couleur-page: #05080f;
-  --couleur-surface: #0b111e;
-  --couleur-surface-2: #131c30;
+  --couleur-page: #0b1622;
+  --couleur-surface: #111c28;
+  --couleur-surface-2: #1a2634;
+  --couleur-surface-3: #22303f;
 
-  --couleur-ligne: #1d2a45;
-  --couleur-bordure: #5f6f9d;
+  --couleur-ligne: #243343;
+  --couleur-bordure: #66798a;
 
-  --couleur-encre: #eef2fe;
-  --couleur-encre-2: #aab7d4;
-  --couleur-encre-3: #8c99ba;
+  --couleur-encre: #f4f6f8;
+  --couleur-encre-2: #b6c2ce;
+  --couleur-encre-3: #93a2b0;
 
-  /* Blueprint du site public, mais sur un fond quasi noir : le cyan y porte
-     l'accent avec un contraste qu'il n'atteindrait jamais sur blanc. */
-  --couleur-accent: #22d3ee;
-  --couleur-accent-survol: #7ceefb;
-  --couleur-accent-encre: #05222b;
-  --couleur-focus: #22d3ee;
+  /* Sur bleu nuit, la latérite foncée ne porte plus le texte : c'est sa face
+     claire (`accent`, celle du logo) qui devient le signal, et la face foncée
+     qui reste la matière des surfaces pleines. */
+  --couleur-accent: #e3925f;
+  --couleur-accent-survol: #eea87e;
+  --couleur-accent-fond: #b9561f;
+  --couleur-accent-fond-survol: #a04a18;
+  --couleur-accent-encre: #ffffff;
+  --couleur-focus: #e3925f;
 
-  --couleur-succes: #4ade80;
-  --couleur-attention: #fbbf24;
-  --couleur-danger: #ff8b8b;
+  --couleur-succes: #63bd84;
+  --couleur-attention: #e0a84b;
+  --couleur-danger: #e9705f;
+  --couleur-danger-fond: #a01f18;
 
-  --couleur-overlay: rgb(2 5 12 / 0.65);
+  --couleur-overlay: rgb(2 8 15 / 0.68);
 
-  /* Élévation du sombre : la lumière se pose au-dessus des surfaces, avec
-     une pointe d'accent qui les rattache au signal du thème. */
-  --elevation-repos: 0 1px 2px rgb(0 0 0 / 0.42), 0 0 0 1px rgb(34 211 238 / 0.03);
-  --elevation-haut:
-    0 6px 24px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(34 211 238 / 0.07),
-    0 0 32px rgb(34 211 238 / 0.06);
+  --elevation-couche: 0 24px 56px -28px rgb(0 0 0 / 0.75), 0 2px 10px -4px rgb(0 0 0 / 0.55);
 }
 
 /* Pont vers les utilitaires Tailwind : le composant écrit `bg-surface`,
@@ -162,6 +226,7 @@
   --color-page: var(--couleur-page);
   --color-surface: var(--couleur-surface);
   --color-surface-2: var(--couleur-surface-2);
+  --color-surface-3: var(--couleur-surface-3);
   --color-ligne: var(--couleur-ligne);
   --color-bordure: var(--couleur-bordure);
   --color-encre: var(--couleur-encre);
@@ -169,16 +234,19 @@
   --color-encre-3: var(--couleur-encre-3);
   --color-accent: var(--couleur-accent);
   --color-accent-survol: var(--couleur-accent-survol);
+  --color-accent-fond: var(--couleur-accent-fond);
+  --color-accent-fond-survol: var(--couleur-accent-fond-survol);
   --color-accent-encre: var(--couleur-accent-encre);
   --color-focus: var(--couleur-focus);
   --color-succes: var(--couleur-succes);
   --color-attention: var(--couleur-attention);
   --color-danger: var(--couleur-danger);
+  --color-danger-fond: var(--couleur-danger-fond);
   --color-overlay: var(--couleur-overlay);
 }
 
 /* ------------------------------------------------------------------ */
-/* Base                                                                */
+/* Base                                                              */
 /* ------------------------------------------------------------------ */
 
 @layer base {
@@ -193,24 +261,49 @@
     background-color: var(--couleur-page);
     color: var(--couleur-encre);
     font-family: var(--font-sans);
-    /* Chiffres alignés : toute colonne de nombres reste comparable
-       ligne à ligne, sans chasse variable. */
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    /* Chiffres alignés : toute colonne de nombres reste comparable ligne à
+       ligne, sans chasse variable. */
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Titre d'écran : Space Grotesk, 20 px, 600, piste resserrée. Une seule
+     écriture pour tous les `h1` de la console — un écran ne choisit pas sa
+     taille de titre. */
+  main h1 {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  /* Titres de panneau et de section : le crans du dessous, même famille. */
+  main h2,
+  main h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.005em;
+  }
+
+  /* Les libellés techniques se conforment aux champs et non à la chasse du
+     navigateur : sans cette règle, un `select` natif hériterait du 13 px de
+     la base et cliquerait plus petit que sa propre bordure. */
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
   /* Anneau de focus unique pour toute la surface, sur chaque élément
-     interactif. `:focus-visible` plutôt que `:focus` : le clavier montre
-     où il est, la souris non. */
+     interactif. `:focus-visible` plutôt que `:focus` : le clavier montre où
+     il est, la souris non. Un simple anneau, sans lueur autour. */
   :focus-visible {
     outline: 2px solid var(--couleur-focus);
     outline-offset: 2px;
-  }
-
-  /* Lueur du focus : un halo d'accent derrière l'anneau, qui fait lire
-     l'état « j'agis ici » à la périphérie de l'œil avant la lecture. */
-  :focus-visible {
-    box-shadow: 0 0 0 4px color-mix(in oklab, var(--couleur-focus) 22%, transparent);
   }
 
   /* Le thème ne s'inverse jamais à chaud : transition courte, couleur et
@@ -224,58 +317,60 @@
   }
 
   ::selection {
-    background-color: color-mix(in oklab, var(--couleur-accent) 22%, transparent);
+    background-color: color-mix(in oklab, var(--couleur-accent-fond) 24%, transparent);
   }
 
-  /* Barres de défilement : fines et discrètes, dans la teinte du thème.
-     Un scrollbar système cru, blanc sur noir, casse la continuité d'une
-     interface sombre plus sûrement qu'une mauvaise couleur d'accent. */
+  /* Barres de défilement : grises, fines, dans la teinte du thème. Un pouce
+     teinté d'accenttransforme une barre d'état en signal permanent. */
   * {
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklab, var(--couleur-encre-3) 45%, transparent) transparent;
+    scrollbar-color: color-mix(in oklab, var(--couleur-encre-3) 55%, transparent) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 4px solid transparent;
+    border-radius: 0;
+    background: color-mix(in oklab, var(--couleur-encre-3) 55%, transparent);
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--couleur-encre-2) 65%, transparent);
+    background-clip: content-box;
   }
 }
 
 /* ------------------------------------------------------------------ */
-/* Ambiance — la scène aurora                                          */
+/* Fond : le filet de béton de la charte, statique et très bas         */
 /* ------------------------------------------------------------------ */
 
-/* Le fond de page ne porte plus que la grille de points blueprint, la
-   signature de la marque : les aurores et le halo vivent dans la couche
-   `Ambiance`, qui peut bouger sans repeindre le document. Un fond statique
-   reste le repli si la couche animée est coupée. */
-:root body,
-[data-theme="light"] body,
-[data-theme="dark"] body {
-  background-image: radial-gradient(
-    color-mix(in oklab, var(--couleur-encre-3) 10%, transparent) 1px,
-    transparent 1px
-  );
-  background-size: 30px 30px;
-  background-attachment: fixed;
-}
-
-/* ------------------------------------------------------------------ */
-/* Scène — l'entrée d'un écran                                         */
-/* ------------------------------------------------------------------ */
-
-/* Chaque écran arrive par une montée douce : l'interface respire à chaque
-   navigation sans jamais faire danser les données. Une seule animation,
-   courte, transform et opacité seulement — et coupée pour qui a demandé
-   moins de mouvement. */
-@keyframes montee-scene {
-  from {
-    opacity: 0;
-    transform: translateY(0.75rem);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-main#contenu > * {
-  animation: montee-scene var(--duree-scene) ease-out both;
+/* Une trame à 64 px, tenue au filet du thème : la signature « planche cotée » de
+   la marque, sans concurrencer les données posées dessus. Elle est portée par
+   un élément dédié (`Ambiance`) et non par `body` : une image de fond fixe sur
+   `body` oblige le navigateur à recomposer tout le document à chaque
+   défilement. Aucun mouvement, aucun suivi du pointeur. */
+.trame-atelier {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--couleur-ligne) 26%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--couleur-ligne) 26%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 64px 64px;
 }
 
 /* ------------------------------------------------------------------ */
@@ -283,795 +378,140 @@ main#contenu > * {
 /* ------------------------------------------------------------------ */
 
 @layer components {
-  /* Bouton primaire « signal » : l'accent gagne une face lumineuse et une
-     lueur franche. Dérivé des jetons d'accent, il suit la bascule de
-     thème sans rien réécrire. */
+  /* Bouton primaire : la matière latérite, à plat. Le survol enfonce la
+     couleur au lieu d'ajouter de la lumière — une action qui brille est une
+     action qui se confond avec une animation. */
   .bouton-signal {
-    background-image: linear-gradient(
-      180deg,
-      color-mix(in oklab, var(--couleur-accent) 84%, white) 0%,
-      var(--couleur-accent) 60%
-    );
-    box-shadow:
-      0 0 0 1px color-mix(in oklab, var(--couleur-accent) 55%, transparent),
-      0 1px 3px color-mix(in oklab, var(--couleur-accent) 32%, transparent),
-      0 4px 14px color-mix(in oklab, var(--couleur-accent) 22%, transparent);
+    background-color: var(--couleur-accent-fond);
+    transition:
+      background-color var(--duree-rapide) ease-out,
+      color var(--duree-rapide) ease-out,
+      border-color var(--duree-rapide) ease-out;
   }
 
   .bouton-signal:hover:not(:disabled) {
-    background-image: linear-gradient(
-      180deg,
-      color-mix(in oklab, var(--couleur-accent-survol) 84%, white) 0%,
-      var(--couleur-accent-survol) 60%
-    );
-    box-shadow:
-      0 0 0 1px color-mix(in oklab, var(--couleur-accent-survol) 55%, transparent),
-      0 1px 5px color-mix(in oklab, var(--couleur-accent-survol) 36%, transparent),
-      0 6px 20px color-mix(in oklab, var(--couleur-accent-survol) 28%, transparent);
+    background-color: var(--couleur-accent-fond-survol);
   }
 
-  /* Cartouche signature v3 : un vrai bandeau d'instrument. Le filet
-     d'accent gauche s'étire en lavis sur une surface teintée, et la
-     bordure haute reçoit une lumière fine — lisible d'un coup d'œil,
-     identifiable de loin. */
-  .cartouche-signal {
-    background-image: linear-gradient(
-        90deg,
-        color-mix(in oklab, var(--couleur-accent) 42%, transparent),
-        color-mix(in oklab, var(--couleur-accent) 9%, transparent) 4rem,
-        transparent 7rem
-      ),
-      linear-gradient(180deg, var(--couleur-surface), var(--couleur-surface));
-    background-color: var(--couleur-surface);
-    box-shadow:
-      inset 3px 0 0 0 var(--couleur-accent),
-      0 0 0 1px var(--couleur-ligne),
-      var(--elevation-repos);
+  .bouton-signal:active:not(:disabled) {
+    background-color: color-mix(in oklab, var(--couleur-accent-fond) 78%, black);
   }
 
-  /* Sceau de marque : le carré d'accent de la navigation, dégradé comme le
-     bouton signal pour que la marque et l'action partagent la même lumière. */
-  .sceau-marque {
-    background-image: linear-gradient(
-      140deg,
-      color-mix(in oklab, var(--couleur-accent) 78%, white) 0%,
-      var(--couleur-accent) 62%
-    );
-    box-shadow: 0 0 0 1px color-mix(in oklab, var(--couleur-accent) 60%, transparent),
-      0 0 16px color-mix(in oklab, var(--couleur-accent) 28%, transparent);
+  /* Bouton destructeur : meme discipline que le primaire — une matiere plate,
+     un survol qui enfonce, aucune lueur. Le rouge ne clignote pas pour dire
+     « attention » : c'est le libelle qui le dit. */
+  .bouton-danger {
+    background-color: var(--couleur-danger-fond);
+    transition:
+      background-color var(--duree-rapide) ease-out,
+      color var(--duree-rapide) ease-out;
   }
 
-  /* Tuile de mesure du tableau de bord : un trait d'accent en tête, la
-     seule couleur de la carte — le chiffre porte le reste. */
-  .tuile-mesure {
-    box-shadow: inset 0 2px 0 0 color-mix(in oklab, var(--couleur-accent) 62%, transparent);
+  .bouton-danger:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--couleur-danger-fond) 86%, black);
   }
 
-  /* Lumière de carte : la bordure haute d'un panneau reçoit un reflet
-     d'un pixel, comme une surface légèrement bombée. C'est le détail qui
-     sépare une carte posée d'une carte flottante. */
-  .carte-lumiere {
-    box-shadow:
-      inset 0 1px 0 0 color-mix(in oklab, white 7%, transparent),
-      var(--elevation-repos);
+  /* Liseré de statut d'une carte : 2 px de matière, posés sur le bord
+     intérieur pour ne jamais déplacer le contenu d'un pixel. C'est le seul
+     filet coloré autorisé sur une surface. */
+  .carte-liser {
+    box-shadow: inset 2px 0 0 0 var(--couleur-accent-fond);
   }
-}
 
-/* ================================================================== */
-/* v3.1 « NEXUS » — la scène réactive                                  */
-/* ================================================================== */
-
-/**
- * Surcouche d'interactivité de la console. Trois principes :
- * — la lumière vit derrière le travail (`ambiance`, `aria-hidden`) ;
- * — les surfaces répondent au pointeur sans jamais déplacer leur contenu ;
- * — tout est dérivé des jetons existants par `color-mix`, donc la bascule
- *   de thème reste la seule source de vérité colorimétrique.
- */
-
-/* Angle animable du sceau : sans `@property`, un `conic-gradient` ne peut
-   pas interpoler sa position. Les navigateurs qui l'ignorent gardent un
-   anneau statique — aucun repli cassé, seulement moins de mouvement. */
-@property --angle-sceau {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-
-/* ------------------------------------------------------------------ */
-/* Ambiance                                                            */
-/* ------------------------------------------------------------------ */
-
-.ambiance {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  contain: strict;
-}
-
-/* Deux aurores lentes, jamais plus : une lumière de fond qui donne la
-   profondeur d'un instrument allumé, sans jamais éclairer le texte. */
-.ambiance-aurore {
-  position: absolute;
-  border-radius: 50%;
-  opacity: 0.55;
-  filter: blur(90px);
-  will-change: transform;
-}
-
-.ambiance-aurore-nord {
-  top: -22rem;
-  left: -8rem;
-  width: 52rem;
-  height: 42rem;
-  background: radial-gradient(
-    circle at center,
-    color-mix(in oklab, var(--couleur-accent) 32%, transparent),
-    transparent 66%
-  );
-  animation: aurore-derive-nord 28s ease-in-out infinite alternate;
-}
-
-.ambiance-aurore-sud {
-  right: -14rem;
-  bottom: -26rem;
-  width: 48rem;
-  height: 48rem;
-  background:
-    radial-gradient(
-      circle at 42% 42%,
-      color-mix(in oklab, var(--couleur-accent) 18%, transparent),
-      transparent 62%
-    ),
-    radial-gradient(
-      circle at 68% 62%,
-      color-mix(in oklab, var(--couleur-succes) 14%, transparent),
-      transparent 58%
-    );
-  animation: aurore-derive-sud 34s ease-in-out infinite alternate;
-}
-
-/* Sol en perspective : une grille blueprint qui avance vers l'observateur.
-   Masquée sur les bords et très basse, elle donne la profondeur d'un
-   horizon sans jamais passer sous un texte. */
-.ambiance-sol {
-  position: absolute;
-  right: -20%;
-  bottom: -6rem;
-  left: -20%;
-  height: 26rem;
-  background-image:
-    linear-gradient(
-      color-mix(in oklab, var(--couleur-accent) 20%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      90deg,
-      color-mix(in oklab, var(--couleur-accent) 20%, transparent) 1px,
-      transparent 1px
-    );
-  background-size:
-    5rem 5rem,
-    5rem 5rem;
-  transform: perspective(28rem) rotateX(62deg);
-  transform-origin: bottom center;
-  -webkit-mask-image: radial-gradient(72% 92% at 50% 100%, black 8%, transparent 74%);
-  mask-image: radial-gradient(72% 92% at 50% 100%, black 8%, transparent 74%);
-  opacity: 0.32;
-  animation: sol-avance 14s linear infinite;
-}
-
-@keyframes sol-avance {
-  from {
-    background-position:
-      0 0,
-      0 0;
-  }
-  to {
-    background-position:
-      0 5rem,
-      0 0;
-  }
-}
-
-/* Voile de profondeur : les bords se retirent, le centre reste net. Le clair
-   s'en passe — un voile sombre sur du papier gris serait une salissure. */
-[data-theme="dark"] .ambiance-voile {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    120% 90% at 50% -10%,
-    transparent 32%,
-    color-mix(in oklab, var(--couleur-page) 58%, transparent) 100%
-  );
-}
-
-/* Halo qui suit le pointeur. Les coordonnées sont écrites par `Ambiance` en
-   variables CSS : aucune frame ne traverse React. */
-.ambiance-halo {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 42rem;
-  height: 42rem;
-  margin: -21rem;
-  transform: translate3d(var(--pointeur-x, 60vw), var(--pointeur-y, 12vh), 0);
-  background: radial-gradient(
-    circle at center,
-    color-mix(in oklab, var(--couleur-accent) 16%, transparent),
-    transparent 62%
-  );
-  filter: blur(18px);
-}
-
-/* Ligne de balayage : le seul mouvement continu de la scène. Elle traverse
-   lentement l'écran, très basse, et s'efface sur les bords. */
-.ambiance-balayage {
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in oklab, var(--couleur-accent) 55%, transparent) 45%,
-    color-mix(in oklab, var(--couleur-accent) 18%, transparent) 62%,
-    transparent
-  );
-  opacity: 0;
-  animation: balayage-hud 12s linear infinite;
-}
-
-[data-theme="light"] .ambiance-aurore {
-  opacity: 0.26;
-}
-
-[data-theme="light"] .ambiance-sol {
-  opacity: 0.16;
-}
-
-[data-theme="light"] .ambiance-halo {
-  opacity: 0.7;
-}
-
-@media (max-width: 767px) {
-  .ambiance-aurore {
-    display: none;
-  }
-}
-
-@keyframes aurore-derive-nord {
-  from {
-    transform: translate3d(-3%, -2%, 0) scale(1);
-  }
-  to {
-    transform: translate3d(7%, 5%, 0) scale(1.12);
-  }
-}
-
-@keyframes aurore-derive-sud {
-  from {
-    transform: translate3d(4%, 3%, 0) scale(1.05);
-  }
-  to {
-    transform: translate3d(-6%, -4%, 0) scale(0.96);
-  }
-}
-
-@keyframes balayage-hud {
-  0% {
-    transform: translateY(0);
-    opacity: 0;
-  }
-  6% {
-    opacity: 0.5;
-  }
-  92% {
-    opacity: 0.5;
-  }
-  100% {
-    transform: translateY(100dvh);
-    opacity: 0;
+  /* Repère de console : une pastille de matière fixe. Elle ne pulse pas —
+     elle n'annonce rien, elle marque l'endroit où l'on est. */
+  .pastille-signal {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background-color: var(--couleur-accent-fond);
   }
 }
 
 /* ------------------------------------------------------------------ */
-/* Titres et entêtes de scène                                          */
+/* Entêtes de section                                                  */
 /* ------------------------------------------------------------------ */
-
-/* Chaque titre d'écran ouvre sur un rail d'accent et un filet qui s'éteint :
-   le repère de lecture d'un instrument, pas un ornement de page. */
-main#contenu h1 {
-  position: relative;
-  padding-left: 1rem;
-}
-
-main#contenu h1::before {
-  content: "";
-  position: absolute;
-  top: 0.18em;
-  bottom: 0.18em;
-  left: 0;
-  width: 3px;
-  border-radius: 999px;
-  background: linear-gradient(
-    180deg,
-    var(--couleur-accent),
-    color-mix(in oklab, var(--couleur-accent) 12%, transparent)
-  );
-  box-shadow: 0 0 14px color-mix(in oklab, var(--couleur-accent) 45%, transparent);
-}
-
-main#contenu h1::after {
-  content: "";
-  position: absolute;
-  bottom: -0.6rem;
-  left: 1rem;
-  width: min(6rem, 30%);
-  height: 1px;
-  background: linear-gradient(90deg, var(--couleur-accent), transparent);
-  opacity: 0.55;
-}
 
 .entete-section {
   display: flex;
   align-items: baseline;
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 
+/* Le cran de section se lit en mono, dans l'encre secondaire : il ordonne la
+   page sans voler le titre. */
 .indice-section {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  color: color-mix(in oklab, var(--couleur-accent) 78%, var(--couleur-encre-2));
-}
-
-/* ------------------------------------------------------------------ */
-/* Panneaux : coins techniques, projecteur, entrée en cascade          */
-/* ------------------------------------------------------------------ */
-
-.panneau-hud {
-  position: relative;
-}
-
-/* Quatre équerres d'un pixel aux coins : la signature d'un cadre
-   d'instrument. Elles ne captent rien et s'effacent derrière le contenu. */
-.panneau-hud::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background-image:
-    linear-gradient(
-      color-mix(in oklab, var(--couleur-accent) 70%, transparent),
-      color-mix(in oklab, var(--couleur-accent) 70%, transparent)
-    ),
-    linear-gradient(
-      color-mix(in oklab, var(--couleur-accent) 70%, transparent),
-      color-mix(in oklab, var(--couleur-accent) 70%, transparent)
-    ),
-    linear-gradient(
-      color-mix(in oklab, var(--couleur-accent) 70%, transparent),
-      color-mix(in oklab, var(--couleur-accent) 70%, transparent)
-    ),
-    linear-gradient(
-      color-mix(in oklab, var(--couleur-accent) 70%, transparent),
-      color-mix(in oklab, var(--couleur-accent) 70%, transparent)
-    ),
-    linear-gradient(
-      color-mix(in oklab, var(--couleur-accent) 70%, transparent),
-      color-mix(in oklab, var(--couleur-accent) 70%, transparent)
-    ),
-    linear-gradient(
-      color-mix(in oklab, var(--couleur-accent) 70%, transparent),
-      color-mix(in oklab, var(--couleur-accent) 70%, transparent)
-    ),
-    linear-gradient(
-      color-mix(in oklab, var(--couleur-accent) 70%, transparent),
-      color-mix(in oklab, var(--couleur-accent) 70%, transparent)
-    ),
-    linear-gradient(
-      color-mix(in oklab, var(--couleur-accent) 70%, transparent),
-      color-mix(in oklab, var(--couleur-accent) 70%, transparent)
-    );
-  background-repeat: no-repeat;
-  background-size:
-    12px 1px,
-    1px 12px,
-    12px 1px,
-    1px 12px,
-    12px 1px,
-    1px 12px,
-    12px 1px,
-    1px 12px;
-  background-position:
-    10px 0,
-    0 10px,
-    calc(100% - 10px) 0,
-    100% 10px,
-    10px 100%,
-    0 calc(100% - 10px),
-    calc(100% - 10px) 100%,
-    100% calc(100% - 10px);
-  opacity: 0.24;
-  transition: opacity var(--duree-courte) ease-out;
-}
-
-.panneau-hud:hover::after {
-  opacity: 0.6;
-}
-
-/* Filet de lumière sous l'entête d'un panneau. */
-.panneau-entete {
-  position: relative;
-}
-
-.panneau-entete::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: -1px;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in oklab, var(--couleur-accent) 42%, transparent),
-    transparent
-  );
-}
-
-/* Projecteur de carte : une lumière locale qui suit le curseur, écrite par
-   `Ambiance` dans `--carte-x` / `--carte-y`. Une image de fond, pas une
-   couche superposée : le contenu reste cliquable par construction. */
-.carte-lumiere {
-  position: relative;
-  background-image: radial-gradient(
-    24rem circle at var(--carte-x, 50%) var(--carte-y, 0%),
-    color-mix(in oklab, var(--couleur-accent) 7%, transparent),
-    transparent 62%
-  );
-  transition:
-    border-color var(--duree-courte) ease-out,
-    box-shadow var(--duree-courte) ease-out;
-}
-
-.carte-lumiere:hover {
-  border-color: color-mix(in oklab, var(--couleur-accent) 26%, var(--couleur-ligne));
-}
-
-/* Entrée en cascade des grilles du tableau de bord : deux vagues de 40 ms,
-   assez pour lire l'ordre, trop courtes pour faire attendre. */
-.grille-scene > * {
-  animation: apparition-carte 320ms ease-out both;
-}
-
-.grille-scene > :nth-child(2) {
-  animation-delay: 45ms;
-}
-
-.grille-scene > :nth-child(3) {
-  animation-delay: 90ms;
-}
-
-.grille-scene > :nth-child(4) {
-  animation-delay: 135ms;
-}
-
-.grille-mesures > * {
-  animation: apparition-carte 300ms ease-out both;
-}
-
-.grille-mesures > :nth-child(2) {
-  animation-delay: 40ms;
-}
-
-.grille-mesures > :nth-child(3) {
-  animation-delay: 80ms;
-}
-
-.grille-mesures > :nth-child(4) {
-  animation-delay: 120ms;
-}
-
-@keyframes apparition-carte {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/* Boutons, cartouche, badges                                          */
-/* ------------------------------------------------------------------ */
-
-/* Reflet qui traverse le bouton signal au survol : la face lumineuse se
-   déplace, elle ne clignote pas. */
-.bouton-signal {
-  position: relative;
-  overflow: hidden;
-}
-
-.bouton-signal::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    105deg,
-    transparent 35%,
-    color-mix(in oklab, white 34%, transparent) 50%,
-    transparent 65%
-  );
-  transform: translateX(-130%);
-  transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.bouton-signal:hover:not(:disabled)::after,
-.bouton-signal:focus-visible::after {
-  transform: translateX(130%);
-}
-
-/* Filet animé du cartouche : le bord inférieur de la signature respire. */
-.cartouche-signal {
-  position: relative;
-  overflow: hidden;
-}
-
-.cartouche-signal::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--couleur-accent),
-    transparent
-  );
-  background-size: 200% 100%;
-  animation: filet-defile 7s linear infinite;
-  opacity: 0.55;
-}
-
-@keyframes filet-defile {
-  from {
-    background-position: 200% 0;
-  }
-  to {
-    background-position: -200% 0;
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/* Navigation et HUD                                                   */
-/* ------------------------------------------------------------------ */
-
-/* Entrée active : rail d'accent et halo local sur l'icône. L'état est déjà
-   porté par `aria-current` ; la lumière ne fait que le confirmer. */
-nav[aria-label="Navigation principale"] a[aria-current="page"] {
-  position: relative;
-  background-image: linear-gradient(
-    90deg,
-    color-mix(in oklab, var(--couleur-accent) 11%, transparent),
-    transparent 62%
-  );
-  box-shadow: inset 2px 0 0 var(--couleur-accent);
-}
-
-nav[aria-label="Navigation principale"] a[aria-current="page"] > span:first-child {
-  box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--couleur-accent) 30%, transparent),
-    0 0 18px -4px color-mix(in oklab, var(--couleur-accent) 65%, transparent);
-}
-
-/* Anneau tournant du sceau : la marque se tient dans un cercle de lumière. */
-.sceau-marque {
-  position: relative;
-}
-
-.sceau-marque::after {
-  content: "";
-  position: absolute;
-  inset: -5px;
-  border-radius: 14px;
-  padding: 1px;
-  pointer-events: none;
-  background: conic-gradient(
-    from var(--angle-sceau),
-    transparent 0deg 230deg,
-    color-mix(in oklab, var(--couleur-accent) 85%, transparent) 300deg,
-    transparent 345deg
-  );
-  -webkit-mask:
-    linear-gradient(black 0 0) content-box,
-    linear-gradient(black 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(black 0 0) content-box,
-    linear-gradient(black 0 0);
-  mask-composite: exclude;
-  animation: sceau-rotation 9s linear infinite;
-}
-
-@keyframes sceau-rotation {
-  to {
-    --angle-sceau: 360deg;
-  }
-}
-
-/* Filet de la topbar : la barre se termine par une ligne de lumière. */
-.topbar-hud {
-  position: relative;
-}
-
-.topbar-hud::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in oklab, var(--couleur-accent) 34%, transparent),
-    transparent
-  );
-}
-
-.pastille-signal {
-  position: relative;
-  display: inline-block;
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
-  background: var(--couleur-accent);
-  box-shadow: 0 0 10px color-mix(in oklab, var(--couleur-accent) 70%, transparent);
-}
-
-.pastille-signal::after {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  border-radius: inherit;
-  border: 1px solid color-mix(in oklab, var(--couleur-accent) 45%, transparent);
-  animation: pulsation-signal 2.6s ease-out infinite;
-}
-
-@keyframes pulsation-signal {
-  0% {
-    transform: scale(0.7);
-    opacity: 0.9;
-  }
-  70%,
-  100% {
-    transform: scale(1.9);
-    opacity: 0;
-  }
-}
-
-/* Recherche : au survol, le champ s'allume comme un instrument prêt. */
-.recherche-hud {
-  transition:
-    border-color var(--duree-courte) ease-out,
-    box-shadow var(--duree-courte) ease-out,
-    background-color var(--duree-courte) ease-out;
-}
-
-.recherche-hud:hover {
-  border-color: color-mix(in oklab, var(--couleur-accent) 35%, var(--couleur-ligne));
-  box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--couleur-accent) 18%, transparent),
-    0 10px 30px -18px color-mix(in oklab, var(--couleur-accent) 55%, transparent);
-}
-
-.horloge-hud {
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.08em;
-}
-
-/* L'icône de thème tourne à l'arrivée : le remontage par `key` relance
-   l'animation, le bouton ne change ni de place ni de nom. */
-.icone-theme {
-  animation: rotation-theme 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-@keyframes rotation-theme {
-  from {
-    opacity: 0;
-    transform: rotate(-35deg) scale(0.7);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/* Palette de commandes                                                */
-/* ------------------------------------------------------------------ */
-
-.palette-hud {
-  box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--couleur-accent) 22%, transparent),
-    0 0 0 6px color-mix(in oklab, var(--couleur-accent) 5%, transparent),
-    0 32px 80px -32px color-mix(in oklab, var(--couleur-page) 92%, transparent),
-    var(--elevation-haut);
-}
-
-.palette-resultat:hover,
-.palette-resultat:focus-visible {
-  box-shadow: inset 2px 0 0 var(--couleur-accent);
-}
-
-/* ------------------------------------------------------------------ */
-/* Couches modales                                                     */
-/* ------------------------------------------------------------------ */
-
-/* Toute boîte de dialogue Radix arrive par le même mouvement : une montée
-   courte qui la pose au-dessus de la page. Radix pose `data-state`, aucune
-   retouche composant n'est nécessaire. */
-[role="dialog"][data-state="open"] {
-  animation: entree-dialogue 200ms cubic-bezier(0.16, 0.84, 0.3, 1) both;
-}
-
-@keyframes entree-dialogue {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--couleur-encre-3);
 }
 
 /* ------------------------------------------------------------------ */
 /* Tableaux denses                                                     */
 /* ------------------------------------------------------------------ */
 
-/* La ligne survolée s'allume d'un rail et d'un lavis : on sait laquelle on
-   est en train de lire sans que le tableau danse. */
-main#contenu table tbody tr {
-  transition:
-    background-color var(--duree-rapide) ease-out,
-    box-shadow var(--duree-rapide) ease-out;
+/* Une grille de données ne se compose pas écran par écran : ces règles
+   tiennent pour toutes les tables de la console.
+   — l'entête est une cote : mono, capitales, interlettrage court, encre
+     tertiaire ;
+   — une référence, une date ou un montant ne reviennent jamais à la ligne :
+     `CH-2026-005` coupé en deux n'est plus une référence ;
+   — la ligne survolée change de cran de surface, sans rail coloré : un
+     filet qui suit la souris fait danser le tableau. */
+main table {
+  font-variant-numeric: tabular-nums;
 }
 
-main#contenu table tbody tr:hover {
-  background-color: color-mix(in oklab, var(--couleur-accent) 4%, transparent);
-  box-shadow: inset 2px 0 0 color-mix(in oklab, var(--couleur-accent) 65%, transparent);
+main table thead th {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--couleur-encre-3);
+  white-space: nowrap;
 }
 
-main#contenu table tbody tr:focus-within {
-  background-color: color-mix(in oklab, var(--couleur-accent) 5%, transparent);
-  box-shadow: inset 2px 0 0 var(--couleur-accent);
+main table tbody td {
+  padding-block: 0.5rem;
+}
+
+/* Les colonnes mono portent les identifiants, dates et mesures : elles ne
+   cassent jamais. */
+main table tbody .font-mono {
+  white-space: nowrap;
+}
+
+main table tbody tr {
+  transition: background-color var(--duree-rapide) ease-out;
+}
+
+main table tbody tr:hover {
+  background-color: color-mix(in oklab, var(--couleur-surface-2) 70%, transparent);
+}
+
+main table tbody tr:focus-within {
+  background-color: var(--couleur-surface-2);
 }
 
 /* ------------------------------------------------------------------ */
 /* Squelettes                                                          */
 /* ------------------------------------------------------------------ */
 
-/* Un balayage directionnel plutôt qu'une pulsation d'opacité : l'œil lit une
-   machine qui travaille, pas un écran qui clignote. La règle couvre tous les
-   squelettes déjà écrits avec `animate-pulse`, sans toucher aux écrans. */
-main#contenu .animate-pulse {
+/* Un balayage directionnel, neutre : l'œil lit une machine qui travaille.
+   La règle couvre tous les squelettes écrits avec `animate-pulse`, sans
+   toucher aux écrans. */
+main .animate-pulse {
   background-image: linear-gradient(
     100deg,
     transparent 22%,
-    color-mix(in oklab, var(--couleur-encre) 6%, transparent) 44%,
+    color-mix(in oklab, var(--couleur-encre) 7%, transparent) 44%,
     transparent 66%
   );
   background-size: 220% 100%;
-  animation: balayage-squelette 1.8s ease-in-out infinite;
+  animation: balayage-squelette 1.6s linear infinite;
 }
 
 @keyframes balayage-squelette {
@@ -1084,53 +524,29 @@ main#contenu .animate-pulse {
 }
 
 /* ------------------------------------------------------------------ */
-/* Tuiles de mesure                                                    */
+/* Entrées et sorties                                                  */
 /* ------------------------------------------------------------------ */
 
-/* Relief discret : 3° maximum, désactivé en mouvement réduit. Le chiffre
-   reste droit dans son plan de lecture. */
-.tuile-mesure {
-  position: relative;
-  overflow: hidden;
-  transform: perspective(900px) rotateX(var(--inclinaison-x, 0deg))
-    rotateY(var(--inclinaison-y, 0deg));
-  transform-style: preserve-3d;
-  transition:
-    transform 150ms ease-out,
-    box-shadow var(--duree-courte) ease-out,
-    border-color var(--duree-courte) ease-out;
+/* Toute boîte de dialogue Radix arrive par le même mouvement : 4 px, 160 ms,
+   posée sans rebondir. Radix pose `data-state`, aucune retouche composant
+   n'est nécessaire. */
+[role="dialog"][data-state="open"] {
+  animation: entree-couche var(--duree-courte) ease-out both;
+  /* Une couche posée au-dessus du travail a droit à l'ombre — et à elle
+     seule : c'est le seul endroit où l'opérateur doit savoir qu'il tape
+     par-dessus le contenu, pas dedans. */
+  box-shadow: var(--elevation-couche);
 }
 
-.tuile-mesure:hover {
-  border-color: color-mix(in oklab, var(--couleur-accent) 30%, var(--couleur-ligne));
-  box-shadow:
-    inset 0 2px 0 color-mix(in oklab, var(--couleur-accent) 80%, transparent),
-    0 12px 32px -20px color-mix(in oklab, var(--couleur-accent) 70%, transparent),
-    var(--elevation-haut);
+@keyframes entree-couche {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 
-/* Index décoratif de la tuile : masqué à l'accessibilité dans le balisage. */
-.indice-tuile {
-  position: absolute;
-  right: 0.85rem;
-  bottom: 0.3rem;
-  font-family: var(--font-mono);
-  font-size: 2.5rem;
-  line-height: 1;
-  font-weight: 700;
-  letter-spacing: -0.05em;
-  color: color-mix(in oklab, var(--couleur-accent) 13%, transparent);
-  pointer-events: none;
-  user-select: none;
-}
-
-/* ------------------------------------------------------------------ */
-/* Transitions de navigation (View Transitions API)                    */
-/* ------------------------------------------------------------------ */
-
-/* Seule la scène est nommée : le chrome reste immobile pendant qu'un écran
-   remplace l'autre. Les navigateurs sans View Transitions gardent l'entrée
-   `montee-scene` déjà en place. */
+/* La scène change par une fondue courte ; le chrome reste immobile. Les
+    navigateurs sans View Transitions gardent l'entrée `entree-scene`. */
 main#contenu {
   view-transition-name: scene;
 }
@@ -1141,111 +557,84 @@ main#contenu {
 }
 
 ::view-transition-old(scene) {
-  animation: sortie-scene 160ms ease-in both;
+  animation: sortie-scene 110ms ease-in both;
 }
 
 ::view-transition-new(scene) {
-  animation: entree-scene 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: entree-scene var(--duree-scene) ease-out both;
 }
 
 @keyframes sortie-scene {
   to {
     opacity: 0;
-    transform: translateY(-6px) scale(0.995);
   }
 }
 
 @keyframes entree-scene {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.995);
+    transform: translateY(4px);
   }
 }
 
-/* Quand une View Transition est active, elle porte le mouvement : la
-   relance de `montee-scene` ferait deux animations pour un seul écran. */
+/* Première venue d'un écran (aucune View Transition en cours) : même
+   mouvement, une seule fois. */
+main#contenu > * {
+  animation: entree-scene var(--duree-scene) ease-out both;
+}
+
+/* Quand une View Transition porte le mouvement, la relance de l'entrée
+   ferait deux animations pour un seul écran. */
 html:active-view-transition main#contenu > * {
   animation: none;
 }
 
 /* ------------------------------------------------------------------ */
-/* Mouvement réduit                                                    */
+/* Champs                                                              */
+/* ------------------------------------------------------------------ */
+
+/* Le focus d'un champ reprend l'anneau de la base, sans halo ajouté : deux
+   signals pour un seul état, c'est un état qu'on ne lit plus. */
+main :is(input, select, textarea):focus-visible:not([aria-invalid="true"]) {
+  border-color: var(--couleur-focus);
+}
+
+main :is(input, select, textarea)[aria-invalid="true"] {
+  border-color: var(--couleur-danger);
+}
+
+/* ------------------------------------------------------------------ */
+/* Cibles tactiles                                                       */
+/* ------------------------------------------------------------------ */
+
+/* Le plan §9 impose des cibles de 44 px sous 1024 px : sur une tablette
+   d'atelier, un bouton de 32 px se manque. Sur desktop, la densité reste
+   première — la règle ne s'applique donc qu'aux écrans étroits. */
+@media (max-width: 1023px) {
+  main :is(button, a, input, select, textarea) {
+    min-height: 44px;
+  }
+
+  main button:not([aria-current]) {
+    min-width: 44px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Mouvement réduit                                                      */
 /* ------------------------------------------------------------------ */
 
 @media (prefers-reduced-motion: reduce) {
-  .ambiance,
-  .ambiance-balayage {
-    display: none;
-  }
-
-  .sceau-marque::after,
-  .cartouche-signal::after,
-  .pastille-signal::after,
-  .icone-theme,
-  .grille-scene > *,
-  .grille-mesures > *,
-  [role="dialog"][data-state="open"],
-  main#contenu .animate-pulse {
-    animation: none;
-  }
-
-  .tuile-mesure {
-    transform: none;
-    transition: none;
-  }
-
-  .bouton-signal::after {
-    display: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
   }
 
   ::view-transition-old(scene),
   ::view-transition-new(scene) {
     animation: none;
   }
-}
-
-/* ------------------------------------------------------------------ */
-/* Finitions transverses                                               */
-/* ------------------------------------------------------------------ */
-
-/* La sélection prend la teinte de l'accent : un repère de lecture de plus,
-   sans jamais remplacer un contraste de texte. */
-::selection {
-  background: color-mix(in oklab, var(--couleur-accent) 30%, transparent);
-  color: var(--couleur-encre);
-}
-
-/* Barres de défilement fines, teintées, sur tous les conteneurs — y compris
-   les tables larges. Le pouce garde une taille de préhension confortable. */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklab, var(--couleur-accent) 38%, transparent) transparent;
-}
-
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  border: 3px solid transparent;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--couleur-accent) 38%, transparent);
-  background-clip: content-box;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in oklab, var(--couleur-accent) 60%, transparent);
-  background-clip: content-box;
-}
-
-/* Halo de focus sur les champs : il s'ajoute à l'anneau existant, il ne le
-   remplace pas. Les champs en erreur gardent leur bordure de danger. */
-main#contenu :is(input, select, textarea):focus-visible:not([aria-invalid="true"]) {
-  border-color: color-mix(in oklab, var(--couleur-accent) 55%, var(--couleur-bordure));
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--couleur-accent) 14%, transparent);
 }

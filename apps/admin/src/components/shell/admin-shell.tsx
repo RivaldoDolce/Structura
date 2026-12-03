@@ -30,6 +30,11 @@ export interface ProprietesShell {
  * Deux règles de robustesse tient ici plutôt qu'à l'écran : le tiroir et la
  * palette s'excluent mutuellement (deux couches modales ouvertes à la fois
  * se volent le focus), et `⌘K` n'est pas capté pendant une saisie de texte.
+ *
+ * La colonne de navigation est coulée contre le bord, séparée par un filet :
+ * une planche d'atelier ne flotte pas au-dessus de l'établi. Aucune couche
+ * décorative n'est posée derrière le travail — la profondeur vient des crans
+ * de surface, pas d'une lumière.
  */
 export function AdminShell({ session, children }: ProprietesShell) {
   const [tiroirOuvert, setTiroirOuvert] = useState(false);
@@ -71,20 +76,17 @@ export function AdminShell({ session, children }: ProprietesShell) {
   }
 
   return (
-    <div className="bg-page text-encre relative isolate flex min-h-dvh flex-col lg:grid lg:grid-cols-[17rem_1fr]">
+    <div className="bg-page text-encre relative isolate flex min-h-dvh flex-col lg:grid lg:grid-cols-[16rem_1fr]">
       <Ambiance />
 
       <a
         href="#contenu"
-        className="focus:bg-surface focus:shadow-panneau sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:px-3 focus:py-2 focus:text-sm"
+        className="focus:bg-surface focus:text-encre sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:px-3 focus:py-2 focus:text-sm"
       >
         Aller au contenu principal
       </a>
 
-      {/* La navigation est un panneau flottant, détaché du bord par une
-          marge : l'écran n'est plus une grille de couloirs, c'est une
-          console posée sur la scène. */}
-      <aside className="relative z-10 hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:p-3 lg:pr-0">
+      <aside className="border-ligne bg-surface relative z-10 hidden border-r lg:sticky lg:top-0 lg:block lg:h-dvh">
         <Sidebar session={session} />
       </aside>
 
@@ -101,12 +103,12 @@ export function AdminShell({ session, children }: ProprietesShell) {
           />
         </header>
 
-        <div className="border-ligne/70 border-b px-5 py-2.5 lg:px-8">
+        <div className="border-ligne border-b px-4 py-2 lg:px-6">
           <FilAriane />
         </div>
 
-        <main id="contenu" className="min-w-0 flex-1 px-5 py-7 lg:px-8 lg:py-8">
-          {children}
+        <main id="contenu" className="min-w-0 flex-1 px-4 py-6 lg:px-6 lg:py-6">
+          <div className="mx-auto w-full max-w-[1360px]">{children}</div>
         </main>
       </div>
 
@@ -115,25 +117,23 @@ export function AdminShell({ session, children }: ProprietesShell) {
           <Dialog.Overlay className="bg-overlay fixed inset-0 z-40" />
           <Dialog.Content
             aria-label="Navigation"
-            className="border-ligne bg-surface fixed inset-y-2 left-2 z-50 w-72 rounded-lg border shadow-survol lg:hidden"
+            className="border-ligne bg-surface shadow-survol fixed inset-y-0 left-0 z-50 flex w-72 border-r lg:hidden"
           >
             <Dialog.Title className="sr-only">Navigation</Dialog.Title>
             <Dialog.Description className="sr-only">
               Accès aux écrans du back-office.
             </Dialog.Description>
 
-            <div className="border-ligne flex items-center justify-end border-b px-2 py-2">
-              <button
-                type="button"
-                onClick={() => setTiroirOuvert(false)}
-                aria-label="Fermer la navigation"
-                className="text-encre-2 hover:bg-surface-2 hover:text-encre rounded-md p-2 transition-colors duration-150"
-              >
-                <X aria-hidden="true" className="size-5" strokeWidth={1.75} />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setTiroirOuvert(false)}
+              aria-label="Fermer la navigation"
+              className="text-encre-2 hover:bg-surface-2 hover:text-encre absolute top-2 right-2 rounded-md p-2 transition-colors duration-150"
+            >
+              <X aria-hidden="true" className="size-5" strokeWidth={1.75} />
+            </button>
 
-            <div className="h-[calc(100%-3.25rem)]">
+            <div className="min-h-0 flex-1">
               <Sidebar session={session} onNavigation={() => setTiroirOuvert(false)} />
             </div>
           </Dialog.Content>

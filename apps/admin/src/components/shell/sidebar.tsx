@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 
 import { libelleRole } from "@contracts/permissions";
 
+import { LogoStructura } from "@/components/marque/logo-structura";
 import { cn } from "@/lib/cn";
 import { initiales } from "@/lib/formatage";
 import { NAVIGATION } from "@/navigation/table-navigation";
@@ -18,19 +19,23 @@ export interface ProprietesSidebar {
 }
 
 /**
- * Colonne de navigation — v3 : un panneau flottant.
+ * Colonne de navigation — v4 « atelier ».
  *
- * Le parent (`admin-shell`) lui laisse une marge : la colonne n'est plus
- * coulée dans le bord de l'écran, elle est posée sur la scène comme un
- * instrument. Le sceau de marque ouvre la colonne, le profil la ferme :
- * deux repères fixes entre lesquels la navigation défile.
+ * La colonne est coulée contre le bord gauche, séparée par un filet : c'est
+ * le port d'attache de la console, pas une carte posée sur une scène. La
+ * marque ouvre la colonne, le profil la ferme : deux repères fixes entre
+ * lesquels la navigation défile.
  *
  * Trois états distincts pour une entrée, jamais deux :
  * — module livré et autorisé : un lien ;
  * — module livré mais interdit : rien ne s'affiche ;
  * — module non livré : le libellé reste lisible, avec la mention « Bientôt »
- *   et sans lien. Un lien qui ne mène nulle part apprend à l'opérateur à ne
- *   plus croire aux liens.
+ * et sans lien. Un lien qui ne mène nulle part apprend à l'opérateur à ne
+ * plus croire aux liens.
+ *
+ * L'entrée active est marquée par trois signes concordants — fond enfoncé,
+ * encre pleine, liseré latérite — et par `aria-current`. L'accent reste
+ * rare : la colonne entière ne compte qu'un liseré à la fois.
  */
 export function Sidebar({ session, onNavigation }: ProprietesSidebar) {
   const { utilisateur } = session;
@@ -43,27 +48,19 @@ export function Sidebar({ session, onNavigation }: ProprietesSidebar) {
   return (
     <nav
       aria-label="Navigation principale"
-      className={cn(
-        "border-ligne bg-surface/70 shadow-panneau flex h-full flex-col overflow-hidden",
-        "rounded-lg border px-3 py-5 backdrop-blur-xl"
-      )}
+      className="flex h-full flex-col overflow-hidden"
     >
-      <div className="flex shrink-0 items-center gap-3 px-1 pb-5">
-        <span
-          aria-hidden="true"
-          className="sceau-marque text-accent-encre flex size-9 shrink-0 items-center justify-center rounded-md font-mono text-base font-bold"
-        >
-          S
-        </span>
+      <div className="border-ligne flex shrink-0 items-center gap-2.5 border-b px-4 py-3">
+        <LogoStructura taille={28} />
         <div className="min-w-0">
-          <p className="text-encre truncate text-sm font-semibold tracking-tight">Structura</p>
-          <p className="text-encre-3 font-mono text-[0.625rem] tracking-[0.2em] uppercase">
-            Back-office
+          <p className="text-encre font-display truncate text-sm leading-5 font-semibold">
+            Structura
           </p>
+          <p className="text-encre-3 font-mono text-xs leading-4">Back-office</p>
         </div>
       </div>
 
-      <ol className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto pr-1">
+      <ol className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-2 py-4">
         {groupes.map((groupe) => (
           <li key={groupe.id}>
             <Groupe groupe={groupe} onNavigation={onNavigation} />
@@ -71,20 +68,19 @@ export function Sidebar({ session, onNavigation }: ProprietesSidebar) {
         ))}
       </ol>
 
-      <div className="border-ligne bg-surface-2/60 mt-4 flex shrink-0 items-center gap-3 rounded-md border p-2.5">
+      <div className="border-ligne flex shrink-0 items-center gap-2.5 border-t px-4 py-3">
         <span
           aria-hidden="true"
-          className="bg-accent/12 text-accent flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
+          className="border-ligne bg-surface-2 text-encre-2 flex size-8 shrink-0 items-center justify-center rounded-xs border font-mono text-xs font-medium"
         >
           {initiales(utilisateur.prenom, utilisateur.nom)}
         </span>
         <div className="min-w-0">
-          <p className="text-encre truncate text-sm font-medium">
+          <p className="text-encre truncate text-sm leading-5 font-medium">
             {utilisateur.prenom} {utilisateur.nom}
           </p>
-          <p className="text-encre-2 truncate text-xs">{libelleRole(utilisateur.role)}</p>
-          <p className="text-encre-3 mt-0.5 font-mono text-[0.625rem] tracking-[0.16em] uppercase">
-            {session.permissions.length} accès
+          <p className="text-encre-2 truncate text-xs leading-4">
+            {libelleRole(utilisateur.role)} · {session.permissions.length} accès
           </p>
         </div>
       </div>
@@ -103,11 +99,11 @@ function Groupe({ groupe, onNavigation }: ProprietesGroupe) {
     <div>
       <h2
         id={identifiant}
-        className="text-encre-3 px-2 pb-2 text-[0.6875rem] font-semibold tracking-[0.14em] uppercase"
+        className="text-encre-3 px-2 pb-1.5 text-xs leading-4 font-medium"
       >
         {groupe.libelle}
       </h2>
-      <ul aria-labelledby={identifiant} className="flex flex-col gap-1">
+      <ul aria-labelledby={identifiant} className="flex flex-col gap-px">
         {groupe.entrees.map((entree) => (
           <Entree key={entree.id} entree={entree} onNavigation={onNavigation} />
         ))}
@@ -125,18 +121,18 @@ function Entree({ entree, onNavigation }: ProprietesEntree) {
   const Icone = entree.icone;
   const { pathname } = useLocation();
   const actif = estRouteActive(entree.route, pathname);
-  const style = "flex items-center gap-3 rounded-md px-2.5 py-2 text-sm";
+  const style = "flex h-8 items-center gap-2.5 rounded-md px-2 text-sm";
 
   if (!entree.disponible) {
     return (
-      <li aria-disabled="true" className={cn(style, "text-encre-3 cursor-not-allowed")}>
-        <span className="bg-surface-2 flex size-7 shrink-0 items-center justify-center rounded-sm">
-          <Icone aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
-        </span>
+      <li
+        aria-disabled="true"
+        className={cn(style, "text-encre-3 cursor-default")}
+        title="Module non livré"
+      >
+        <Icone aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
         <span className="truncate">{entree.libelle}</span>
-        <span className="text-encre-3 ml-auto text-[0.6875rem] tracking-wide uppercase">
-          Bientôt
-        </span>
+        <span className="text-encre-3 ml-auto font-mono text-xs">Bientôt</span>
       </li>
     );
   }
@@ -148,23 +144,22 @@ function Entree({ entree, onNavigation }: ProprietesEntree) {
         onClick={onNavigation}
         // La scène change par une View Transition ; le chrome (sidebar,
         // topbar) reste immobile. Les navigateurs sans API retombent sur
-        // l'entrée `montee-scene`, sans erreur.
+        // l'entrée `entree-scene`, sans erreur.
         viewTransition
         aria-current={actif ? "page" : undefined}
         className={cn(
           style,
-          "text-encre-2 hover:bg-surface-2 hover:text-encre transition-colors duration-150",
-          actif && "bg-surface-2 text-encre font-medium"
+          "hover:bg-surface-2 text-encre-2 transition-colors duration-100",
+          // Actif : le fond s'enfonce d'un cran, l'encre passe au plein, et
+          // un liseré de 2 px prend la place vacante du filet.
+          actif && "bg-surface-2 carte-liser text-encre font-medium"
         )}
       >
-        <span
-          className={cn(
-            "flex size-7 shrink-0 items-center justify-center rounded-sm transition-colors duration-150",
-            actif ? "bg-accent/14 text-accent" : "bg-surface-2 text-encre-3"
-          )}
-        >
-          <Icone aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
-        </span>
+        <Icone
+          aria-hidden="true"
+          className={cn("size-4 shrink-0", actif ? "text-accent" : "text-encre-3")}
+          strokeWidth={1.75}
+        />
         <span className="truncate">{entree.libelle}</span>
       </Link>
     </li>
