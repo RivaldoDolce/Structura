@@ -1,0 +1,34 @@
+STRUCTURA — Kit logo (version 1.0 définitive, novembre 2026)
+
+Bloc logo officiel, sur trois lignes, toujours dans sa version complète :
+  1. Signature (console) + STRUCTURA
+  2. Penser juste. Bâtir solide.
+  3. ARCHITECTURE & AMÉNAGEMENT · STRUCTURE & RÉALISATION
+
+POUR LE SITE WEB
+  - En-tête du site        : SVG-vectoriel/structura-bloc-logo-compact-fond-sombre.svg
+  - Section d'accueil      : SVG-vectoriel/structura-bloc-logo-fond-sombre.svg
+  - Favicon                : SVG-vectoriel/structura-signature-icone.svg
+  Tous les SVG sont 100 % vectorisés : aucun texte, aucune police nécessaire pour les afficher.
+
+TROIS USAGES SEULEMENT
+  1. Logo complet : par défaut, partout (site, cartes, devis, en-têtes, panneaux).
+       structura-bloc-logo-fond-clair / fond-sombre           grands formats (activités sur une ligne)
+       structura-bloc-logo-compact-fond-clair / fond-sombre   formats réduits (activités sur deux lignes)
+  2. Une couleur : uniquement si la technique l'impose (tampon, gravure, sérigraphie, broderie).
+       structura-bloc-logo-mono-bleu-nuit / mono-blanc (et versions compact)
+  3. Signature seule : broderie poitrine, favicon, icône d'application, cachet.
+       structura-signature / structura-signature-icone
+  Fichiers structura-logo-*.svg : le logo sans baseline ni activités, pour les cas particuliers.
+
+FORMATS
+  SVG-vectoriel/ : imprimeur, brodeur, site web (vectoriel, définitif).
+  PNG/           : images haute définition, fond transparent (Word, Excel, réseaux sociaux).
+  Polices/       : les 3 polices de la charte, à installer sur l'ordinateur
+                   (double-clic sur chaque fichier > Installer). Licences libres incluses (SIL OFL).
+                   Sur le site, elles se chargent depuis Google Fonts (lien en page 10 de la charte).
+
+TAILLES
+  - Activités jamais sous 6 pt à l'impression ni 8 px à l'écran.
+  - Nom de moins de 20 px (4 cm) : utiliser la signature seule.
+  - Dos de vêtement : logo complet d'au moins 20 cm de large.

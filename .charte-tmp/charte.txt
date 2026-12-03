@@ -1,0 +1,420 @@
+CHARTE GRAPHIQUE                                                                     VERSION 1.0 · NOVEMBRE 2026
+
+
+
+
+           S RUC URA
+           Penser juste. Bâtir solide.
+           ARCHITECTURE & AMÉNAGEMENT · STRUCTURE & RÉALISATION
+
+
+
+
+Logo · Baseline · Couleurs · Typographies · Documents · Consignes web   DOCUMENT À USAGE INTERNE ET PRESTATAIRES
+    S RUC URA
+    Penser juste. Bâtir solide.
+    ARCHITECTURE & AMÉNAGEMENT
+    STRUCTURE & RÉALISATION                                                                                                    CHARTE GRAPHIQUE · 02 / 10
+
+
+
+
+02 Le logo
+                                                                                             TROIS ÉLÉMENTS, TROIS ÉTAPES DU PROJET
+
+
+                                                                                                         La console, signature LATÉRITE
+                                                                                                         Porte-à-faux audacieux, plus grand que le nom : il
+                                                                                                         s’avance au-dessus du S. C’est l’architecture, la
+                                                                                                         forme.
+
+                                                                                                         La poutre en T GRIS BÉTON
+                                                                                                         Le premier T, table et âme en perspective. C’est la
+                                                                                                         structure, le calcul qui fait tenir la forme.
+
+                   S RUC URA                                                                             La grue à tour GRIS MÉTAL
+                                                                                                         Le second T, mât et flèche en treillis. C’est la
+                   Penser juste. Bâtir solide.
+                                                                                                         réalisation, la mise en œuvre.
+                   A RC HI T EC T UR E & A M ÉN A GE ME N T · STR UCT URE & RÉA LIS ATI ON
+
+
+                                                                                             TAILLES MINIMALES
+
+
+                                                                                              160 px · 40 mm                      16 px · 8 mm
+                                                                                              Logo complet, écran ·               Signature seule, écran ·
+                                                                                              impression                          impression
+
+
+
+
+Pointillé latérite : zone de protection, un vide au moins égal à la hauteur du S sur les
+quatre côtés.
+    S RUC URA
+    Penser juste. Bâtir solide.
+    ARCHITECTURE & AMÉNAGEMENT
+    STRUCTURE & RÉALISATION                                                                                                                            CHARTE GRAPHIQUE · 03 / 10
+
+
+
+
+03 Déclinaisons du logo
+
+
+
+           S RUC URA                                                         S RUC URA                                                            S RUC URA
+                                                                                                                                                  Penser juste. Bâtir solide.
+           Penser juste. Bâtir solide.                                       Penser juste. Bâtir solide.                                          ARCHITECTURE & AMÉNAGEMENT
+           ARCHITECTURE & AMÉNAGEMENT · STRUCTURE & RÉALISATION              ARCHITECTURE & AMÉNAGEMENT · STRUCTURE & RÉALISATION                 STRUCTURE & RÉALISATION
+
+
+
+
+                                                                                                                                    Complet · format réduit
+Complet · fond clair                                              Complet · bleu nuit                                               Cartes de visite, en-têtes, devis : activités sur deux
+Logo par défaut, sur tous les supports                            Logo par défaut sur fond sombre : site, enseigne                  lignes
+
+
+
+
+           S RUC URA                                                         S RUC URA
+           Penser juste. Bâtir solide.                                       Penser juste. Bâtir solide.
+           ARCHITECTURE & AMÉNAGEMENT · STRUCTURE & RÉALISATION              ARCHITECTURE & AMÉNAGEMENT · STRUCTURE & RÉALISATION
+
+
+
+
+Une couleur · bleu nuit                                           Une couleur · blanc                                               Signature seule
+Seulement si la technique l’impose : tampon, gravure              Seulement si la technique l’impose : sérigraphie, textile         Broderie poitrine, cachet, icône, favicon
+    S RUC URA
+    Penser juste. Bâtir solide.
+    ARCHITECTURE & AMÉNAGEMENT
+    STRUCTURE & RÉALISATION                                                                                                      CHARTE GRAPHIQUE · 04 / 10
+
+
+
+
+04 Baseline & ligne d’activités
+BASELINE
+
+
+Penser juste. Bâtir solide.
+Deux phrases courtes, un rythme ferme. Penser juste : la rigueur de la
+                                                                                                  S RUC URA
+                                                                                                  Penser juste. Bâtir solide.
+conception et du calcul. Bâtir solide : la qualité de la réalisation. Toujours                    ARCHITECTURE & AMÉNAGEMENT · STRUCTURE & RÉALISATION
+
+juste sous le nom, alignée sur le S, pour se lire d’un trait : « Structura,
+penser juste, bâtir solide ». Space Grotesk normal (400), à environ un
+tiers de la hauteur du nom, un ton plus doux que le nom. Jamais en               COMPLET · FOND CLAIR
+italique, jamais à l’opposé du logo.
+
+LIGNE D’ACTIVITÉS
+
+ARCHITECTURE & AMÉNAGEMENT · STRUCTURE & RÉALISATION
+                                                                                                      S RUC URA
+Deux paires, dans l’ordre du projet, qui reprennent les trois éléments du                            Penser juste. Bâtir solide.
+logo. IBM Plex Mono, capitales espacées. Grands formats : une ligne.                                 ARCHITECTURE & AMÉNAGEMENT
+                                                                                                     STRUCTURE & RÉALISATION
+Formats réduits (nom sous 48 px ou 12 cm : cartes, en-têtes, site) : deux
+lignes, plus grandes. Jamais sous 6 pt imprimé ou 8 px à l’écran.
+                                                                                 FORMAT RÉDUIT · ACTIVITÉS SUR DEUX LIGNES
+
+            Architecture & aménagement
+            La console : la forme, l’audace, les intérieurs et le paysage
+
+            Structure
+            La poutre en T : le calcul qui fait tenir                                             S RUC URA
+                                                                                                  Penser juste. Bâtir solide.
+                                                                                                  ARCHITECTURE & AMÉNAGEMENT · STRUCTURE & RÉALISATION
+
+
+            Réalisation
+            La grue : la mise en œuvre sur le chantier
+                                                                                 BLEU NUIT · COUVERTURES, SITE, PANNEAUX
+   S RUC URA
+   Penser juste. Bâtir solide.
+   ARCHITECTURE & AMÉNAGEMENT
+   STRUCTURE & RÉALISATION                                                                                                                                                                   CHARTE GRAPHIQUE · 05 / 10
+
+
+
+
+05 Règles d’usage
+TROIS TAILLES D’USAGE — TOUJOURS LE LOGO COMPLET                                       À NE PAS FAIRE
+
+Grand format                                                   NOM ≥ 48 PX · ≥ 12 CM
+
+
+
+   S RUC URA
+   Penser juste. Bâtir solide.
+   ARCHITECTURE & AMÉNAGEMENT · STRUCTURE & RÉALISATION                                    S RUC
+                                                                                           Penser juste. Bâtir solide.
+                                                                                                                                                   URA                                           S RUC URA
+                                                                                                                                                                                                 Penser juste. Bâtir solide.
+                                                                                           ARCHITECTURE          &   AMÉNAGEMENT               ·   STRUCTURE           &   RÉALISATION
+                                                                                                                                                                                                 ARCHITECTURE & AMÉNAGEMENT · STRUCTURE & RÉALISATION
+
+
+
+Format réduit                                             NOM 20 À 48 PX · 4 À 12 CM
+
+
+
+   S RUC URA
+   Penser juste. Bâtir solide.
+   ARCHITECTURE & AMÉNAGEMENT
+   STRUCTURE & RÉALISATION
+                                                                                          Étirer ou déformer                                                                                   Changer les couleurs
+
+Très petit                                                      NOM < 20 PX · < 4 CM
+
+
+        Favicon, icône, cachet : la signature seule remplace le bloc.
+
+                                                                                                     C                                             URA                                               S RUC URA
+                                                                                                S RU       juste
+                                                                                                                          . Bâti
+                                                                                                                                    r   solide
+                                                                                                                                               .
+                                                                                                                                                · ST
+                                                                                                                                                     RU   CT UR
+                                                                                                                                                                  E &
+                                                                                                                                                                      RÉ AL
+                                                                                                                                                                              IS AT
+                                                                                                                                                                                      IO N
+                                                                                                                                                                                                     Penser juste. Bâtir solide.
+                                                                                                 P   enser               & AM
+                                                                                                                              ÉN   AG EM
+                                                                                                                                           EN T                                                      ARCHITECTURE & AMÉNAGEMENT · STRUCTURE & RÉALISATION
+
+                                                                                                            EC   TU RE
+                                                                                                 AR   CH IT
+
+
+
+
+                     Broderie et textile
+                     Poitrine : signature seule (6 à 9 cm). Dos : logo complet, au
+                     moins 20 cm de large pour que le treillis de la grue reste net.
+
+                                                                                          Pivoter ou incliner                                                                                  Poser sur un fond chargé
+    S RUC URA
+    Penser juste. Bâtir solide.
+    ARCHITECTURE & AMÉNAGEMENT
+    STRUCTURE & RÉALISATION                                                                                                         CHARTE GRAPHIQUE · 06 / 10
+
+
+
+
+06 Couleurs — la règle 60 / 30 / 10
+
+
+
+
+  60 %                                       30 %                                     +                                            10 %
+Bleu nuit                                  Blanc                                    Béton clair                                 Latérite
+HEX #0B1622                                HEX #FFFFFF                              HEX #E9ECEF                                 HEX #B9561F
+RVB 11 · 22 · 34                           RVB 255 · 255 · 255                      RVB 233 · 236 · 239                         RVB 185 · 86 · 31
+CMJN 90 · 70 · 45 · 70                     CMJN 0 · 0 · 0 · 0                       CMJN 7 · 4 · 4 · 0                          CMJN 15 · 75 · 100 · 5
+Couleur identitaire : site, couvertures,   Documents, plans, notes de calcul.       Fonds secondaires, tableaux.                Seul accent : signature, boutons, filets.
+texte sur clair.
+
+
+
+COULEURS DU LOGO UNIQUEMENT                               COULEUR FONCTIONNELLE                                    RÈGLES
+
+       #5E656C gris béton — poutre en T                          #5F6B76 gris texte — légendes sur fond            Texte blanc sur latérite. Sur bleu nuit, la latérite ne
+                                                                 clair                                             sert de texte qu’à 24 px et plus. Jamais de grand
+       #3E4A56 gris métal — grue                                                                                   aplat latérite, un seul accent par page.
+
+       #E3925F / #7A3812 — faces de la signature
+   S RUC URA
+   Penser juste. Bâtir solide.
+   ARCHITECTURE & AMÉNAGEMENT
+   STRUCTURE & RÉALISATION                                                                                                  CHARTE GRAPHIQUE · 07 / 10
+
+
+
+
+07 Typographies & formes
+TROIS POLICES, GRATUITES (GOOGLE FONTS)                                                           FORMES
+
+                                                                                                           Angles vifs, comme le béton et les plans. 4 px
+
+Aa
+                        Space Grotesk
+                                                                                                           d’arrondi au maximum.
+                        Logo, titres, chiffres clés · 600 et 400
+                        ABCDEFGHIJKLM 0123456789
+                                                                                                           Filets fins de 1 px plutôt que des ombres.
+
+
+
+Aa                      Inter
+                        Texte courant, devis, rapports, site · 400, 500, 600
+                        Étude de structure en béton armé conforme à l’Eurocode 2.
+                                                                                                  LE TON
+                                                                                                           Espacements sur une grille de 8 px : 8, 16, 24, 32,
+                                                                                                           48, 64.
+
+
+                        IBM Plex Mono
+Aa                      Cartouches, références, cotes · 400 et 500
+                        PLANCHE S-04 · ÉCH. 1/50
+                                                                                                   OUI
+                                                                                                   « Étude de structure conforme à l’Eurocode 2, livrée
+                                                                                                   en 10 jours. »
+HIÉRARCHIE
+
+
+Titre 1                                                                        48 / 52 PX · 600
+                                                                                                    NON
+                                                                                                    « Les meilleurs ingénieurs du pays !!! »
+Titre 2                                                                        32 / 38 PX · 600
+                                                                                                  Clair, technique, rassurant. Des faits, une méthode.
+Texte courant                                                                  16 / 25 PX · 400
+
+LIBELLÉ TECHNIQUE                                                          12 PX · CAPITALES
+   S RUC URA
+   Penser juste. Bâtir solide.
+   ARCHITECTURE & AMÉNAGEMENT
+   STRUCTURE & RÉALISATION                                                                                                           CHARTE GRAPHIQUE · 08 / 10
+
+
+
+
+08 Applications
+
+        S RUC URA                                                Ingénierie   Plans     Réalisations             Suivi de chantier      DEMANDER UN DEVIS
+        Penser juste. Bâtir solide.
+        ARCHITECTURE & AMÉNAGEMENT
+        STRUCTURE & RÉALISATION
+
+
+
+
+          INGÉNIERIE & CONSTRUCTION
+
+
+   L’ingénierie qui construit                                                                             [Photo ou rendu de chantier]
+
+
+   en confiance.
+SITE WEB — EN-TÊTE ET PREMIÈRE SECTION (LOGO COMPLET, FORMAT RÉDUIT)
+
+
+
+                                        [Prénom NOM]
+                                        Ingénieur génie civil                            S RUC URA
+        S RUC URA
+                                                                                         Penser juste. Bâtir solide.
+                                                                                         ARCHITECTURE & AMÉNAGEMENT
+                                                                                         STRUCTURE & RÉALISATION                      NOTE DE CALCUL · IND. A
+        Penser juste. Bâtir solide.
+        ARCHITECTURE & AMÉNAGEMENT      [+237 6XX XX XX XX]
+        STRUCTURE & RÉALISATION
+                                        [contact@structura.cm]                        [Villa R+1 — Quartier, ville]
+                                        [Quartier, ville]
+                                                                                       RÉF.                            NORME                DATE
+CARTE DE VISITE — RECTO               CARTE DE VISITE — VERSO                          [NC-2026-014]                   [Eurocode 2]         [JJ/MM/AAAA]
+
+
+
+                                                                                EN-TÊTE DE DOCUMENT TECHNIQUE
+   S RUC URA
+   Penser juste. Bâtir solide.
+   ARCHITECTURE & AMÉNAGEMENT
+   STRUCTURE & RÉALISATION                                                                                                                                                                        CHARTE GRAPHIQUE · 09 / 10
+
+
+
+
+09 En-têtes de documents
+                                                                                                                                                                                     RÈGLES
+
+      S RUC URA                                           [+237 6XX XX XX XX]
+                                                                                            S RUC URA                                                          [+237 6XX XX XX XX]
+                                                                                                                                                                                     En-tête
+      Penser juste. Bâtir solide.
+      ARCHITECTURE & AMÉNAGEMENT
+      STRUCTURE & RÉALISATION
+                                                      [contact@structura.cm]
+                                                          [www.structura.cm]
+                                                                                            Penser juste. Bâtir solide.
+                                                                                            ARCHITECTURE & AMÉNAGEMENT
+                                                                                            STRUCTURE & RÉALISATION
+                                                                                                                                                            [contact@structura.cm]
+                                                                                                                                                                [www.structura.cm]
+                                                                                                                                                                                     Bloc logo à gauche (55 mm de large) : logo,
+                                                                                                                                                                                     baseline, activités sur deux lignes. Contacts à
+                                                 [Ville], le [JJ/MM/AAAA]
+                                                                                                                                                                                     droite. Filet bleu nuit de 1 px.
+                                                                                   DEVIS N° [D-2026-001]                                                 Date : [JJ/MM/AAAA]
+
+   [Destinataire]
+   [Adresse]                                                                           PROJET                                              CLIENT                                    Marges
+                                                                                       [Intitulé, lieu]                                    [Nom, adresse]
+   Objet : [Objet du courrier]                                                                                                                                                       20 mm en haut et sur les côtés, 15 mm en bas.
+   [Corps du courrier]                                                                 N°       DÉSIGNATION                      U           QTÉ    P.U.          MONTANT            Texte en Inter 10 pt.
+                                                                                   1          [Lot 1 — Architecture]                 [U]      [Q]     [P.U.]        [Montant]
+                                                                                   2          [Lot 2 — Étude structurale]            [U]      [Q]     [P.U.]        [Montant]        Accent
+                                                                                   3          [Lot 3 — Réalisation]                  [U]      [Q]     [P.U.]        [Montant]        Un seul élément latérite par page : le total TTC
+                                                                                                                                                                                     d’un devis, ou rien sur un courrier.
+
+                                                                                                                                                                                     Pied de page légal
+                                                                                                                                                                                     Raison sociale, forme juridique, RCCM, NIU,
+                                                                                                                                                                                     adresse, contacts. À compléter après
+                                                                                                                                                                                     l’immatriculation.
+                                                                                                                               Total HT                          [000 000] FCFA
+                                                                                                                               TVA [19,25 %]                       [00 000] FCFA
+                                                                                                                                 Total TTC                      [000 000] FCFA
+
+                                                    [Signature et cachet]          Validité : [30] jours · Conditions de paiement : [à préciser]
+
+   [Raison sociale] · [Forme juridique] · RCCM [N°] · NIU [N°]                     [Raison sociale] · [Forme juridique] · RCCM [N°] · NIU [N°]
+   [Adresse / BP] · [Téléphone] · [E-mail] · [Site web]                            [Adresse / BP] · [Téléphone] · [E-mail] · [Site web]
+
+
+
+
+PAPIER À EN-TÊTE · A4                                                           DEVIS · PREMIÈRE PAGE
+     S RUC URA
+     Penser juste. Bâtir solide.
+     ARCHITECTURE & AMÉNAGEMENT
+     STRUCTURE & RÉALISATION                                                                                                   CHARTE GRAPHIQUE · 10 / 10
+
+
+
+
+10 Consignes pour le site web
+                                                                                    VARIABLES CSS
+01     Corriger l’adresse
+       « strutura.netlify.app » s’écrit sans le C. Réserver un vrai domaine :          :root {
+       structura.cm ou structura.com.                                                      --bleu-nuit: #0B1622;
+                                                                                           --blanc:       #FFFFFF;
+02     Remplacer le cyan par la latérite                                                   --beton:       #E9ECEF;
+                                                                                           --laterite:    #B9561F;
+       Bouton « Demander un devis », filets, mots en accent : latérite #B9561F,
+       texte blanc sur les boutons.                                                        --ink-muted: #9AA5AF;
+                                                                                           --line:        #1F2D3B;
+                                                                                           --font-display: "Space Grotesk", Arial, sans-serif;
+03     Changer les polices                                                                 --font-sans:       Inter, Arial, sans-serif;
+       Titres en Space Grotesk 600 au lieu de la police à empattements ; texte en          --font-mono:       "IBM Plex Mono", monospace;
+       Inter.                                                                          }
+
+
+04     Intégrer le logo                                                             POLICES (DANS LE <HEAD>)
+       En-tête : bloc logo compact fond sombre. Grande section d’accueil : bloc
+       logo complet. Favicon : signature-icône.                                        <link href="https://fonts.googleapis.com/css2?
+                                                                                       family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;50
+                                                                                       0;600&family=Space+Grotesk:wght@400;600&display=swap"
+05     Vraies images
+                                                                                       rel="stylesheet">
+       Remplacer peu à peu les images générées par des rendus de projets et
+       photos de chantier.
+                                                                                    Fichiers du logo fournis à part (kit SVG 100 % vectorisé : aucune police
+                                                                                    nécessaire pour les afficher).
+
