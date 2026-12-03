@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 
@@ -6,6 +7,8 @@ import { EtatInterdit } from "@/components/etat";
 import { Ambiance } from "@/components/shell/ambiance";
 import { Sidebar } from "@/components/shell/sidebar";
 import { Topbar } from "@/components/shell/topbar";
+import { BarreOnglets } from "@/components/shell/barre-onglets";
+import { correspondance } from "@/navigation/correspondance";
 import { FilAriane } from "@/components/shell/fil-ariane";
 import { PaletteCommandes } from "@/components/shell/palette-commandes";
 import { useTheme } from "@/hooks/use-theme";
@@ -40,6 +43,10 @@ export function AdminShell({ session, children }: ProprietesShell) {
   const [tiroirOuvert, setTiroirOuvert] = useState(false);
   const [paletteOuverte, setPaletteOuverte] = useState(false);
   const { theme, basculer } = useTheme();
+  const { pathname } = useLocation();
+  // Une seule lecture de la route pour la barre d'application mobile : la
+  // question « où suis-je ? » se pose une fois par rendu, pas par composant.
+  const titre = correspondance(pathname)?.entree.libelle ?? null;
 
   const ouvrirPalette = useCallback(() => {
     setTiroirOuvert(false);
@@ -94,20 +101,21 @@ export function AdminShell({ session, children }: ProprietesShell) {
         <header role="banner" className="sticky top-0 z-30">
           <Topbar
             theme={theme}
-            onOuvrirMenu={() => {
-              setPaletteOuverte(false);
-              setTiroirOuvert(true);
-            }}
+            titre={titre}
             onOuvrirPalette={ouvrirPalette}
             onBasculerTheme={basculer}
           />
         </header>
 
-        <div className="border-ligne border-b px-4 py-2 lg:px-6">
+        {/* Le fil d'Ariane est un repère de desktop : sur téléphone, la barre
+            d'application et les onglets du bas disent déjà où l'on est. */}
+        <div className="border-ligne hidden border-b px-4 py-2 lg:block lg:px-6">
           <FilAriane />
         </div>
 
-        <main id="contenu" className="min-w-0 flex-1 px-4 py-6 lg:px-6 lg:py-6">
+        {/* Respiration basse : l'onglet du pouce ne doit jamais recouvrir la
+            dernière ligne d'une liste. */}
+        <main id="contenu" className="min-w-0 flex-1 px-4 pt-5 pb-24 lg:px-6 lg:py-6 lg:pb-6">
           <div className="mx-auto w-full max-w-[1360px]">{children}</div>
         </main>
       </div>
@@ -139,6 +147,14 @@ export function AdminShell({ session, children }: ProprietesShell) {
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
+
+      <BarreOnglets
+        role={session.utilisateur.role}
+        onOuvrirPlus={() => {
+          setPaletteOuverte(false);
+          setTiroirOuvert(true);
+        }}
+      />
 
       <PaletteCommandes session={session} ouverte={paletteOuverte} onFermer={fermerPalette} />
     </div>

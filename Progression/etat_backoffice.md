@@ -812,3 +812,224 @@ npm run typecheck        # 0 erreur
   les différences, pas un instantané restaurable.
 - Mobile 390 px, zoom 200 %, Axe et Lighthouse : non mesurés sur ce lot.
 - L'alerte « chunk > 500 Ko » du build reste antérieure au lot.
+
+---
+
+## 18. Refonte visuelle v4 — « atelier »
+
+La v3 (« console aurora ») avait été dessinée avant la charte graphique :
+aurore cyan, halo qui suivait le pointeur, sceau rotatif, cartes de marketing
+très arrondies. Elle sentait le gabarit. La v4 part d'un seul postulat :
+**l'écran de travail d'un fabricant de plans et d'un chef de chantier est une
+planche cotée, pas un vaisseau spatial.**
+
+### 18.1 Ce qui a été retiré, et pourquoi
+
+| Retiré | Raison |
+| --- | --- |
+| Scène d'aurore (`#ambiance`, nappes floues animées) | aucune information, coût de recomposition permanent |
+| Halo de projecteur suivant la souris | effet de démo ; sur un écran dense, il déplace l'attention du chiffre vers la souris |
+| Bagues rotatives, sceau tournant, pulsations | mouvement infini = mouvement qui ne dit rien |
+| `balayage-hud`, dégradés d'accent, lueurs `box-shadow` | signature « IA » ; le relief d'une carte se lit au filet |
+| `@property --angle-sceau` | plus aucun consommateur |
+| Rayons 10/12/18 px, goutte-à-goutte de `rounded-*` | angles nets : 4 px maximum, partout |
+| Inter + JetBrains Mono | remplacés par les polices du kit de marque |
+
+### 18.2 Les trois règles de la v4
+
+1. **Une seule couleur active** : la latérite de la marque
+   (`--couleur-accent` pour le signal et le focus, `--couleur-accent-fond`
+   pour la matière). Le reste de la page est une rampe bleu-nuit neutre, en
+   deux thèmes. Le cyan et le violet par défaut sont éliminés.
+2. **Le relief se lit au filet, pas à l'ombre.** Aucune ombre sur une carte
+   posée sur la page. Seule la couche *au-dessus* du travail (boîte de
+   dialogue, palette, tiroir) a droit à `--elevation-couche` : sans elle, on
+   ne sait plus sur quel plan on tape.
+3. **Trois durées, aucune boucle** : 110 / 160 / 180 ms, et `prefers-reduced-
+   motion` coupe l'entrée de scène. Un mouvement qui se répète éternellement
+   n'a jamais rien signalé.
+
+### 18.3 Typographie et trame
+
+- **Inter Variable** (UI, 13 px de base), **Space Grotesk** (titres et
+  chiffres), **IBM Plex Mono** (identifiants, mesures, micro-labels). Les TTF
+  du kit sont auto-hébergés sous `src/styles/fonts/`, la signature de la
+  marque sous `src/assets/marque/`.
+- Échelle bornée et nommée : `--text-xs` 13 px au plus bas, `--text-mesure`
+  28 px au plus haut d'un écran de travail. Un nom employé sans jeton
+  correspondant ne produit aucune règle — le garde-fou « aucune taille de
+  texte hors de l'échelle » l'interdit désormais.
+- `font-variant-numeric: tabular-nums` sur tout le document : une colonne de
+  montants doit rester comparable ligne à ligne.
+- La trame « planche cotée » est un filet fixe de 64 px porté par un élément
+  dédié (`.trame-atelier`, monté par `Ambiance`) à 26 % de la couleur de
+  ligne : la signature de la marque, sans jamais concurrencer les données.
+
+### 18.4 Contraste
+
+`styles/__tests__/contraste.test.ts` lit les valeurs **réelles** de
+`admin.css` pour les deux thèmes et vérifie ~35 paires (texte sur page, texte
+sur surface, encre secondaire sur surface-2, micro-label, accent sur fond de
+marque, etc.) : 4.5:1 pour le texte, 3:1 pour les repères graphiques. Aucun
+jeton ne peut donc être changé sans que la palette reste lisible.
+
+---
+
+## 19. Tableau de bord — refonte des composants
+
+L'identité n'a pas bougé ; la composition, si. L'écran répond maintenant dans
+un ordre unique : **combien sommes-nous en retard → que fais-je en premier →
+qu'a fait l'équipe**.
+
+- **Rail de mesures** (bande 01). Quatre chiffres sur une seule planche
+  séparée par des filets, au lieu de quatre cartes flottantes : le conteneur
+  est peint en `bg-ligne`, les cellules en `bg-surface`, l'écart d'un pixel
+  fait le trait à toutes les largeurs. Chaque cellule **est le lien** vers la
+  file qu'elle compte (`/admin/leads`, `/admin/devis`, `/admin/commandes`,
+  `/admin/contenus`) — un compteur qu'on ne peut pas ouvrir est un chiffre
+  décoratif.
+- **File de travail** (02), deux tiers de la largeur, marquée par le liseré
+  latérite : c'est la seule bande où l'on agit depuis l'accueil. Chaque ligne
+  est cliquable sur toute sa surface et mène au module de l'action.
+- **Alertes système** (03), un tiers : un risque signalé, aucun geste exigé.
+- **Publications récentes** (04) et **Sections modifiées** (05) côte à côte,
+  puis **Activité administrative** (06) pleine largeur, avec sortie nommée
+  vers le journal complet.
+- **Le repère remplace la boîte.** Priorité, statut et niveau d'alerte
+  s'écrivent toujours (la couleur confirme, elle n'explique pas) mais ne
+  portent plus de caisse : un carré de 6 px devant un libellé mono en
+  capitales. Quatre-vingts rectangles teintés par écran ne hiérarchisaient
+  plus rien.
+- **En-tête** : sous-titre utile (« ce qui attend votre décision, et ce que
+  l'équipe a déjà traité ») et bouton **Actualiser**, qui rejoue la lecture
+  sur le même dépôt sans recharger la page.
+- **Vide annoncé, jamais nu** : un bandeau vide reste à gauche, dans la
+  colonne de lecture, et ne réclame pas l'attention d'un message centré.
+
+### 19.1 Conséquences architecturales
+
+- `navigation/routes-modules.ts` dérive `ROUTE_PAR_MODULE` de la table de
+  navigation : un écran renommé emporte ses liens au lieu d'en laisser mourir
+  en silence. Le test d'exhaustivité couvre les dix-sept modules.
+- `Panneau` accepte un `indice` de section (« 02 ») : l'ordre de lecture se
+  voit, sans ligne de texte supplémentaire par panneau.
+- Un lien de module n'est jamais recopié en dur dans un composant.
+
+---
+
+## 20. Tableaux de bord chiffrés et mobile natif
+
+### 20.1 Ce que le tableau de bord calcule, et ce qu'il décore
+
+Aucun chiffre de graphique n'est saisi à la main. `domaine/tableau-de-bord.ts`
+projette :
+
+| Série | Source | Règle |
+| --- | --- | --- |
+| `serieActivite` (12 points) | journal d'audit | actions `PUBLISH` seulement, par semaine calée sur le lundi ; les semaines vides restent dans la série |
+| `pipeline` (4 étapes) | leads, devis, commandes, chantiers | compte de lignes, dans l'ordre de transformation |
+| `chantiersParPhase` | chantiers | phase courante de chaque chantier, dans l'ordre de construction ; une phase vide n'est pas une information |
+| `compteurs` du rail | mêmes lignes que les listes | `NOUVEAU`, `RECU/QUALIFIE/EN_COURS`, `EN_ATTENTE`, `BROUILLON` |
+
+La fenêtre de douze semaines se termine à la **dernière publication** du journal
+et non à l'horloge du poste : une démonstration dont les dates sont figées
+afficherait une planche vide, et une planche vide se lit comme une panne. L'axe
+date lui-même les semaines affichées ; rien n'est affirmé qui ne soit mesuré.
+En Phase 6, le serveur calculera la fenêtre et l'écran ne verra rien.
+
+Le fixture de journal a donc été enrichi de quatorze publications réparties sur
+les douze semaines qui le clôturent — un rythme de démonstration plausible, pas
+un pic inventé pour faire joli.
+
+### 20.2 Trois visuels, zéro dépendance
+
+`features/dashboard/graphiques.tsx` dessine en divs et en pourcentages :
+
+- **histogramme** du rythme éditorial (la semaine courante en latérite pleine,
+  les précédentes en matière) ;
+- **barre d'entonnoir** du pipeline, sur **une seule teinte** déclinée en six
+  paliers (`.rampe-1 … .rampe-6`) — quatre couleurs différentes ne raconteraient
+  pas une profondeur, elles décoreraient ;
+- **barres horizontales** de charge par phase.
+
+Règle commune : la valeur est **écrite** à côté du trait (une longueur se
+compare, un nombre se retient), le vide est **nommé**, et chaque semaine garde
+son nom et son nombre dans son `aria-label` — les dates ne tiennent pas douze
+sous les barres à 46 px de large, elles ne sont pas perdues pour autant.
+
+### 20.3 Mobile : une UX propre, pas un desktop plié
+
+Décision A37 — le back-office sera compilé pour mobile (Tauri). Il y est
+donc **pensé pour le pouce** :
+
+- **barre d'onglets fixe** (`BarreOnglets`) : les quatre écrans les plus
+  fréquents (Tableau de bord, Leads, Devis, Chantiers) sous le pouce en
+  permanence, plus **Plus** qui ouvre le tiroir de navigation complet. Les
+  onglets que le rôle ne peut pas ouvrir **disparaissent** au lieu de se griser.
+- **bandeau d'application** dans la `Topbar` : titre de l'écran à gauche,
+  recherche en icône (la puce `⌘K` est réservée au clavier), bascule de thème,
+  cibles de 44 px. Le titre est `aria-hidden` — l'écran porte déjà son `h1`.
+- **fil d'Ariane masqué** sur téléphone : il redit ce que la barre d'onglets
+  et le titre affichent déjà.
+- **respiration basse** de 96 px dans `main` : l'onglet ne recouvre jamais la
+  dernière ligne d'une liste ; `env(safe-area-inset-bottom)` est réservé.
+- **liste en cartes** pour les chantiers (`CartesChantiers`) : référence, phase,
+  titre, localisation · client, barre d'avancement, budget et fin prévue — la
+  carte entière est la cible, un appui ouvre le dossier. Le tableau reste la
+  forme de comparaison sur desktop ; les deux sont rendus, jamais l'un traduisant
+  l'autre à la sauvette.
+
+**Rollout assumé** : le patron « carte sur téléphone / tableau sur desktop » est
+encore à appliquer aux listes leads, devis, commandes, paiements, plans,
+produits, biens, contenus, utilisateurs. Le shell, lui, est déjà mobile natif
+pour toutes les écrans.
+
+### 20.4 Où l'on est (correction de navigation)
+
+`navigation/correspondance.ts` répond une fois à « où suis-je ? », par
+**spécificité** (segment littéral = 2 points, segment paramétré = 1 point,
+débordement pénalisé), et non par antériorité de préfixe. `NAVIGATION` déclare
+les routes imbriquées d'une entrée (`sousRoutes`).
+
+Conséquence du défaut corrigé : `/structure/sections/:id/categories` éclairait
+**Sections** alors que l'opérateur était dans **Catégories**. La sidebar, le fil
+d'Ariane et la barre d'onglets mobile lisent maintenant le même solveur.
+
+### 20.5 Compte de démonstration
+
+L'administrateur de la maquette est **Samuel Talla** (`samuel.talla@structura.cm`),
+qui remplace Aïssa Mballa dans les fixtures de session, d'annuaire, d'activité,
+de commerce et de chantiers.
+
+
+### 20.6 Le compte courant, et ses droits lisibles
+
+**Samuel Talla est l'unique `SUPER_ADMIN`** de l'annuaire de démonstration et
+c'est lui qui ouvre la console : `main.tsx` instancie `new MockAdminRepository()`
+sans rôle imposé, et le dépôt livre son compte nominal. Nadine Fotso, qui tenait
+le rôle, est redescendue `ADMIN`.
+
+Le cartouche de session, en pied de colonne (et dans le tiroir « Plus » sur
+téléphone), répond maintenant aux deux questions que personne n'ose poser : *qui
+suis-je ici* et *qu'est-ce que j'ai le droit de faire*. Déplié, il énumère les
+droits **en familles et avec les mots du contrat** — 63 droits sur 7 familles pour
+le sommet — et non en clés `leads.update` à traduire.
+
+`domaine/droits.ts` porte la correspondance racine de permission → famille, dans
+l'ordre du travail : Pilotage, Contenu, Catalogue, Avant-vente, Ventes, Chantiers,
+Administration. Trois règles, toutes testées :
+
+- une permission **inconnue du contrat est écartée** — la session viendra d'un
+  transport HTTP, et une clé forgée ne doit s'afficher ni comme un droit ni comme
+  une promesse ;
+- une famille sans droit **disparaît** plutôt que de s'afficher vide ;
+- toute permission nouvelle doit être rattachée à une famille, sinon le test des
+  orphelines échoue : un droit non rattaché existerait sans jamais être lisible.
+
+En contrepartie, la règle de refus de changement de rôle a quitté l'écran pour le
+domaine (`raisonRoleNonModifiable`, `GESTION_ROLES_INTERDITE`) : la phrase et la
+préséance vivaient en double dans deux fichiers, et c'est la copie collée à
+l'écran qui gagnait. Comme le sommet est devenu unique, la paire de comptes au
+même rang,
+nécessaire aux tests de hiérarchie est forgée hors annuaire (`PAIR_SUPER_ADMIN`) :
+l'invariant reste testé sans que la donnée le contredise.

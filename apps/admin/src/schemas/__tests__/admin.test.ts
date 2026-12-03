@@ -13,9 +13,9 @@ import type { TableauDeBord } from "@/schemas/admin";
 const sessionValide = {
   utilisateur: {
     id: "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
-    prenom: "Aïssa",
-    nom: "Mballa",
-    email: "aissa.mballa@structura.cm",
+    prenom: "Samuel",
+    nom: "Talla",
+    email: "samuel.talla@structura.cm",
     role: "ADMIN",
     derniereConnexion: "2026-09-28T07:15:00.000Z",
   },
@@ -53,7 +53,7 @@ const dashboardValide: TableauDeBord = {
       titre: "Ferraillage dalle R+1",
       origine: "CONTENU",
       publieLe: "2026-09-27T16:40:00.000Z",
-      auteur: "Aïssa Mballa",
+      auteur: "Samuel Talla",
     },
   ],
   alertes: [
@@ -66,13 +66,16 @@ const dashboardValide: TableauDeBord = {
   activite: [
     {
       id: "550e8400-e29b-41d4-a716-446655440004",
-      acteur: "Aïssa Mballa",
+      acteur: "Samuel Talla",
       action: "PUBLISH",
       entite: "Contenu",
       libelle: "a publié « Ferraillage dalle R+1 »",
       date: "2026-09-27T16:40:00.000Z",
     },
   ],
+  serieActivite: [{ libelle: "22/09", valeur: 3 }],
+  pipeline: [{ id: "leads", libelle: "Leads", valeur: 42 }],
+  chantiersParPhase: [{ id: "elevation", libelle: "Élévation", valeur: 2 }],
 };
 
 describe("schémas admin — session", () => {
@@ -98,6 +101,45 @@ describe("schémas admin — session", () => {
       utilisateur: { ...sessionValide.utilisateur, derniereConnexion: "hier" },
     };
     expect(schemaSession.safeParse(corrompu).success).toBe(false);
+  });
+});
+
+describe("schémas admin — séries du tableau de bord", () => {
+  it("accepte un tableau de bord avec ses trois séries", () => {
+    expect(schemaTableauDeBord.safeParse(dashboardValide).success).toBe(true);
+  });
+
+  it("refuse une série d'activité plus longue que douze points", () => {
+    const serie = Array.from({ length: 13 }, (_, index) => ({ libelle: `S${index}`, valeur: 1 }));
+    expect(
+      schemaTableauDeBord.safeParse({ ...dashboardValide, serieActivite: serie }).success
+    ).toBe(false);
+  });
+
+  it("refuse une valeur de série négative ou fractionnaire", () => {
+    // Un graphique ne peut pas dessiner un pourcentage d'affaire négatif : la
+    // faute est au serveur, et elle doit être vue ici plutôt qu'à l'échelle.
+    expect(
+      schemaTableauDeBord.safeParse({
+        ...dashboardValide,
+        pipeline: [{ id: "devis", libelle: "Devis", valeur: -2 }],
+      }).success
+    ).toBe(false);
+    expect(
+      schemaTableauDeBord.safeParse({
+        ...dashboardValide,
+        pipeline: [{ id: "devis", libelle: "Devis", valeur: 1.5 }],
+      }).success
+    ).toBe(false);
+  });
+
+  it("refuse une répartition sans identifiant stable", () => {
+    expect(
+      schemaTableauDeBord.safeParse({
+        ...dashboardValide,
+        chantiersParPhase: [{ libelle: "Finitions", valeur: 1 }],
+      }).success
+    ).toBe(false);
   });
 });
 

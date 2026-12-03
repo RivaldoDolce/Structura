@@ -1,4 +1,4 @@
-import type { TableauDeBord } from "@/schemas/admin";
+import type { SocleTableauDeBord } from "@/schemas/admin";
 
 /**
  * Tableau de bord de démonstration.
@@ -8,7 +8,7 @@ import type { TableauDeBord } from "@/schemas/admin";
  * volumes et délais sont fictifs — aucun n'est présenté comme une mesure
  * réelle de la plateforme.
  */
-export const TABLEAU_DE_BORD: TableauDeBord = {
+export const TABLEAU_DE_BORD: SocleTableauDeBord = {
   compteurs: {
     leadsNouveaux: 7,
     devisATraiter: 3,
@@ -78,21 +78,21 @@ export const TABLEAU_DE_BORD: TableauDeBord = {
       titre: "Ferraillage dalle R+1",
       origine: "CONTENU",
       publieLe: "2026-09-28T08:40:00.000Z",
-      auteur: "Aïssa Mballa",
+      auteur: "Samuel Talla",
     },
     {
       id: "8f2f0a4e-1c6b-4f9a-9a71-3c1d2e5f6a22",
       titre: "Villa 4 chambres — PR-2026-014",
       origine: "PLAN",
       publieLe: "2026-09-27T17:05:00.000Z",
-      auteur: "Aïssa Mballa",
+      auteur: "Samuel Talla",
     },
     {
       id: "8f2f0a4e-1c6b-4f9a-9a71-3c1d2e5f6a23",
       titre: "Lit en bubinga sur mesure",
       origine: "PRODUIT",
       publieLe: "2026-09-26T10:22:00.000Z",
-      auteur: "Aïssa Mballa",
+      auteur: "Samuel Talla",
     },
   ],
 
@@ -112,7 +112,7 @@ export const TABLEAU_DE_BORD: TableauDeBord = {
   activite: [
     {
       id: "8f2f0a4e-1c6b-4f9a-9a71-3c1d2e5f6a41",
-      acteur: "Aïssa Mballa",
+      acteur: "Samuel Talla",
       action: "PUBLISH",
       entite: "Contenu",
       libelle: "a publié « Ferraillage dalle R+1 »",
@@ -120,7 +120,7 @@ export const TABLEAU_DE_BORD: TableauDeBord = {
     },
     {
       id: "8f2f0a4e-1c6b-4f9a-9a71-3c1d2e5f6a42",
-      acteur: "Aïssa Mballa",
+      acteur: "Samuel Talla",
       action: "UPDATE",
       entite: "Section",
       libelle: "a modifié « Ingénierie & construction »",
@@ -136,7 +136,7 @@ export const TABLEAU_DE_BORD: TableauDeBord = {
     },
     {
       id: "8f2f0a4e-1c6b-4f9a-9a71-3c1d2e5f6a44",
-      acteur: "Aïssa Mballa",
+      acteur: "Samuel Talla",
       action: "ARCHIVE",
       entite: "Contenu",
       libelle: "a archivé « Offre d'essences — janvier »",
@@ -144,7 +144,7 @@ export const TABLEAU_DE_BORD: TableauDeBord = {
     },
     {
       id: "8f2f0a4e-1c6b-4f9a-9a71-3c1d2e5f6a45",
-      acteur: "Aïssa Mballa",
+      acteur: "Samuel Talla",
       action: "LOGIN",
       entite: "Session",
       libelle: "s'est connecté",

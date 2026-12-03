@@ -37,6 +37,34 @@ describe("MockAdminRepository", () => {
     expect(dashboard.aTraiter.length).toBeGreaterThan(0);
   });
 
+  it("projette les séries du tableau de bord depuis les mêmes dépôts que les listes", async () => {
+    // Un graphique du tableau de bord et l'écran qu'il résument ne peuvent pas
+    // être en désaccord : les deux lisent la même source, au même moment.
+    const repository = new MockAdminRepository({ role: "ADMIN" });
+    const [dashboard, leads, devis, commandes, chantiers] = await Promise.all([
+      repository.getDashboard(),
+      repository.listLeads(),
+      repository.listDevis(),
+      repository.listCommandes(),
+      repository.listChantiers(),
+    ]);
+
+    expect(dashboard.pipeline.map((segment) => segment.valeur)).toEqual([
+      leads.length,
+      devis.length,
+      commandes.length,
+      chantiers.length,
+    ]);
+
+    const repartition = dashboard.chantiersParPhase;
+    expect(repartition.reduce((total, segment) => total + segment.valeur, 0)).toBe(chantiers.length);
+    expect(repartition.length).toBeGreaterThan(0);
+    expect(repartition.length).toBeLessThanOrEqual(12);
+
+    expect(dashboard.serieActivite).toHaveLength(12);
+    expect(dashboard.serieActivite.every((point) => point.valeur >= 0)).toBe(true);
+  });
+
   it("n'expose qu'une copie : un écran ne peut pas corrompre la source", async () => {
     const repository = new MockAdminRepository();
 

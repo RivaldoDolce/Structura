@@ -65,10 +65,17 @@ describe("FilAriane", () => {
     expect(screen.getByText("Détail")).toHaveAttribute("aria-current", "page");
   });
 
-  it("se tait sur une hiérarchie imbriquée que la navigation ne déclare pas", () => {
-    const { container } = afficher(
-      "/admin/structure/sections/0f1e2d3a-0001-4c5d-8e9f-000000000001/categories"
-    );
+  it("suit une hiérarchie imbriquée déclarée par la navigation", () => {
+    // Les catégories d'une section sont le module « Catégories », pas
+    // « Sections » : le fil doit le dire, lui aussi.
+    afficher("/admin/structure/sections/0f1e2d3a-0001-4c5d-8e9f-000000000001/categories");
+
+    expect(screen.getByText("Catégories")).toHaveAttribute("aria-current", "page");
+    expect(screen.queryByText("Sections")).not.toBeInTheDocument();
+  });
+
+  it("se tait sur une adresse que la navigation ne déclare pas", () => {
+    const { container } = afficher("/admin/structure/sections/inconnu/sous-ecran");
     expect(container).toBeEmptyDOMElement();
   });
 });

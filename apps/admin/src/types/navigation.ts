@@ -44,6 +44,13 @@ export interface EntreeNavigation {
   libelle: string;
   /** Route applicative : la sidebar y joint son préfixe de base. */
   route: string;
+  /**
+   * Routes que ce module possède sans être sous sa propre route.
+   * « Catégories » ouvre `/structure/sections/:sectionId/categories` : sans
+   * cette déclaration, le chemin commencerait comme celui de « Sections » et
+   * c'est « Sections » qui s'éclairerait pendant qu'on travaille ailleurs.
+   */
+  sousRoutes?: readonly string[];
   permission: Permission | null;
   disponible: boolean;
   /** Icône Lucide, décorative : le libellé porte déjà le sens. */

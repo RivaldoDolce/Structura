@@ -66,7 +66,9 @@ describe("EcranChantiers", () => {
     expect(mesures.getByText("Livrés")).toBeVisible();
     expect(mesures.getByText("Avancement moyen")).toBeVisible();
     expect(mesures.getByText("Budget suivi")).toBeVisible();
-    expect(screen.getByText("Villa R+1 — Biyem-Assi")).toBeVisible();
+    // Le chantier se lit deux fois : en carte sur téléphone, en ligne de
+    // tableau sur desktop. Le test nomme la forme qu'il regarde.
+    expect(within(screen.getByRole("table")).getByText("Villa R+1 — Biyem-Assi")).toBeVisible();
   });
 
   it("lit la phase depuis l’adresse et ne montre que les chantiers livrés", async () => {
@@ -78,7 +80,7 @@ describe("EcranChantiers", () => {
 
     expect(await screen.findByText("1 sur 5")).toBeVisible();
     expect(screen.getAllByRole("row")).toHaveLength(2);
-    expect(screen.getByText("Villa 4 chambres — Odza")).toBeVisible();
+    expect(within(screen.getByRole("table")).getByText("Villa 4 chambres — Odza")).toBeVisible();
   });
 
   it("explique un vide filtré au lieu de le confondre avec un module vide", async () => {

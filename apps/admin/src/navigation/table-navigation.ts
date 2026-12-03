@@ -71,6 +71,9 @@ export const NAVIGATION: GroupeNavigation[] = [
         id: "categories",
         libelle: "Catégories",
         route: "/structure/categories",
+        // Les catégories d'une section s'ouvrent sous la route des sections :
+        // c'est bien le module catégories qui doit être éclairé là-bas.
+        sousRoutes: ["/structure/sections/:sectionId/categories"],
         permission: "categories.read",
         disponible: true,
         icone: Tags,

@@ -4,6 +4,9 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 
 import { FournisseurDepot } from "@/app/depot-admin";
+import { EVENEMENTS_AUDIT_DEMO } from "@/fixtures/activite";
+import { filtrerEvenements } from "@/domaine/activite";
+import { FILTRES_ACTIVITE_VIDES } from "@/schemas/activite";
 import { FournisseurSession } from "@/app/session-admin";
 import { sessionPourRole } from "@/fixtures/session";
 import { MockAdminRepository } from "@/repositories/mock-admin-repository";
@@ -12,8 +15,21 @@ import { EcranActivite } from "../ecran-activite";
 
 import type { RoleKey } from "@contracts/roles";
 import type { AdminRepository } from "@/repositories/admin-repository";
+import type { FiltresActivite } from "@/schemas/activite";
 
 const REFERENCE = new Date("2026-11-28T12:00:00.000Z");
+
+/**
+ * Les compteurs affichés se vérifient contre le journal lui-même, pas contre
+ * un nombre recopié dans le test : la fixture de démonstration s'est enrichie
+ * de douze semaines de publications, et une assertion littérale aurait vieilli
+ * à la première ligne ajoutée.
+ */
+const TOTAL = EVENEMENTS_AUDIT_DEMO.length;
+/** Jours distincts couverts par le journal : une entête de groupe par jour. */
+const JOURS = new Set(EVENEMENTS_AUDIT_DEMO.map((evenement) => evenement.creeLe.slice(0, 10))).size;
+const annonce = (filtres: Partial<FiltresActivite> = {}) =>
+  `${filtrerEvenements(EVENEMENTS_AUDIT_DEMO, { ...FILTRES_ACTIVITE_VIDES, ...filtres }, REFERENCE).length} sur ${TOTAL}`;
 
 function afficher(
   role: RoleKey = "ADMIN",
@@ -47,7 +63,7 @@ describe("EcranActivite", () => {
   it("liste les entrées par jour et résume le journal", async () => {
     afficher("ADMIN", new MockAdminRepository({ role: "ADMIN" }), undefined, REFERENCE);
 
-    expect(await screen.findByText("12 sur 12")).toBeVisible();
+    expect(await screen.findByText(annonce())).toBeVisible();
     expect(
       screen.getByText("Rôle de Claude Ndzana : Chef de projet → Admin")
     ).toBeVisible();
@@ -56,7 +72,7 @@ describe("EcranActivite", () => {
     const jours = screen
       .getAllByRole("heading", { level: 2 })
       .filter((titre) => /^\d{2}\/\d{2}\/\d{4}$/.test(titre.textContent ?? ""));
-    expect(jours).toHaveLength(8);
+    expect(jours).toHaveLength(JOURS);
     expect(
       screen.getByRole("heading", { level: 2, name: "28/11/2026" })
     ).toBeVisible();
@@ -70,7 +86,7 @@ describe("EcranActivite", () => {
       REFERENCE
     );
 
-    expect(await screen.findByText("1 sur 12")).toBeVisible();
+    expect(await screen.findByText(annonce({ action: "ROLE_CHANGE" }))).toBeVisible();
     expect(
       screen.getByText("Rôle de Claude Ndzana : Chef de projet → Admin")
     ).toBeVisible();
@@ -85,7 +101,7 @@ describe("EcranActivite", () => {
       REFERENCE
     );
 
-    expect(await screen.findByText("3 sur 12")).toBeVisible();
+    expect(await screen.findByText(annonce({ periode: "24H" }))).toBeVisible();
     expect(
       screen.getByText("Paramètres de la plateforme mis à jour")
     ).toBeVisible();
@@ -102,7 +118,7 @@ describe("EcranActivite", () => {
       REFERENCE
     );
 
-    expect(await screen.findByText("3 sur 12")).toBeVisible();
+    expect(await screen.findByText(annonce({ recherche: "Nadine" }))).toBeVisible();
     expect(screen.getAllByText("Nadine Fotso").length).toBeGreaterThan(0);
   });
 
@@ -118,18 +134,18 @@ describe("EcranActivite", () => {
     expect(
       await screen.findByText("Aucun événement pour ces filtres")
     ).toBeVisible();
-    expect(screen.getByText("0 sur 12")).toBeVisible();
+    expect(screen.getByText(annonce({ recherche: "introuvable" }))).toBeVisible();
 
     await utilisateur.click(
       screen.getByRole("button", { name: "Réinitialiser les filtres" })
     );
-    expect(await screen.findByText("12 sur 12")).toBeVisible();
+    expect(await screen.findByText(annonce())).toBeVisible();
   });
 
   it("ne propose ni modification ni suppression du journal", async () => {
     afficher("ADMIN", new MockAdminRepository({ role: "ADMIN" }), undefined, REFERENCE);
 
-    await screen.findByText("12 sur 12");
+    await screen.findByText(annonce());
     expect(
       screen.queryByRole("button", { name: /modifier|supprimer|exporter/i })
     ).not.toBeInTheDocument();

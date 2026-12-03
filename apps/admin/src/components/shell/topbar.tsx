@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Moon, PanelLeft, Search, Sun } from "lucide-react";
+import { Moon, Search, Sun } from "lucide-react";
 
 import type { Theme } from "@/hooks/use-theme";
 import { formaterHeure } from "@/lib/horloge";
@@ -7,7 +7,8 @@ import { cn } from "@/lib/cn";
 
 export interface ProprietesTopbar {
   theme: Theme;
-  onOuvrirMenu: () => void;
+  /** Titre de l'écran courant, lu par la barre d'application du mobile. */
+  titre: string | null;
   onOuvrirPalette: () => void;
   onBasculerTheme: () => void;
 }
@@ -20,6 +21,11 @@ export interface ProprietesTopbar {
  * thème. Le raccourci `⌘K` est affiché plutôt que caché : un raccourci connu
  * accélère l'opérateur, un raccourci deviné l'énerve.
  *
+ * Sur téléphone la barre devient un bandeau d'application : le titre de
+ * l'écran à gauche, deux commandes à droite, des cibles de 44 px. Le titre est
+ * `aria-hidden` — l'écran porte déjà son `h1` juste en dessous, et une
+ * console lecteur d'écran n'a rien à gagner à l'entendre deux fois.
+ *
  * La barre est opaque et séparée du contenu par son filet de bordure : un
  * bandeau translucide et flouté fait transparaître les chiffres des tableaux
  * sous les contrôles, ce qui est exactement ce qu'on ne veut pas d'une barre
@@ -29,27 +35,19 @@ export interface ProprietesTopbar {
  * mot « Console », et l'heure locale réelle. L'horloge est `aria-hidden` :
  * elle change chaque minute et n'apprend rien à un lecteur d'écran.
  */
-export function Topbar({
-  theme,
-  onOuvrirMenu,
-  onOuvrirPalette,
-  onBasculerTheme,
-}: ProprietesTopbar) {
+export function Topbar({ theme, titre, onOuvrirPalette, onBasculerTheme }: ProprietesTopbar) {
   const basculeTheme = theme === "light" ? "Passer en thème sombre" : "Passer en thème clair";
 
   return (
-    <div className="border-ligne bg-surface flex h-14 items-center gap-3 border-b px-4 lg:px-6">
-      <button
-        type="button"
-        onClick={onOuvrirMenu}
-        aria-label="Ouvrir la navigation"
-        className={cn(
-          "text-encre-2 hover:bg-surface-2 hover:text-encre -ml-1.5 rounded-md p-2 transition-colors duration-100",
-          "lg:hidden"
-        )}
+    <div className="border-ligne bg-surface flex h-14 items-center gap-2 border-b px-3 lg:gap-3 lg:px-6">
+      {/* Titre d'application sur téléphone ; la marque et l'heure reprennent
+          la place sur desktop. */}
+      <span
+        aria-hidden={titre ? true : undefined}
+        className="text-encre font-display min-w-0 truncate text-base font-semibold lg:hidden"
       >
-        <PanelLeft aria-hidden="true" className="size-5" strokeWidth={1.75} />
-      </button>
+        {titre ?? "Structura"}
+      </span>
 
       <div className="hidden items-center gap-2.5 lg:flex">
         <span aria-hidden="true" className="pastille-signal" />
@@ -63,14 +61,15 @@ export function Topbar({
       <button
         type="button"
         onClick={onOuvrirPalette}
+        aria-label="Rechercher une commande"
         className={cn(
-          "border-ligne bg-surface-2 text-encre-2 hover:border-bordure flex h-9 w-56 items-center gap-2.5 rounded-md border pr-2 pl-3 text-sm transition-colors duration-100",
+          "border-ligne bg-surface-2 text-encre-2 hover:border-bordure flex h-11 items-center justify-center gap-2.5 rounded-md border px-3 text-sm transition-colors duration-100 lg:h-9 lg:w-56 lg:justify-start lg:pr-2 lg:pl-3",
           "hover:text-encre"
         )}
       >
-        <Search aria-hidden="true" className="size-4" strokeWidth={1.75} />
-        <span className="truncate">Rechercher</span>
-        <kbd className="border-ligne bg-surface text-encre-3 ml-auto rounded-xs border px-1.5 font-mono text-xs">
+        <Search aria-hidden="true" className="size-5 lg:size-4" strokeWidth={1.75} />
+        <span className="hidden truncate lg:inline">Rechercher</span>
+        <kbd className="border-ligne bg-surface text-encre-3 ml-auto hidden rounded-xs border px-1.5 font-mono text-xs lg:inline">
           ⌘K
         </kbd>
       </button>
@@ -81,7 +80,7 @@ export function Topbar({
         aria-label={basculeTheme}
         aria-pressed={theme === "dark"}
         className={cn(
-          "border-ligne bg-surface-2 text-encre-2 hover:border-bordure hover:text-encre rounded-md border p-2 transition-colors duration-100"
+          "border-ligne bg-surface-2 text-encre-2 hover:border-bordure hover:text-encre size-11 shrink-0 rounded-md border transition-colors duration-100 lg:size-auto lg:border-0 lg:bg-transparent lg:p-2"
         )}
       >
         <IconeTheme theme={theme} />

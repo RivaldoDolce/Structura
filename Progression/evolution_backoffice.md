@@ -1195,3 +1195,169 @@ nécessaire est nommé, borné et validé deux fois ; tout le reste — secrets,
 barèmes, données financières — reste hors de l'écran. Et un journal
 d'activité ne vaut que s'il est en ajout seul : le jour où l'interface
 permet de le corriger, il cesse d'être une preuve.
+
+---
+
+## Tranche 27 — Refonte visuelle v4 « atelier » et tableau de bord — livrée le 2026-12-03
+
+### Pourquoi cette tranche
+
+La v3 avait été dessinée avant la charte graphique. Résultat : aurore cyan,
+halo suivant le pointeur, sceau rotatif, cartes très arrondies — une signature
+visuelle qui ne ressemblait pas à Structura et qui sentait le gabarit. La
+refonte garde la marque (latérite, signature vectorielle, polices du kit) et
+supprime tout ce qui ne servait qu'à impressionner.
+
+### Décisions
+
+| # | Décision | Effet |
+| --- | --- | --- |
+| A14 | Une seule couleur active : latérite en accent, rampe bleu-nuit neutre partout | fin des dégradés cyan/violet « par défaut » |
+| A15 | Angles 4 px maximum, filet de 1 px au lieu de l'ombre | la page lit une planche cotée, pas une vitrine |
+| A16 | Ombre réservée à la couche posée au-dessus du travail (dialogue, palette, tiroir) | `[role="dialog"]` porte `--elevation-couche`, aucune carte de page |
+| A17 | Trois durées (110/160/180 ms), zéro boucle infinie, `prefers-reduced-motion` respecté | plus de mouvement qui ne signale rien |
+| A18 | Inter Variable + Space Grotesk + IBM Plex Mono, auto-hébergés depuis le kit | la marque se lit aussi dans les chiffres |
+| A19 | Échelle de texte bornée et nommée (`--text-xs` 13 px, `--text-mesure` 28 px) | plus de `text-[0.6875rem]` hors sol |
+| A20 | Trame de 64 px à 26 % de la couleur de ligne, portée par un élément dédié | signature « planche cotée » sans concurrence visuelle ni coût de défilement |
+| A21 | La copie de l'état de bascule vit dans `features/copie-vitrine.ts` | cinq écrans affirmaient que la vitrine n'était pas branchée : c'était faux |
+| A22 | Le rail de mesures est fait de liens, et chaque ligne de la file de travail est le lien de son module | du « combien » au « lesquels » en un geste |
+| A23 | Repère (carré 6 px + libellé mono) à la place de la boîte teintée | la hiérarchie revient sur l'exception, pas sur le remplissage |
+
+### Ce qui a été retiré du code
+
+Scène d'aurore et ses nappes, halo de projecteur (`carte-lumiere`), bagues et
+sceau rotatifs, `balayage-hud`, `@property --angle-sceau`, `panneau-hud`,
+l'anneau de chargement central, toutes les lueurs `box-shadow`, les dix
+occurrences de `shadow-panneau`, les vingt-trois tailles de texte sous le
+plancher de la charte.
+
+### Fichiers touchés
+
+- `styles/admin.css` réécrit (jetons, thèmes, trame, typographie, tableaux,
+  formulaires, coquilles) ; polices et marque importées du kit.
+- Coquille : `admin-shell`, `sidebar`, `topbar`, `palette-commandes`,
+  `ambiance` (réduite à la trame), `fil-ariane`.
+- Primitives : `bouton`, `badge`, `panneau` (+ `indice`), `cartouche`,
+  `dialogue-motif`, `confirmation-action`, `message-etat`.
+- Tableau de bord : `compteurs` (rail), `blocs` (repères, lignes-liens),
+  `tableau-de-bord` (composition 01→06, en-tête, actualisation, squelette).
+- `navigation/routes-modules.ts` (nouveau), `features/copie-vitrine.ts`
+  (nouveau), et les neuf écrans qui consommaient la copie de bascule.
+- Tables : `main table thead th` en mono capitales, survol de ligne,
+  montants et dates non renvoyés à la ligne ; `table-chantiers` élargie
+  (`min-w-[66rem]`, colonne nommée `min-w-[15rem]`).
+
+### Garde-fous ajoutés (`__tests__/interdits.test.ts`)
+
+- Aucune taille de texte arbitraire (`text-[…rem]`) : le plancher de la
+  charte est une règle, pas une intention.
+- La copie de l'état de bascule n'existe que dans `copie-vitrine.ts`.
+- (existant) couleurs et ombres doivent désigner un jeton du thème.
+
+### Vérifications
+
+- `apps/admin` : **1744 tests / 190 fichiers** verts, `tsc --noEmit` propre,
+  `eslint .` silencieux, `vite build` en ~0,9 s.
+- Racine (site public) : **363 tests / 77 fichiers** verts, inchangés.
+- Contraste : ~35 paires AA vérifiées sur les valeurs réelles des deux thèmes.
+- Navigateur, 1280 et 617 px, deux thèmes : un seul rayon (4 px) et une seule
+  ombre (le liseré latérite du panneau prioritaire) dans tout `main` ; une
+  seule animation (`entree-scene`) ; aucun jeton de texte muet — les 19
+  utilitaires `text-*` employés produisent bien une règle dans le CSS construit.
+- Non mesuré ici : mobile 390 px, zoom 200 %, Lighthouse, Axe.
+
+
+---
+
+## Tranche 28 — Chiffres projetés, mobile natif, « où suis-je ? » — livrée le 2026-12-03
+
+### Ce que la tranche réglait
+
+1. le tableau de bord manquait de matière lisible : quatre cartes vides et
+   cinq listes de texte, aucun chiffre qui se compare ;
+2. la navigation mentait : `/structure/sections/:id/categories` éclairait
+   « Sections » alors que l'opérateur était dans « Catégories » ;
+3. le mobile n'était qu'un desktop réduit, alors que la compilation mobile
+   (Tauri) est intentionnée.
+
+### Décisions
+
+| # | Décision | Pourquoi |
+| --- | --- | --- |
+| A24 | Séries chiffrées **projetées** par `domaine/tableau-de-bord.ts`, jamais saisies | un chiffre de graphique recopié peut contredire la liste qu'il résume, et c'est le graphique qu'on croit |
+| A25 | Le rail **est** un lien ; la fenêtre de douze semaines finit à la dernière publication | du « combien » au « lesquels » en un geste ; une planche vide se lit comme une panne, l'axe date dit la vérité |
+| A26 | Une seule teinte en six paliers (`.rampe-1…6`) pour l'entonnoir | quatre couleurs ne racontent pas une profondeur, elles décorent |
+| A27 | Barre d'onglets : quatre destinations + « Plus » ; l'onglet interdit **disparaît** | un back-office ne montre pas ce que l'opérateur ne peut pas ouvrir |
+| A28 | Bandeau d'application mobile (titre `aria-hidden`, recherche en icône, cibles 44 px), fil masqué sous `lg`, respiration basse de 96 px | la convention que le pouce attend ; rien ne recouvre la dernière ligne |
+| A29 | **Cartes** sur téléphone et **tableau** sur desktop, rendus tous les deux | sept colonnes à 390 px ne comparent plus rien ; la carte entière est la cible |
+| A30 | `navigation/correspondance.ts` : la plus **spécifique** gagne, `sousRoutes` déclare l'imbrication | « où suis-je ? » n'a qu'une réponse, lue par la sidebar, le fil et les onglets |
+| A31 | Compte de démonstration : **Samuel Talla** | nommage du mock, sans effet sur les règles |
+
+### Fichiers notables
+
+- `domaine/tableau-de-bord.ts` (+ 11 tests), `schemas/admin.ts` (séries séparées
+  du socle statique), `fixtures/activite.ts` (14 publications de rythme),
+  `fixtures/tableau-de-bord.ts` (le statique seul).
+- `features/dashboard/graphiques.tsx`, `compteurs.tsx`, `blocs.tsx`,
+  `tableau-de-bord.tsx` (bandes 01→09).
+- `components/shell/barre-onglets.tsx` (nouveau), `topbar.tsx`,
+  `admin-shell.tsx`, `fil-ariane.tsx`, `sidebar.tsx`.
+- `navigation/correspondance.ts`, `navigation/routes-modules.ts` (nouveaux).
+- `features/chantiers/barre-avancement.tsx` (extraite), `cartes-chantiers.tsx`
+  (nouveau), `table-chantiers.tsx`.
+
+### Vérifications
+
+- `apps/admin` : **1785 tests / 195 fichiers** verts ; `tsc`, `eslint`,
+  `vite build` propres. Racine : 363 tests verts, inchangés.
+- Navigateur : onglets `[Tableau de bord, Leads, Devis, Chantiers, Plus]`,
+  onglet actif et titre du bandeau justes sur `/admin/devis`, respiration basse
+  de 96 px ; histogramme sur douze semaines réelles (1,2,1,0,2,1,0,2,1,2,1,2).
+- Non mesuré : téléphone physique 390 px, iOS/Android réels, safe-area, Tauri.
+
+### Suite
+
+Appliquer le patron carte/tableau aux neuf autres listes ; la distribution
+Tauri (A13) rendra ces choix exécutables.
+
+
+---
+
+## Tranche 29 — Compte courant et droits lisibles — livrée le 2026-12-03
+
+### Ce que la tranche réglait
+
+L'opérateur ouvrait la console sans savoir **qui il était** ni **ce qu'il pouvait
+faire** : le compte de démonstration était `ADMIN` — donc privé de
+`users.manageRoles`, la bonne action pour aiguiller les droits — **le sommet était
+partagé** (Nadine Fotso portait `SUPER_ADMIN` aux côtés de Samuel Talla), et le
+rôle restait une ligne de texte sans conséquence visible.
+
+### Décisions
+
+| # | Décision | Pourquoi |
+| --- | --- | --- |
+| A32 | **Samuel Talla, seul `SUPER_ADMIN`**, et compte de session par défaut | la vitrine doit montrer la totalité des actions ; un sommet partagé contredit la règle d'amorçage |
+| A33 | Nadine Fotso redescendue `ADMIN` ; la ligne `ROLE_CHANGE` du journal est signée par Samuel | l'auteur d'une entrée d'audit doit détenir le droit qu'elle exerce, sinon la démonstration s'accuse elle-même |
+| A34 | Droits lus **en familles** (`domaine/droits.ts`), libellés du contrat, permission inconnue écartée | soixante-trois clés comme `leads.update` à traduire ne répondent pas à « qu'est-ce que je peux faire ? » |
+| A35 | La raison de refus du changement de rôle revient au domaine (`raisonRoleNonModifiable`, `GESTION_ROLES_INTERDITE`) | la règle et sa phrase vivaient deux fois, et l'écran gagnait |
+| A36 | Pair de sommet forgé **hors annuaire** (`PAIR_SUPER_ADMIN`) pour tester l'égalité de rang | prouver qu'un pair ne se déclasse pas sans inscrire un second sommet dans la donnée |
+
+### Fichiers notables
+
+- `domaine/droits.ts` (nouveau, 7 tests), `domaine/utilisateurs.ts`,
+  `fixtures/utilisateurs.ts`, `fixtures/session.ts`, `fixtures/activite.ts`,
+  `main.tsx`, `repositories/mock-admin-repository.ts`.
+- `components/shell/sidebar.tsx` : `CartoucheSession` dépliable (3 tests).
+- `styles/admin.css` : `.entree-revelation` (4 px, 160 ms, coupé par
+  `prefers-reduced-motion`).
+- `fixtures/__tests__/compte-courant.test.ts` (nouveau, 4 tests).
+
+### Vérifications
+
+- `apps/admin` : **1800 tests / 197 fichiers** verts ; `tsc`, `eslint`,
+  `vite build` propres. Racine : 363 tests verts, inchangés.
+- Navigateur : cartouche « Samuel Talla — Super administrateur · 63 droits sur
+  7 familles », `aria-expanded` `false` → `true`, familles dans l'ordre du
+  travail, « Gérer les rôles » présent (droit qu'un `ADMIN` n'a pas).
+- Non mesuré : compilation Tauri, téléphone physique.

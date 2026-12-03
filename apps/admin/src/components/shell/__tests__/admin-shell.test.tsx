@@ -50,7 +50,7 @@ describe("AdminShell", () => {
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
-    await utilisateur.click(screen.getByRole("button", { name: /ouvrir la navigation/i }));
+    await utilisateur.click(screen.getByRole("button", { name: "Plus" }));
     const tiroir = screen.getByRole("dialog");
     expect(
       within(tiroir).getByRole("navigation", { name: "Navigation principale" })
@@ -64,7 +64,7 @@ describe("AdminShell", () => {
     const utilisateur = userEvent.setup();
     afficher();
 
-    await utilisateur.click(screen.getByRole("button", { name: /ouvrir la navigation/i }));
+    await utilisateur.click(screen.getByRole("button", { name: "Plus" }));
     await utilisateur.click(screen.getByRole("link", { name: "Tableau de bord" }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -110,7 +110,7 @@ describe("AdminShell", () => {
 
   it("affiche le profil de l'opérateur dans la zone de navigation", () => {
     afficher("SUPER_ADMIN");
-    expect(screen.getAllByText("Aïssa Mballa").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Samuel Talla").length).toBeGreaterThan(0);
   });
 });
 

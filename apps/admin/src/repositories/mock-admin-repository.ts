@@ -1,4 +1,11 @@
 import { copier } from "@/lib/copier-json";
+import {
+  compteursMetier,
+  dernierePublication,
+  repartitionParPhase,
+  segmentsPipeline,
+  seriePublications,
+} from "@/domaine/tableau-de-bord";
 
 import { CATEGORIES_DEMO } from "@/fixtures/categories";
 import { CONTENUS_DEMO } from "@/fixtures/contenus";
@@ -27,7 +34,7 @@ import { UTILISATEURS_DEMO } from "@/fixtures/utilisateurs";
 import { PARAMETRES_DEMO } from "@/fixtures/parametres";
 import { EVENEMENTS_AUDIT_DEMO } from "@/fixtures/activite";
 import { sessionPourRole } from "@/fixtures/session";
-import { schemaSession, schemaTableauDeBord } from "@/schemas/admin";
+import { schemaSession, schemaTableauDeBord, schemaTableauDeBordStatique } from "@/schemas/admin";
 import { CategoriesEnMemoire } from "./categories-en-memoire";
 import { ContenusEnMemoire } from "./contenus-en-memoire";
 import { MediasEnMemoire } from "./medias-en-memoire";
@@ -45,7 +52,7 @@ import { ParametresEnMemoire } from "./parametres-en-memoire";
 import { JournalAuditEnMemoire } from "./journal-audit-en-memoire";
 
 import type { RoleKey } from "@contracts/roles";
-import type { SessionAdmin, TableauDeBord } from "@/schemas/admin";
+import type { SessionAdmin, SocleTableauDeBord, TableauDeBord } from "@/schemas/admin";
 import type {
   SaisieChangementRole,
   SaisieIdentiteUtilisateur,
@@ -115,7 +122,7 @@ export interface OptionsMockRepository {
  */
 export class MockAdminRepository implements AdminRepository {
   private readonly session: SessionAdmin;
-  private readonly tableauDeBord: TableauDeBord;
+  private readonly tableauDeBord: SocleTableauDeBord;
   private readonly sections: SectionsEnMemoire;
   private readonly categories: CategoriesEnMemoire;
   private readonly medias: MediasEnMemoire;
@@ -134,8 +141,8 @@ export class MockAdminRepository implements AdminRepository {
   private readonly latenceMs: number;
 
   constructor(options: OptionsMockRepository = {}) {
-    this.session = schemaSession.parse(sessionPourRole(options.role ?? "ADMIN"));
-    this.tableauDeBord = schemaTableauDeBord.parse(TABLEAU_DE_BORD);
+    this.session = schemaSession.parse(sessionPourRole(options.role ?? "SUPER_ADMIN"));
+    this.tableauDeBord = schemaTableauDeBordStatique.parse(TABLEAU_DE_BORD);
     this.sections = new SectionsEnMemoire(SECTIONS_DEMO);
     this.categories = new CategoriesEnMemoire(CATEGORIES_DEMO);
     this.medias = new MediasEnMemoire(MEDIAS_DEMO);
@@ -216,9 +223,39 @@ export class MockAdminRepository implements AdminRepository {
     return copier(this.session);
   }
 
+  /**
+   * Tableau de bord : les bandes qualitatives viennent du socle de
+   * démonstration, les chiffres sont projetés sur les dépôts.
+   *
+   * Le rail, le pipeline et les phases se lisent donc sur les mêmes lignes que
+   * les écrans de liste, à la même seconde. Le résultat repasse par le schéma :
+   * une projection qui produirait un nombre absurde échoue ici, pas à l'écran.
+   */
   async getDashboard(): Promise<TableauDeBord> {
     await this.attendre();
-    return copier(this.tableauDeBord);
+    const [leads, devis, commandes, contenus, chantiers, journal] = await Promise.all([
+      this.leads.lister(),
+      this.devis.lister(),
+      this.commerce.listerCommandes(),
+      this.contenus.lister(),
+      this.chantiers.listerChantiers(),
+      this.journal.lister(),
+    ]);
+
+    return copier(
+      schemaTableauDeBord.parse({
+        ...this.tableauDeBord,
+        compteurs: compteursMetier({ leads, devis, commandes, contenus }),
+        serieActivite: seriePublications(journal, dernierePublication(journal) ?? new Date()),
+        pipeline: segmentsPipeline({
+          leads: leads.length,
+          devis: devis.length,
+          commandes: commandes.length,
+          chantiers: chantiers.length,
+        }),
+        chantiersParPhase: repartitionParPhase(chantiers),
+      })
+    );
   }
 
   async listSections(): Promise<SectionMetier[]> {

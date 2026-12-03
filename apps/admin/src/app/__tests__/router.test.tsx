@@ -79,9 +79,9 @@ describe("RoutesAdmin", () => {
       .mockResolvedValue({
         utilisateur: {
           id: "3f1a2b7c-9d4e-4f60-8a1b-2c3d4e5f6a7b",
-          prenom: "Aïssa",
-          nom: "Mballa",
-          email: "aissa.mballa@structura.cm",
+          prenom: "Samuel",
+          nom: "Talla",
+          email: "samuel.talla@structura.cm",
           role: "ADMIN",
           derniereConnexion: "2026-09-28T07:15:00.000Z",
         },

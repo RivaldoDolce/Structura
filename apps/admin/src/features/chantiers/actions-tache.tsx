@@ -1,4 +1,7 @@
 import { useState } from "react";
+import type { ReactNode } from "react";
+
+import { Ban, Clock, Pencil, Play, SquareCheck, Undo2 } from "lucide-react";
 
 import { Bouton, ConfirmationAction } from "@/components/ui";
 
@@ -9,9 +12,15 @@ import type { StatutTache, Tache } from "@/schemas/chantier";
 /**
  * Actions d’une tâche.
  *
- * Le statut décide des gestes proposés. Terminer ou annuler se confirment ;
- * démarrer, mettre en attente et reprendre s’exécutent directement, la ligne
- * indiquant déjà de quelle tâche il s’agit. Une tâche close n’offre plus rien.
+ * Une seule action principale écrite (démarrer, terminer, reprendre), puis
+ * les gestes secondaires en icônes nommées : quatre libellés empilés dans une
+ * colonne de 120 px cassent la ligne et nobody lit « En attente » à côté de
+ * « Modifier ». Chaque icône porte un `aria-label` et un `title` — le nom est
+ * dans l'accessibilité et dans l'infobulle, pas dans la mise en page.
+ *
+ * Terminer et annuler se confirment ; démarrer, mettre en attente et reprendre
+ * s’exécutent directement, la ligne indiquant déjà de quelle tâche il s’agit.
+ * Une tâche close n’offre plus rien.
  */
 export interface ActionsTacheProps {
   tache: Tache;
@@ -46,13 +55,14 @@ export function ActionsTache({
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-end gap-1">
+    <div className="flex items-center justify-end gap-1">
       {tache.statut === "A_FAIRE" ? (
         <Bouton
           variante="primaire"
           taille="petit"
           disabled={occupee}
           chargement={enCours === "EN_COURS"}
+          icone={<Play aria-hidden="true" className="size-3.5" strokeWidth={1.75} />}
           onClick={() => void changer("EN_COURS")}
         >
           Démarrer
@@ -60,25 +70,26 @@ export function ActionsTache({
       ) : null}
 
       {tache.statut === "EN_COURS" ? (
-        <>
-          <Bouton
-            variante="primaire"
-            taille="petit"
-            disabled={occupee}
-            onClick={() => setConfirmation("terminer")}
-          >
-            Terminer
-          </Bouton>
-          <Bouton
-            variante="discret"
-            taille="petit"
-            disabled={occupee}
-            chargement={enCours === "EN_ATTENTE"}
-            onClick={() => void changer("EN_ATTENTE")}
-          >
-            En attente
-          </Bouton>
-        </>
+        <Bouton
+          variante="primaire"
+          taille="petit"
+          disabled={occupee}
+          icone={<SquareCheck aria-hidden="true" className="size-3.5" strokeWidth={1.75} />}
+          onClick={() => setConfirmation("terminer")}
+        >
+          Terminer
+        </Bouton>
+      ) : null}
+
+      {tache.statut === "EN_COURS" ? (
+        <BoutonIcone
+          libelle="Mettre en attente"
+          disabled={occupee}
+          chargement={enCours === "EN_ATTENTE"}
+          onClick={() => void changer("EN_ATTENTE")}
+        >
+          <Clock aria-hidden="true" className="size-4" strokeWidth={1.75} />
+        </BoutonIcone>
       ) : null}
 
       {tache.statut === "EN_ATTENTE" ? (
@@ -87,29 +98,25 @@ export function ActionsTache({
           taille="petit"
           disabled={occupee}
           chargement={enCours === "EN_COURS"}
+          icone={<Undo2 aria-hidden="true" className="size-3.5" strokeWidth={1.75} />}
           onClick={() => void changer("EN_COURS")}
         >
           Reprendre
         </Bouton>
       ) : null}
 
-      <Bouton
-        variante="discret"
-        taille="petit"
-        disabled={occupee}
-        onClick={() => onModifier(tache)}
-      >
-        Modifier
-      </Bouton>
+      <BoutonIcone libelle="Modifier la tâche" disabled={occupee} onClick={() => onModifier(tache)}>
+        <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
+      </BoutonIcone>
 
-      <Bouton
-        variante="discret"
-        taille="petit"
+      <BoutonIcone
+        libelle="Annuler la tâche"
+        danger
         disabled={occupee}
         onClick={() => setConfirmation("annuler")}
       >
-        Annuler
-      </Bouton>
+        <Ban aria-hidden="true" className="size-4" strokeWidth={1.75} />
+      </BoutonIcone>
 
       {confirmation === "terminer" ? (
         <ConfirmationAction
@@ -141,3 +148,40 @@ export function ActionsTache({
   );
 }
 
+interface ProprietesBoutonIcone {
+  libelle: string;
+  danger?: boolean;
+  disabled?: boolean;
+  chargement?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}
+
+/**
+ * Icône de commande. Le `libelle` est le nom accessible du bouton : une icône
+ * sans nom est une devinette, et une devinette dans une action destructrice
+ * est une faute.
+ */
+function BoutonIcone({
+  libelle,
+  danger = false,
+  disabled,
+  chargement,
+  onClick,
+  children,
+}: ProprietesBoutonIcone) {
+  return (
+    <Bouton
+      variante="discret"
+      taille="petit"
+      disabled={disabled}
+      chargement={chargement}
+      onClick={onClick}
+      aria-label={libelle}
+      title={libelle}
+      className={danger ? "hover:text-danger size-8 px-0" : "size-8 px-0"}
+    >
+      {children}
+    </Bouton>
+  );
+}

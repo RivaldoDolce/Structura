@@ -124,14 +124,56 @@ export const schemaActivite = z.object({
   date: schemaDateIso,
 });
 
-export const schemaTableauDeBord = z.object({
+/**
+ * Un point d'une série : une étiquette lisible et un entier.
+ *
+ * La série vient déjà mise en forme du serveur (libellé d'axe court, valeur
+ * arrêtée) : un front qui ré-agrège des bruts aurait ses propres arrondis, et
+ * deux écrans du même chiffre ne tomberaient plus d'accord.
+ */
+export const schemaPointSerie = z.object({
+  libelle: z.string().min(1),
+  valeur: z.number().int().nonnegative(),
+});
+
+/** Une part d'une répartition : identifiant stable, libellé, valeur. */
+export const schemaSegmentRepartition = z.object({
+  id: z.string().min(1),
+  libelle: z.string().min(1),
+  valeur: z.number().int().nonnegative(),
+});
+
+/**
+ * Bandes que le mock écrit à la main : files d'attente, publications, alertes,
+ * journal. Elles racontent une journée de démonstration.
+ */
+const bandesStatiques = {
   compteurs: schemaCompteurs,
   aTraiter: z.array(schemaActionATraiter),
   sectionsModifiees: z.array(schemaResumeSection),
   publicationsRecentes: z.array(schemaPublicationRecente),
   alertes: z.array(schemaAlerte),
   activite: z.array(schemaActivite),
+};
+
+/**
+ * Séries chiffrées du tableau de bord : elles ne se saisissent pas, elles se
+ * calculent (`domaine/tableau-de-bord`). Les séparer du socle statique évite
+ * qu'un chiffre inventé dans un fixture contredise la liste qu'il résume.
+ */
+export const schemaSeriesTableauDeBord = z.object({
+  /** Publications de la semaine, douze dernières dans l'ordre chronologique. */
+  serieActivite: z.array(schemaPointSerie).max(12),
+  /** Avant la file : combien de demandes sont devenues devis, commande, chantier. */
+  pipeline: z.array(schemaSegmentRepartition).max(6),
+  /** Charge d'exécution répartie par phase, dans l'ordre d'avancement. */
+  chantiersParPhase: z.array(schemaSegmentRepartition).max(12),
 });
+
+export const schemaTableauDeBord = z.object({ ...bandesStatiques, ...schemaSeriesTableauDeBord.shape });
+
+/** Ce que le fixture a le droit de contenir : le statique, jamais les séries. */
+export const schemaTableauDeBordStatique = z.object(bandesStatiques);
 
 export type Compteurs = z.infer<typeof schemaCompteurs>;
 export type ActionATraiter = z.infer<typeof schemaActionATraiter>;
@@ -140,6 +182,9 @@ export type PublicationRecente = z.infer<typeof schemaPublicationRecente>;
 export type AlerteSysteme = z.infer<typeof schemaAlerte>;
 export type ActiviteAdmin = z.infer<typeof schemaActivite>;
 export type TableauDeBord = z.infer<typeof schemaTableauDeBord>;
+export type SocleTableauDeBord = z.infer<typeof schemaTableauDeBordStatique>;
 export type NiveauAlerte = z.infer<typeof schemaNiveauAlerte>;
+export type PointSerie = z.infer<typeof schemaPointSerie>;
+export type SegmentRepartition = z.infer<typeof schemaSegmentRepartition>;
 export type ActionAudit = z.infer<typeof schemaActionAudit>;
 export type PrioriteAction = z.infer<typeof schemaPriorite>;

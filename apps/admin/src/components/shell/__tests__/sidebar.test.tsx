@@ -8,6 +8,7 @@ import { cheminAdmin } from "@/navigation/chemins";
 
 import type { RoleKey } from "@contracts/roles";
 
+import { permissionsDu } from "@contracts/permissions";
 import { sessionPourRole } from "@/fixtures/session";
 import { Sidebar } from "../sidebar";
 
@@ -98,7 +99,48 @@ describe("Sidebar", () => {
 
   it("affiche l'identité et le rôle de l'opérateur", () => {
     afficher("SUPER_ADMIN");
-    expect(screen.getByText("Aïssa Mballa")).toBeInTheDocument();
+    expect(screen.getByText("Samuel Talla")).toBeInTheDocument();
     expect(screen.getByText(/Super administrateur/)).toBeInTheDocument();
+  });
+
+  it("donne à lire les droits de la session depuis le cartouche", async () => {
+    // La question « qu'est-ce que je peux faire ? » doit se répondre sans
+    // ouvrir un écran : le cartouche de session est la seule place que
+    // l'opérateur cherche du regard pour savoir qui il est ici.
+    const utilisateur = userEvent.setup();
+    afficher("SUPER_ADMIN");
+
+    const cartouche = screen.getByRole("button", { name: /Samuel Talla/ });
+    expect(cartouche).toHaveAttribute("aria-expanded", "false");
+
+        await utilisateur.click(cartouche);
+
+    expect(cartouche).toHaveAttribute("aria-expanded", "true");
+    const droits = screen.getByRole("group", { name: "Droits de la session" });
+    expect(within(droits).getByText("Pilotage")).toBeInTheDocument();
+    expect(within(droits).getByText("Consulter le tableau de bord")).toBeInTheDocument();
+    expect(within(droits).getByText("Gérer les rôles")).toBeInTheDocument();
+  });
+
+  it("ne liste que les droits réellement accordés", async () => {
+    const utilisateur = userEvent.setup();
+    afficher("CHEF_DE_PROJET");
+
+    await utilisateur.click(screen.getByRole("button", { name: /Samuel Talla/ }));
+
+    const droits = screen.getByRole("group", { name: "Droits de la session" });
+    expect(within(droits).getByText("Chantiers")).toBeInTheDocument();
+    expect(within(droits).queryByText("Administration")).not.toBeInTheDocument();
+    expect(within(droits).queryByText("Gérer les rôles")).not.toBeInTheDocument();
+  });
+
+  it("annonce le nombre de droits avant de les dérouler", () => {
+    // Le compte est visible plié : l'opérateur sait d'un coup d'œil s'il tient
+    // une clé ou un trousseau, sans avoir à ouvrir la liste.
+    afficher("SUPER_ADMIN");
+
+    expect(
+      screen.getByText(new RegExp(`${permissionsDu("SUPER_ADMIN").length} droits`))
+    ).toBeInTheDocument();
   });
 });

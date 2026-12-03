@@ -11,7 +11,7 @@ import { Topbar } from "../topbar";
  */
 function afficher(theme: "light" | "dark" = "light") {
   const actions = {
-    onOuvrirMenu: vi.fn(),
+    titre: "Leads",
     onOuvrirPalette: vi.fn(),
     onBasculerTheme: vi.fn(),
   };
@@ -20,12 +20,13 @@ function afficher(theme: "light" | "dark" = "light") {
 }
 
 describe("Topbar", () => {
-  it("donne accès à la navigation sur petit écran, par un bouton nommé", async () => {
-    const utilisateur = userEvent.setup();
-    const actions = afficher();
+  it("porte le titre de l'écran, sans le redire aux technologies d'assistance", () => {
+    // L'écran affiche déjà son `h1` : le bandeau mobile oriente l'œil, il ne
+    // double pas l'annonce.
+    afficher();
 
-    await utilisateur.click(screen.getByRole("button", { name: /ouvrir la navigation/i }));
-    expect(actions.onOuvrirMenu).toHaveBeenCalledTimes(1);
+    const titre = screen.getByText("Leads");
+    expect(titre).toHaveAttribute("aria-hidden", "true");
   });
 
   it("annonce la commande de recherche et son raccourci", async () => {

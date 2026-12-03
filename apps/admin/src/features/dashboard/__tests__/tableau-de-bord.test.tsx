@@ -33,6 +33,30 @@ function depotDontDashboard(lire: () => Promise<TableauDeBord>): AdminRepository
   return Object.assign(new MockAdminRepository(), { getDashboard: lire });
 }
 
+/**
+ * Les trois séries chiffrées sont une projection du dépôt, jamais une saisie :
+ * le test qui fabque un tableau de bord les fournit donc comme le ferait
+ * l'API, avec des valeurs courtes et lisibles.
+ */
+const SERIES: Pick<TableauDeBord, "serieActivite" | "pipeline" | "chantiersParPhase"> = {
+  serieActivite: [
+    { libelle: "07/09", valeur: 2 },
+    { libelle: "14/09", valeur: 5 },
+    { libelle: "21/09", valeur: 3 },
+  ],
+  pipeline: [
+    { id: "leads", libelle: "Leads", valeur: 42 },
+    { id: "devis", libelle: "Devis", valeur: 12 },
+    { id: "commandes", libelle: "Commandes", valeur: 8 },
+    { id: "chantiers", libelle: "Chantiers", valeur: 5 },
+  ],
+  chantiersParPhase: [
+    { id: "ETUDE", libelle: "Étude", valeur: 1 },
+    { id: "ELEVATION", libelle: "Élévation", valeur: 2 },
+    { id: "FINITIONS", libelle: "Finitions", valeur: 1 },
+  ],
+};
+
 const VIDE: TableauDeBord = {
   compteurs: { leadsNouveaux: 0, devisATraiter: 0, commandesEnAttente: 0, contenusBrouillons: 0 },
   aTraiter: [],
@@ -40,6 +64,7 @@ const VIDE: TableauDeBord = {
   publicationsRecentes: [],
   alertes: [],
   activite: [],
+  ...SERIES,
 };
 
 describe("EcranTableauDeBord", () => {
@@ -55,24 +80,81 @@ describe("EcranTableauDeBord", () => {
     expect(screen.queryByText("Leads nouveaux")).not.toBeInTheDocument();
   });
 
-  it("montre les quatre compteurs métier, alignés en chiffres tabulaires", async () => {
+  it("montre les quatre compteurs métier, comptés sur les lignes des listes", async () => {
+    // Le rail ne résume pas un instantané stocké : ce qu'il annonce doit être
+    // exactement ce que l'écran du module rend sous le même filtre.
+    const depot = new MockAdminRepository({ role: "ADMIN" });
+    afficher(depot);
+    await screen.findByText("Leads nouveaux");
+
+    const [leads, devis, commandes, contenus] = await Promise.all([
+      depot.listLeads(),
+      depot.listDevis(),
+      depot.listCommandes(),
+      depot.listContenus(),
+    ]);
+    const attendus: Record<string, number> = {
+      "Leads nouveaux": leads.filter((lead) => lead.statut === "NOUVEAU").length,
+      "Devis à traiter": devis.filter((ligne) =>
+        ["RECU", "QUALIFIE", "EN_COURS"].includes(ligne.statut)
+      ).length,
+      "Commandes en attente": commandes.filter((ligne) => ligne.statut === "EN_ATTENTE").length,
+      "Contenus brouillons": contenus.filter((ligne) => ligne.statut === "BROUILLON").length,
+    };
+
+    const compteurs = screen.getByRole("region", { name: "Compteurs de pilotage" });
+    for (const [libelle, valeur] of Object.entries(attendus)) {
+      const cellule = within(compteurs).getByText(libelle).parentElement as HTMLElement;
+      expect(cellule).toHaveTextContent(String(valeur));
+    }
+  });
+
+  it("mène chaque mesure à la file du module qu'elle compte", async () => {
     afficher();
     await screen.findByText("Leads nouveaux");
 
-    const compteurs = screen.getByRole("region", { name: "Compteurs" });
-    for (const libelle of [
-      "Leads nouveaux",
-      "Devis à traiter",
-      "Commandes en attente",
-      "Contenus brouillons",
-    ]) {
-      expect(within(compteurs).getByText(libelle)).toBeInTheDocument();
-    }
+    // Un chiffre qui ne mène nulle part oblige à retrouver le menu : la
+    // mesure est elle-même l'entrée de la file.
+    const mesures = screen.getByRole("region", { name: "Compteurs de pilotage" });
+    const liens = within(mesures).getAllByRole("link");
+    expect(liens.map((lien) => lien.getAttribute("href"))).toEqual([
+      "/admin/leads",
+      "/admin/devis",
+      "/admin/commandes",
+      "/admin/contenus",
+    ]);
 
-    // La valeur du dépôt, formatée à la française : « 7 », et non « 7.0 ».
-    expect(
-      within(compteurs).getByText(String(TABLEAU_DE_BORD.compteurs.leadsNouveaux))
-    ).toBeInTheDocument();
+    // Le nom accessible porte le chiffre : « 7 » lu seul ne veut rien dire.
+    expect(liens[0]).toHaveAccessibleName(/Leads nouveaux\s*\d+/);
+  });
+
+  it("conduit chaque ligne de la file vers le module qui la traite", async () => {
+    afficher();
+    await screen.findByText("Leads nouveaux");
+
+    const liste = screen.getByRole("list", { name: "Actions à traiter" });
+    const liens = within(liste).getAllByRole("link");
+    expect(liens.map((lien) => lien.getAttribute("href"))).toEqual([
+      "/admin/leads",
+      "/admin/devis",
+      "/admin/commandes",
+      "/admin/contenus",
+    ]);
+  });
+
+  it("permet de rejouer la lecture sans recharger la page", async () => {
+    const utilisateur = userEvent.setup();
+    const lecture = vi
+      .fn<() => Promise<TableauDeBord>>()
+      .mockResolvedValue({ ...TABLEAU_DE_BORD, ...SERIES });
+    afficher(depotDontDashboard(lecture));
+    await screen.findByText("Leads nouveaux");
+
+    await utilisateur.click(
+      await screen.findByRole("button", { name: "Actualiser le tableau de bord" })
+    );
+
+    expect(lecture).toHaveBeenCalledTimes(2);
   });
 
   it("classe la file d'attente par priorité décroissante", async () => {
@@ -84,6 +166,12 @@ describe("EcranTableauDeBord", () => {
     expect(entrees.length).toBeGreaterThan(1);
     // La première entrée est celle de priorité haute, annoncée à l'opérateur.
     expect(entrees[0]).toHaveTextContent("Priorité haute");
+    // La priorité n'est pas qu'une couleur : la plus haute est aussi marquée
+    // par un repère visuel, sans que le mot disparaisse.
+    expect(within(entrees[0]!).getByText("Priorité haute")).toHaveAttribute(
+      "data-priorite",
+      "haute"
+    );
   });
 
   it("donne à chaque bloc une liste nommée, lisible sans le titre du panneau", async () => {
@@ -135,7 +223,7 @@ describe("EcranTableauDeBord", () => {
     const lecture = vi
       .fn<() => Promise<TableauDeBord>>()
       .mockRejectedValueOnce(new Error("panne réseau"))
-      .mockResolvedValue(TABLEAU_DE_BORD);
+      .mockResolvedValue({ ...TABLEAU_DE_BORD, ...SERIES });
 
     afficher(depotDontDashboard(lecture));
 

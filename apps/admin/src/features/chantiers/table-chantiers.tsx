@@ -1,10 +1,14 @@
 import { useNavigate } from "react-router-dom";
 
-import { Bouton, Panneau } from "@/components/ui";
+import { cn } from "@/lib/cn";
+
+import { Panneau } from "@/components/ui";
 import { formatDate, formatFcfa } from "@/lib/formatage";
 import { cheminAdmin } from "@/navigation/chemins";
 
 import { BadgePhaseChantier } from "./badge-phase-chantier";
+import { BarreAvancement } from "./barre-avancement";
+import { CartesChantiers } from "./cartes-chantiers";
 
 import type { Chantier } from "@/schemas/chantier";
 
@@ -23,13 +27,17 @@ export function TableChantiers({ chantiers }: TableChantiersProps) {
   return (
     <Panneau>
       <div className="flex items-center justify-between gap-3 px-4 py-3">
-        <h2 className="text-encre text-sm font-semibold tracking-tight">
+        <h2 className="text-encre font-display text-sm leading-5 font-semibold">
           Chantiers en cours
         </h2>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-sm">
+      {/* Deux formes, deux usages : la carte se touche sur place,
+          le tableau se compare colonne à colonne. */}
+      <CartesChantiers chantiers={chantiers} />
+
+      <div className="hidden overflow-x-auto lg:block">
+        <table className="w-full min-w-[66rem] border-collapse text-sm">
           <caption className="sr-only">
             Chantiers, phase en cours d’abord, livrés en fin de liste
           </caption>
@@ -43,54 +51,42 @@ export function TableChantiers({ chantiers }: TableChantiersProps) {
               <EnTete>Avancement</EnTete>
               <EnTete aligne="droite">Budget</EnTete>
               <EnTete>Fin prévue</EnTete>
-              <EnTete aligne="droite">Dossier</EnTete>
             </tr>
           </thead>
 
           <tbody className="divide-ligne divide-y">
             {chantiers.map((chantier) => (
-              <tr key={chantier.id} className="border-ligne border-b">
-                <td className="text-encre px-4 py-2.5 font-medium tabular-nums">
+              <tr key={chantier.id}>
+                <td className="text-encre px-4 py-2 font-mono text-xs font-medium">
                   {chantier.reference}
                 </td>
-                <td className="px-4 py-2.5">
+                <td className="px-4 py-2 min-w-[15rem]">
                   <button
                     type="button"
-                    className="text-encre text-left font-medium hover:underline"
+                    className="text-encre text-left font-medium underline-offset-2 hover:underline"
                     onClick={() => ouvrir(chantier)}
                   >
                     {chantier.titre}
                   </button>
-                  <p className="text-encre-3 mt-0.5 text-xs">
-                    {chantier.localisation}
-                  </p>
+                  <p className="text-encre-3 mt-0.5 text-xs">{chantier.localisation}</p>
                 </td>
-                <td className="text-encre-2 px-4 py-2.5">{chantier.clientNom}</td>
-                <td className="px-4 py-2.5">
+                <td className="text-encre-2 px-4 py-2">{chantier.clientNom}</td>
+                <td className="px-4 py-2">
                   <BadgePhaseChantier phase={chantier.phase} />
                 </td>
-                <td className="px-4 py-2.5">
+                <td className="px-4 py-2">
                   <BarreAvancement
                     valeur={chantier.pourcentageAvancement}
                     etiquette={`Avancement de ${chantier.reference}`}
                   />
                 </td>
-                <td className="text-encre-2 px-4 py-2.5 text-right tabular-nums">
+                <td className="text-encre-2 px-4 py-2 text-right whitespace-nowrap">
                   {chantier.budgetTotal === null
                     ? "—"
                     : formatFcfa(chantier.budgetTotal)}
                 </td>
-                <td className="text-encre-2 px-4 py-2.5 tabular-nums">
+                <td className="text-encre-2 px-4 py-2 font-mono text-xs">
                   {formatDate(chantier.dateFinPrevue)}
-                </td>
-                <td className="px-4 py-2.5 text-right">
-                  <Bouton
-                    variante="secondaire"
-                    taille="petit"
-                    onClick={() => ouvrir(chantier)}
-                  >
-                    Ouvrir
-                  </Bouton>
                 </td>
               </tr>
             ))}
@@ -101,46 +97,15 @@ export function TableChantiers({ chantiers }: TableChantiersProps) {
   );
 }
 
-/** Barre d’avancement accessible : la valeur est lue, pas seulement peinte. */
-export function BarreAvancement({
-  valeur,
-  etiquette,
-}: {
-  valeur: number;
-  etiquette: string;
-}) {
-  return (
-    <div className="flex min-w-32 items-center gap-2">
-      <div
-        role="progressbar"
-        aria-label={etiquette}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={valeur}
-        className="bg-surface-2 h-1.5 flex-1 overflow-hidden rounded-full"
-      >
-        <div
-          className="bg-accent h-full rounded-full transition-[width] duration-300 ease-out"
-          style={{ width: `${valeur}%` }}
-        />
-      </div>
-      <span className="text-encre-2 w-9 text-right text-xs tabular-nums">
-        {valeur} %
-      </span>
-    </div>
-  );
-}
 
+/**
+ * Colonne d'entete. Le style de la cote (mono, capitales, encre tertiaire) est
+ * porté par la feuille de style : une seule écriture pour toutes les tables de
+ * la console. Ici ne reste que l'alignement, qui est une décision de colonne.
+ */
 function EnTete({ children, aligne }: { children: string; aligne?: "droite" }) {
   return (
-    <th
-      scope="col"
-      className={
-        aligne === "droite"
-          ? "text-encre-2 px-4 py-2 text-right text-xs font-semibold tracking-wide uppercase"
-          : "text-encre-2 px-4 py-2 text-xs font-semibold tracking-wide uppercase"
-      }
-    >
+    <th scope="col" className={cn("px-4 py-2", aligne === "droite" && "text-right")}>
       {children}
     </th>
   );

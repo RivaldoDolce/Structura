@@ -8,11 +8,11 @@ import type { EvenementAudit } from "@/schemas/activite";
  * dates restent fixes pour que les captures et les tests racontent la même
  * histoire.
  */
-export const EVENEMENTS_AUDIT_DEMO: EvenementAudit[] = [
+const EVENEMENTS_DEMO_BASE: EvenementAudit[] = [
   {
     id: "c1a2b3c4-0001-4a5b-8c9d-000000000001",
     acteurId: "3f1a2b7c-9d4e-4f60-8a1b-2c3d4e5f6a7b",
-    acteurNom: "Aïssa Mballa",
+    acteurNom: "Samuel Talla",
     action: "SETTING_CHANGE",
     entite: "Parametre",
     entiteId: null,
@@ -24,8 +24,10 @@ export const EVENEMENTS_AUDIT_DEMO: EvenementAudit[] = [
   },
   {
     id: "c1a2b3c4-0002-4a5b-8c9d-000000000002",
-    acteurId: "b1c2d3e4-1111-4a5b-8c9d-000000000001",
-    acteurNom: "Nadine Fotso",
+    // Seuls les super administrateurs touchent aux rôles : la ligne est signée
+    // par le sommet, pas par une administratrice.
+    acteurId: "3f1a2b7c-9d4e-4f60-8a1b-2c3d4e5f6a7b",
+    acteurNom: "Samuel Talla",
     action: "ROLE_CHANGE",
     entite: "Utilisateur",
     entiteId: "b1c2d3e4-2222-4a5b-8c9d-000000000002",
@@ -51,7 +53,7 @@ export const EVENEMENTS_AUDIT_DEMO: EvenementAudit[] = [
   {
     id: "c1a2b3c4-0004-4a5b-8c9d-000000000004",
     acteurId: "3f1a2b7c-9d4e-4f60-8a1b-2c3d4e5f6a7b",
-    acteurNom: "Aïssa Mballa",
+    acteurNom: "Samuel Talla",
     action: "UPDATE",
     entite: "Contenu",
     entiteId: "d1a2b3c4-0002-4a5b-8c9d-000000000002",
@@ -77,7 +79,7 @@ export const EVENEMENTS_AUDIT_DEMO: EvenementAudit[] = [
   {
     id: "c1a2b3c4-0006-4a5b-8c9d-000000000006",
     acteurId: "3f1a2b7c-9d4e-4f60-8a1b-2c3d4e5f6a7b",
-    acteurNom: "Aïssa Mballa",
+    acteurNom: "Samuel Talla",
     action: "MEDIA_UPLOAD",
     entite: "MediaAsset",
     entiteId: "d1a2b3c4-0004-4a5b-8c9d-000000000004",
@@ -103,7 +105,7 @@ export const EVENEMENTS_AUDIT_DEMO: EvenementAudit[] = [
   {
     id: "c1a2b3c4-0008-4a5b-8c9d-000000000008",
     acteurId: "3f1a2b7c-9d4e-4f60-8a1b-2c3d4e5f6a7b",
-    acteurNom: "Aïssa Mballa",
+    acteurNom: "Samuel Talla",
     action: "MEDIA_DELETE",
     entite: "MediaAsset",
     entiteId: "d1a2b3c4-0005-4a5b-8c9d-000000000005",
@@ -116,7 +118,7 @@ export const EVENEMENTS_AUDIT_DEMO: EvenementAudit[] = [
   {
     id: "c1a2b3c4-0009-4a5b-8c9d-000000000009",
     acteurId: "3f1a2b7c-9d4e-4f60-8a1b-2c3d4e5f6a7b",
-    acteurNom: "Aïssa Mballa",
+    acteurNom: "Samuel Talla",
     action: "UPDATE",
     entite: "Paiement",
     entiteId: "d1a2b3c4-0006-4a5b-8c9d-000000000006",
@@ -142,7 +144,7 @@ export const EVENEMENTS_AUDIT_DEMO: EvenementAudit[] = [
   {
     id: "c1a2b3c4-0011-4a5b-8c9d-000000000011",
     acteurId: "3f1a2b7c-9d4e-4f60-8a1b-2c3d4e5f6a7b",
-    acteurNom: "Aïssa Mballa",
+    acteurNom: "Samuel Talla",
     action: "CREATE",
     entite: "Devis",
     entiteId: "d1a2b3c4-0008-4a5b-8c9d-000000000008",
@@ -166,3 +168,206 @@ export const EVENEMENTS_AUDIT_DEMO: EvenementAudit[] = [
     creeLe: "2026-11-21T13:00:00.000Z",
   },
 ];
+
+/**
+ * Publications réparties sur les douze semaines qui clôturent le journal.
+ *
+ * Le tableau de bord affiche un rythme, pas un instantané : sans ces lignes,
+ * l'histogramme ne montrerait qu'une barre sur douze, et une démonstration à
+ * plat se lit comme une panne plutôt que comme un produit. Les dates sont
+ * fixes — les tests restent déterministes — et la fenêtre de l'histogramme
+ * s'arrête à la publication la plus récente, jamais à l'horloge du poste.
+ */
+const PUBLICATIONS_DEMO: EvenementAudit[] = [
+  {
+    id: "c1a2b3c4-0100-4a5b-8c9d-000000000100",
+    acteurId: "3f1a2b7c-9d4e-4f60-8a1b-2c3d4e5f6a7b",
+    acteurNom: "Samuel Talla",
+    action: "PUBLISH",
+    entite: "Contenu",
+    entiteId: null,
+    resume: "Publication du contenu « Béton et climat tropical : les bons dosages »",
+    ancien: null,
+    nouveau: { statut: "PUBLIE" },
+    ip: "196.207.44.18",
+    creeLe: "2026-09-08T09:20:00.000Z",
+  },
+  {
+    id: "c1a2b3c4-0101-4a5b-8c9d-000000000101",
+    acteurId: "b1c2d3e4-1111-4a5b-8c9d-000000000001",
+    acteurNom: "Nadine Fotso",
+    action: "PUBLISH",
+    entite: "SectionMetier",
+    entiteId: null,
+    resume: "Publication de la section Immobilier",
+    ancien: null,
+    nouveau: { statut: "PUBLIE" },
+    ip: "196.207.44.25",
+    creeLe: "2026-09-14T15:40:00.000Z",
+  },
+  {
+    id: "c1a2b3c4-0102-4a5b-8c9d-000000000102",
+    acteurId: "3f1a2b7c-9d4e-4f60-8a1b-2c3d4e5f6a7b",
+    acteurNom: "Samuel Talla",
+    action: "PUBLISH",
+    entite: "Contenu",
+    entiteId: null,
+    resume: "Publication du contenu « Charpente métallique : guide d'exécution »",
+    ancien: null,
+    nouveau: { statut: "PUBLIE" },
+    ip: "196.207.44.18",
+    creeLe: "2026-09-16T10:05:00.000Z",
+  },
+  {
+    id: "c1a2b3c4-0103-4a5b-8c9d-000000000103",
+    acteurId: "b1c2d3e4-2222-4a5b-8c9d-000000000002",
+    acteurNom: "Claude Ndzana",
+    action: "PUBLISH",
+    entite: "PortfolioProject",
+    entiteId: null,
+    resume: "Publication du projet « Villa Odza — livraison »",
+    ancien: null,
+    nouveau: { statut: "PUBLIE" },
+    ip: "196.207.44.31",
+    creeLe: "2026-09-23T11:30:00.000Z",
+  },
+  {
+    id: "c1a2b3c4-0104-4a5b-8c9d-000000000104",
+    acteurId: "3f1a2b7c-9d4e-4f60-8a1b-2c3d4e5f6a7b",
+    acteurNom: "Samuel Talla",
+    action: "PUBLISH",
+    entite: "Contenu",
+    entiteId: null,
+    resume: "Publication du contenu « Fondations en zone inondable »",
+    ancien: null,
+    nouveau: { statut: "PUBLIE" },
+    ip: "196.207.44.18",
+    creeLe: "2026-10-05T08:50:00.000Z",
+  },
+  {
+    id: "c1a2b3c4-0105-4a5b-8c9d-000000000105",
+    acteurId: "b1c2d3e4-1111-4a5b-8c9d-000000000001",
+    acteurNom: "Nadine Fotso",
+    action: "PUBLISH",
+    entite: "SectionMetier",
+    entiteId: null,
+    resume: "Publication de la section Ébénisterie d'art",
+    ancien: null,
+    nouveau: { statut: "PUBLIE" },
+    ip: "196.207.44.25",
+    creeLe: "2026-10-08T14:15:00.000Z",
+  },
+  {
+    id: "c1a2b3c4-0106-4a5b-8c9d-000000000106",
+    acteurId: "3f1a2b7c-9d4e-4f60-8a1b-2c3d4e5f6a7b",
+    acteurNom: "Samuel Talla",
+    action: "PUBLISH",
+    entite: "Contenu",
+    entiteId: null,
+    resume: "Publication du contenu « Prix des plans types 2026 »",
+    ancien: null,
+    nouveau: { statut: "PUBLIE" },
+    ip: "196.207.44.18",
+    creeLe: "2026-10-15T09:35:00.000Z",
+  },
+  {
+    id: "c1a2b3c4-0107-4a5b-8c9d-000000000107",
+    acteurId: "b1c2d3e4-2222-4a5b-8c9d-000000000002",
+    acteurNom: "Claude Ndzana",
+    action: "PUBLISH",
+    entite: "PortfolioProject",
+    entiteId: null,
+    resume: "Publication du projet « Duplex Bastos — chantier livré »",
+    ancien: null,
+    nouveau: { statut: "PUBLIE" },
+    ip: "196.207.44.31",
+    creeLe: "2026-10-29T16:20:00.000Z",
+  },
+  {
+    id: "c1a2b3c4-0108-4a5b-8c9d-000000000108",
+    acteurId: "3f1a2b7c-9d4e-4f60-8a1b-2c3d4e5f6a7b",
+    acteurNom: "Samuel Talla",
+    action: "PUBLISH",
+    entite: "Contenu",
+    entiteId: null,
+    resume: "Publication du contenu « Étude de sol : ce qu'elle change au devis »",
+    ancien: null,
+    nouveau: { statut: "PUBLIE" },
+    ip: "196.207.44.18",
+    creeLe: "2026-10-30T10:10:00.000Z",
+  },
+  {
+    id: "c1a2b3c4-0109-4a5b-8c9d-000000000109",
+    acteurId: "b1c2d3e4-1111-4a5b-8c9d-000000000001",
+    acteurNom: "Nadine Fotso",
+    action: "PUBLISH",
+    entite: "SectionMetier",
+    entiteId: null,
+    resume: "Publication de la section Ingénierie & construction",
+    ancien: null,
+    nouveau: { statut: "PUBLIE" },
+    ip: "196.207.44.25",
+    creeLe: "2026-11-04T09:00:00.000Z",
+  },
+  {
+    id: "c1a2b3c4-0110-4a5b-8c9d-000000000110",
+    acteurId: "3f1a2b7c-9d4e-4f60-8a1b-2c3d4e5f6a7b",
+    acteurNom: "Samuel Talla",
+    action: "PUBLISH",
+    entite: "Contenu",
+    entiteId: null,
+    resume: "Publication du contenu « Rénovation d'un atelier à Mokolo »",
+    ancien: null,
+    nouveau: { statut: "PUBLIE" },
+    ip: "196.207.44.18",
+    creeLe: "2026-11-11T13:25:00.000Z",
+  },
+  {
+    id: "c1a2b3c4-0111-4a5b-8c9d-000000000111",
+    acteurId: "b1c2d3e4-2222-4a5b-8c9d-000000000002",
+    acteurNom: "Claude Ndzana",
+    action: "PUBLISH",
+    entite: "PortfolioProject",
+    entiteId: null,
+    resume: "Publication du projet « Résidence Akwa — phase 2 »",
+    ancien: null,
+    nouveau: { statut: "PUBLIE" },
+    ip: "196.207.44.31",
+    creeLe: "2026-11-12T17:05:00.000Z",
+  },
+  {
+    id: "c1a2b3c4-0112-4a5b-8c9d-000000000112",
+    acteurId: "3f1a2b7c-9d4e-4f60-8a1b-2c3d4e5f6a7b",
+    acteurNom: "Samuel Talla",
+    action: "PUBLISH",
+    entite: "Contenu",
+    entiteId: null,
+    resume: "Publication du contenu « Maintenance d'une toiture-terrasse »",
+    ancien: null,
+    nouveau: { statut: "PUBLIE" },
+    ip: "196.207.44.18",
+    creeLe: "2026-11-18T10:45:00.000Z",
+  },
+  {
+    id: "c1a2b3c4-0113-4a5b-8c9d-000000000113",
+    acteurId: "b1c2d3e4-1111-4a5b-8c9d-000000000001",
+    acteurNom: "Nadine Fotso",
+    action: "PUBLISH",
+    entite: "Contenu",
+    entiteId: null,
+    resume: "Publication du contenu « Plan type : trois variantes de façade »",
+    ancien: null,
+    nouveau: { statut: "PUBLIE" },
+    ip: "196.207.44.25",
+    creeLe: "2026-11-25T15:10:00.000Z",
+  },
+];
+
+/**
+ * Journal de démonstration, du plus récent au plus ancien.
+ *
+ * L'ordre est une donnée de l'écran : le journal s'ouvre sur la dernière
+ * trace, et le dépôt n'a plus qu'à le lire tel quel.
+ */
+export const EVENEMENTS_AUDIT_DEMO: EvenementAudit[] = [...EVENEMENTS_DEMO_BASE, ...PUBLICATIONS_DEMO]
+  .sort((gauche, droite) => Date.parse(droite.creeLe) - Date.parse(gauche.creeLe));
