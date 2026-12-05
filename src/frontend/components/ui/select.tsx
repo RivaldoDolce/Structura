@@ -17,9 +17,9 @@ function SelectTrigger({
   return (
     <SelectPrimitive.Trigger
       className={cn(
-        "rounded-control border-line bg-surface text-small text-ink flex h-11 w-full items-center justify-between gap-2 border px-3",
+        "rounded-control border-line bg-surface text-small text-ink flex h-12 w-full items-center justify-between gap-2 border px-3",
         "data-[placeholder]:text-ink-mute",
-        "focus-visible:border-line-strong focus-visible:ring-blueprint transition-colors focus-visible:ring-2 focus-visible:outline-none",
+        "focus-visible:border-line-strong focus-visible:ring-signal transition-colors focus-visible:ring-2 focus-visible:outline-none",
         "aria-invalid:border-danger",
         "disabled:cursor-not-allowed disabled:opacity-50",
         "[&>span]:line-clamp-1",
@@ -46,7 +46,7 @@ function SelectContent({
       <SelectPrimitive.Content
         position={position}
         className={cn(
-          "rounded-card border-line bg-surface shadow-elevated relative z-50 max-h-[min(24rem,var(--radix-select-content-available-height))] min-w-[8rem] overflow-hidden border",
+          "rounded-card border-line bg-surface shadow-couche relative z-50 max-h-[min(24rem,var(--radix-select-content-available-height))] min-w-[8rem] overflow-hidden border",
           "data-[state=open]:animate-content-in",
           position === "popper" &&
             "max-h-[min(24rem,var(--radix-select-content-available-height))]",
@@ -91,8 +91,8 @@ function SelectItem({
   return (
     <SelectPrimitive.Item
       className={cn(
-        "text-small relative flex w-full cursor-default items-center rounded-[6px] py-2 pr-2 pl-8 outline-none select-none",
-        "focus-visible:bg-elevated data-[state=checked]:text-blueprint",
+        "text-small relative flex w-full cursor-default items-center rounded-control py-2 pr-2 pl-8 outline-none select-none",
+        "focus-visible:bg-elevated data-[state=checked]:text-signal",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className
       )}

@@ -20,6 +20,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "assets": "node scripts/convert-assets.mjs",
+    "brand": "node scripts/generer-marque.mjs",
+    "contrastes": "node scripts/contrastes-marque.mjs",
     "prepare": "husky",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",

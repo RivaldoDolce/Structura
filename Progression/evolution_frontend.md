@@ -1,5 +1,79 @@
 # Évolution Frontend — STRUCTURA
 
+## 2026-12-03 — Charte graphique v1.0 appliquée à la vitrine (lots A → G)
+
+**Ce qui change.** La vitrine cesse d'interpréter la marque : elle l'exécute.
+Palette 60/30/10 (bleu nuit `#0b1622`, blanc et béton, latérite `#b9561f` seul
+accent), trois polices et pas une de plus, angles vifs plafonnés à 4 px, filet
+d'un pixel plutôt qu'ombre, verrou de marque du kit à ses tailles minimales. Le
+back-office `apps/admin` était déjà à la charte : la vitrine reprend ses valeurs
+à l'identique, les deux applications n'ont plus qu'une seule marque.
+
+**Lot A — actifs de marque.** `scripts/generer-marque.mjs` (`npm run brand`,
+relançable, `--dry-run`) lit le kit et écrit `public/brand/*.svg` (blocs sombre
+et clair, bloc compact, nom, signature, icône), `public/icons/{apple-touch-icon,
+icon-192,icon-512}.png`, `public/favicon.ico` (conteneur 16/32/48, PNG packagés,
+aucune dépendance externe) et `public/og/default-og.png` 1200×630 composé sur
+grille de plan — aucun texte raster, le kit est 100 % vectoriel. Les planches du
+kit sont versées dans `docs/charte-graphique/` (PDF + extraction texte) pour que
+la référence vive dans le dépôt. Le kit compare à l'identique au dossier fourni :
+`diff -r` ne remonte aucun fichier manquant ni divergent.
+
+**Lot B — tokens.** `globals.css` réécrit : rampe sombre issue du bleu nuit
+(`#0b1622 → #0e1a27 → #111c28 → #1a2634 → #22303f`), lumières claires (`paper`
+blanc, `paper-soft` béton, encres `#0b1622 / #42505f / #5f6b76`), accent en trois
+rôles mesurés (`accent` matière, `signal` texte sur sombre, `signal-encre` texte
+sur clair), couleurs du logo exposées pour les tracés SVG. Disparaissent : cyan
+`blueprint`, `steel*`, `safety*`, `cuivre/terre/sable/bois-nuit`, `shadow-card`,
+`shadow-glow`, `--font-editorial`, le rayon pilule. `tokens.ts` reste le miroir
+exact du thème (vérifié par test, dans les deux sens).
+
+**Lot C — polices et échelle.** `next/font` : Space Grotesk, Inter, IBM Plex
+Mono. Fraunces et JetBrains Mono sortent du layout. Échelle typographique bornée
+à 48 px sur tous les titres, corps 16/25 (1,5625), libellé technique 12 px
+capitales. Rayons 2 / 3 / 4 px.
+
+**Lot D — primitives et lumières.** `Button` et `ButtonTech` sur latérite pleine
+et encre blanche, aucune variante bleue ou cyan résiduelle (la charte n'a qu'un
+seul accent) ; `Card` cerne d'un filet, `Badge` en cartouche 2 px, champs 4 px,
+`Dialog`/`Sheet` seules couches avec ombre. `lib/lumieres.ts` redéfinit les quatre
+lumières (`sombre`, `papier`, `beton`, `atelier`) et leurs tons, propagés aux
+bandes, panneaux, scènes et gabarits. Codemod d'environ 111 fichiers relue
+manuellement, puis garde-fous : plus aucune classe morte de l'ancienne marque
+dans les sources de production.
+
+**Lot E — verrou de marque.** `components/brand/VerrouMarque` rend les quatre
+formats du kit à leurs tailles minimales de la page 2 (bloc 180 px de large,
+bloc compact 128, nom 50, signature 32) avec les proportions mesurées sur les
+`viewBox` — un logo étiré est la première faute que le client remarque. `SiteHeader`
+passe du bandeau de 176 px (bloc compact + contact + appel à l'action) à la barre
+de 72 px (nom seul) au-delà de 96 px de défilement ; `SiteFooter` et `MobileNav`
+consomment le même composant.
+
+**Lot G — garde-fous.** `app-tests/charte.test.ts` (17 tests) : identité des
+hexadécimales de charte, absence de toute couleur héritée, correspondance
+`tokens.ts` ↔ `@theme`, trois polices, plafond de 4 px, interdiction de l'ombre
+réservée, échelle des titres, proportions du verrou, scripts interdits dans les
+SVG servis, baseline écrite à un seul endroit, et deux gardes structurels : plus
+aucune `var(--x)` orpheline dans les sources (bug réel : une hauteur de bandeau
+écrite `--hauteur-en-tete-haut` alors que la feuille déclare `-bandeau`, la
+propriété tombait en silence), et seuil de compactage sous la hauteur du bandeau.
+`scripts/contrastes-marque.mjs` (`npm run contrastes`) porte la seule
+implémentation des contrastes, lue par la ligne de commande humaine et par le
+test : 36 couples, tous conformes, valeurs lues dans `globals.css` et non recopiées.
+
+**Validation.** 379/379 tests Vitest (78 fichiers), `tsc --noEmit` propre,
+ESLint 0 erreur (12 avertissements, tous portés par les scripts d'audit
+pré-existants et `.charte-tmp`), `next build` réussi 26/26 pages, revue visuelle
+en navigateur réel (mobile et bandeau compact vérifiés, contrastes et verrou lus
+à l'écran).
+
+**Reste à arbitrer avec le client** (voir `plan_charte_graphique.md` §9) : le
+domaine (`structura.cm` ou `structura.com` contre `structura-cm.com` produit),
+les mentions impressibles (raison sociale, RCCM, NIU, BP), les photographies
+réelles de chantiers et d'atelier, et l'alignement des documents PDF (page 9 de
+la charte) côté back-office.
+
 ## 2026-11-28 — Projection publique asynchrone et injectable
 
 **Ce qui change.** Le site vitrine ne lit plus de tableaux synchrones : chaque

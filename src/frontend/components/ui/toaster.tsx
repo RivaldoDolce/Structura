@@ -18,10 +18,10 @@ function notifier(type: TypeNotification, message: React.ReactNode) {
 
   return toastSonner[type](message, {
     icon: React.createElement(Icone, {
-      className: "h-4 w-4 text-blueprint",
+      className: "h-4 w-4 text-signal",
       "aria-hidden": true,
     }),
-    className: "!rounded-control !border !border-line !bg-surface !text-ink !shadow-elevated",
+    className: "!rounded-control !border !border-line !bg-surface !text-ink !shadow-couche",
     descriptionClassName: "!text-ink-soft",
   });
 }
@@ -48,9 +48,9 @@ export function Toaster({ position = "bottom-right" }: ToasterProps) {
       richColors={false}
       toastOptions={{
         classNames: {
-          toast: "!rounded-control !border !border-line !bg-surface !text-ink !shadow-elevated",
+          toast: "!rounded-control !border !border-line !bg-surface !text-ink !shadow-couche",
           description: "!text-ink-soft",
-          actionButton: "!bg-steel !text-white",
+          actionButton: "!bg-accent !text-white",
           cancelButton: "!bg-elevated !text-ink",
         },
       }}

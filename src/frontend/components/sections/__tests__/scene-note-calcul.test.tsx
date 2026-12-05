@@ -39,7 +39,7 @@ describe("SceneNoteCalcul", () => {
 
     const scene = screen.getByRole("region", { name: /note de calcul/i });
     expect(scene).toHaveAttribute("data-scene", "note-calcul");
-    expect(scene).toHaveAttribute("data-lumiere", "pale");
+    expect(scene).toHaveAttribute("data-lumiere", "beton");
     // Le média est le porteur dominant : il occupe plus que la moitié de la
     // scène. L'inversion du 50/50 précédent est ici structurelle.
     expect(scene.querySelector("[data-porteur]")).toHaveAttribute("data-porteur", "media");

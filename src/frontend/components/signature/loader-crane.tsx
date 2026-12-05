@@ -64,7 +64,7 @@ export function LoaderCrane({ label = "Chargement" }: LoaderCraneProps) {
             <line x1="90" y1="36" x2="212" y2="60" strokeWidth="1" />
             <line x1="90" y1="36" x2="44" y2="60" strokeWidth="1" />
           </g>
-          <rect x="44" y="60" width="16" height="22" fill="var(--color-steel)" />
+          <rect x="44" y="60" width="16" height="22" fill="var(--color-gris-beton)" />
 
           <motion.g animate={{ y: [0, -34, 0] }} transition={TRANSITION_CYCLE}>
             <line
@@ -75,7 +75,7 @@ export function LoaderCrane({ label = "Chargement" }: LoaderCraneProps) {
               stroke="var(--color-ink-soft)"
               strokeWidth="1"
             />
-            <rect x="180" y="182" width="64" height="30" fill="var(--color-blueprint)" />
+            <rect x="180" y="182" width="64" height="30" fill="var(--color-accent)" />
           </motion.g>
         </motion.g>
       </svg>

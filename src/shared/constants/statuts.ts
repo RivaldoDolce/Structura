@@ -1,15 +1,15 @@
 export const STATUTS_COMMANDE = {
-  EN_ATTENTE: { label: "En attente", color: "text-safety" },
+  EN_ATTENTE: { label: "En attente", color: "text-signal" },
   PAYE: { label: "Payé", color: "text-ok" },
-  LIVRE: { label: "Livré", color: "text-steel" },
+  LIVRE: { label: "Livré", color: "text-signal" },
   ANNULE: { label: "Annulé", color: "text-danger" },
   REMBOURSE: { label: "Remboursé", color: "text-ink-mute" },
 } as const;
 
 export const STATUTS_TACHE = {
   A_FAIRE: { label: "À faire", color: "text-ink-mute" },
-  EN_COURS: { label: "En cours", color: "text-steel" },
-  EN_ATTENTE: { label: "En attente", color: "text-safety" },
+  EN_COURS: { label: "En cours", color: "text-signal" },
+  EN_ATTENTE: { label: "En attente", color: "text-signal" },
   TERMINEE: { label: "Terminée", color: "text-ok" },
   ANNULEE: { label: "Annulée", color: "text-danger" },
 } as const;
@@ -26,7 +26,7 @@ export const PHASESCHANTIER = {
 } as const;
 
 export const STATUTS_PAIEMENT = {
-  EN_ATTENTE: { label: "En attente", color: "text-safety" },
+  EN_ATTENTE: { label: "En attente", color: "text-signal" },
   SUCCES: { label: "Succès", color: "text-ok" },
   ECHEC: { label: "Échec", color: "text-danger" },
   REMBOURSE: { label: "Remboursé", color: "text-ink-mute" },

@@ -11,7 +11,7 @@ function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       aria-hidden="true"
-      className={cn("bg-surface-blueprint rounded-control relative overflow-hidden", className)}
+      className={cn("bg-surface-planche rounded-control relative overflow-hidden", className)}
       {...props}
     >
       <span

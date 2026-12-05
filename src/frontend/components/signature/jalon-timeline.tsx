@@ -112,14 +112,14 @@ export function JalonTimeline({ jalons, className }: JalonTimelineProps) {
               x2="1"
               y2="100"
               pathLength={1}
-              className="stroke-blueprint"
+              className="stroke-signal"
               strokeWidth="2"
               strokeLinecap="round"
               style={{ pathLength: trace }}
             />
           </svg>
         ) : (
-          <div data-rail-trace className="bg-blueprint absolute inset-0" />
+          <div data-rail-trace className="bg-accent absolute inset-0" />
         )}
       </div>
 
@@ -161,7 +161,7 @@ function CarteJalon({ jalon, index, total }: CarteJalonProps) {
       <span
         aria-hidden="true"
         className={cn(
-          "font-mono mt-6 flex h-11 w-11 items-center justify-center rounded-full border-2 text-base md:h-14 md:w-14",
+          "font-mono mt-6 flex h-12 w-12 items-center justify-center rounded-vif border-2 text-base md:h-14 md:w-14",
           presentation.classesPoint
         )}
       >
@@ -189,7 +189,7 @@ function CarteJalon({ jalon, index, total }: CarteJalonProps) {
           </div>
           <span
             className={cn(
-              "rounded-pill text-mono-xs border px-3 py-1 font-mono uppercase",
+              "rounded-vif text-mono-xs border px-3 py-1 font-mono uppercase",
               presentation.classes
             )}
           >
@@ -206,7 +206,7 @@ function CarteJalon({ jalon, index, total }: CarteJalonProps) {
             {jalon.ecartJours !== undefined ? ` — ${formuleEcart(jalon.ecartJours)}` : null}
           </p>
         ) : jalon.ecartJours !== undefined ? (
-          <p className="text-small text-safety mt-3 font-medium">{formuleEcart(jalon.ecartJours)}</p>
+          <p className="text-small text-signal mt-3 font-medium">{formuleEcart(jalon.ecartJours)}</p>
         ) : null}
 
         {photo ? (
@@ -241,7 +241,7 @@ function CarteJalon({ jalon, index, total }: CarteJalonProps) {
               <li key={document.id} className="flex items-center justify-between gap-4">
                 <Link
                   href={document.href}
-                  className="text-small text-ink hover:text-blueprint focus-visible:ring-steel inline-flex items-center gap-2 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+                  className="text-small text-ink hover:text-signal focus-visible:ring-signal inline-flex items-center gap-2 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                 >
                   <FileText aria-hidden="true" className="text-ink-mute h-4 w-4 shrink-0" />
                   {document.libelle}
@@ -277,7 +277,7 @@ function CarteJalon({ jalon, index, total }: CarteJalonProps) {
               <Link
                 key={action.id}
                 href={action.href}
-                className="rounded-control border-line-strong text-small text-ink hover:border-blueprint hover:text-blueprint focus-visible:ring-steel inline-flex h-11 items-center border px-5 font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+                className="rounded-control border-line-strong text-small text-ink hover:border-signal hover:text-signal focus-visible:ring-signal inline-flex h-12 items-center border px-6 font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
               >
                 {action.libelle}
               </Link>

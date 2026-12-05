@@ -15,10 +15,10 @@ describe("ButtonTech", () => {
   it("applique la variante conversion demandée", () => {
     render(<ButtonTech variant="conversion">Devis</ButtonTech>);
 
-    expect(screen.getByRole("button", { name: "Devis" })).toHaveClass("bg-safety");
+    expect(screen.getByRole("button", { name: "Devis" })).toHaveClass("bg-accent");
   });
 
-  it("propose une variante encre lisible sur fond ivoire", () => {
+  it("propose une variante encre lisible sur une bande claire", () => {
     render(<ButtonTech variant="encre">Explorer</ButtonTech>);
 
     const bouton = screen.getByRole("button", { name: "Explorer" });
@@ -28,14 +28,14 @@ describe("ButtonTech", () => {
 
   it("rend l'enfant tel quel en mode asChild sans fuir de props Motion vers le DOM", () => {
     const { container } = render(
-      <ButtonTech asChild variant="primary">
+      <ButtonTech asChild variant="conversion">
         <a href="/devis">Devis</a>
       </ButtonTech>
     );
 
     const lien = screen.getByRole("link", { name: "Devis" });
     expect(lien).toHaveAttribute("href", "/devis");
-    expect(lien).toHaveClass("bg-steel");
+    expect(lien).toHaveClass("bg-accent");
     expect(container.querySelector("button")).not.toBeInTheDocument();
   });
 

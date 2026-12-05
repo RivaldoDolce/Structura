@@ -14,7 +14,7 @@ export interface LigneDonnee {
 }
 
 /** Lumières admises : relevé sombre ou papier technique. */
-export type LumierePanneau = Extract<Lumiere, "sombre" | "pale">;
+export type LumierePanneau = Extract<Lumiere, "sombre" | "beton">;
 
 export interface PanneauDonneesProps {
   kicker: { number: string; label: string };
@@ -22,7 +22,7 @@ export interface PanneauDonneesProps {
   accroche?: string;
   /** Lignes du tableau technique. */
   lignes: LigneDonnee[];
-  /** Lumière du panneau : `blueprint` par défaut, ivoire second en clair. */
+  /** Lumière du panneau : planche sombre par défaut, béton en acte clair. */
   lumiere?: LumierePanneau;
   /** Contenu additionnel (CTA, note, galerie). */
   children?: React.ReactNode;
@@ -32,7 +32,7 @@ export interface PanneauDonneesProps {
 /**
  * Composition C7 — le panneau de données (audit §6.3).
  *
- * `surface-blueprint` ou papier avec maille fine derrière : c'est ici, et
+ * `surface-planche` ou papier avec maille fine derrière : c'est ici, et
  * seulement ici (avec le hero et les fiches plans), que le quadrillage
  * technique est légitime — la donnée se lit sur un fond de relevé. Les valeurs
  * restent en mono, les termes reviennent en Inter : le mono est plafonné.
@@ -54,11 +54,11 @@ export function PanneauDonnees({
       role="region"
       aria-label={titre}
       data-composition="C7"
-      data-surface={clair ? "pale" : "blueprint"}
+      data-surface={clair ? "beton" : "planche"}
       data-lumiere={lumiere}
       className={cn(
         "relative overflow-hidden py-24 md:py-32",
-        clair ? `${ton.fond} st-lisiere` : "bg-surface-blueprint",
+        clair ? `${ton.fond} st-lisiere` : "bg-surface-planche",
         className
       )}
     >

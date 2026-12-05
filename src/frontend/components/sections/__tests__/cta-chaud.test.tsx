@@ -47,8 +47,8 @@ describe("CtaChaud", () => {
       />,
     );
 
-    expect(container.firstElementChild).toHaveClass("st-warm");
-    expect(container.firstElementChild).toHaveAttribute("data-lumiere", "warm");
+    expect(container.firstElementChild).toHaveClass("st-atelier");
+    expect(container.firstElementChild).toHaveAttribute("data-lumiere", "atelier");
   });
 
   it("se passe sans action secondaire", () => {

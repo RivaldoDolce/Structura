@@ -68,7 +68,7 @@ export function HeroScenario({ racine }: HeroScenarioProps) {
 
       chronologie.fromTo(
         remplissages,
-        { fill: "var(--color-blueprint)", fillOpacity: 0 },
+        { fill: "var(--color-signal)", fillOpacity: 0 },
         { fillOpacity: 0.08, duration: duree * 0.4 },
         duree * 0.3
       );

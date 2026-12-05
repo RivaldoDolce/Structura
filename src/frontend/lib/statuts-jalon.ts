@@ -40,15 +40,15 @@ const PRESENTATIONS: Record<StatutJalon, PresentationStatut> = {
   "en-cours": {
     libelle: "En cours",
     symbole: "▶",
-    classes: "text-steel border-steel/40",
-    classesPoint: "border-steel bg-steel text-white",
+    classes: "text-signal border-signal/40",
+    classesPoint: "border-signal bg-accent text-white",
     actif: true,
   },
   "en-validation": {
     libelle: "En validation",
     symbole: "?",
-    classes: "text-blueprint border-blueprint/40",
-    classesPoint: "border-blueprint bg-surface-blueprint text-blueprint",
+    classes: "text-signal border-signal/40",
+    classesPoint: "border-signal bg-surface-planche text-signal",
     actif: true,
   },
   "a-venir": {
@@ -61,8 +61,8 @@ const PRESENTATIONS: Record<StatutJalon, PresentationStatut> = {
   "en-retard": {
     libelle: "En retard",
     symbole: "!",
-    classes: "text-safety border-safety/40",
-    classesPoint: "border-safety bg-safety text-fond",
+    classes: "text-signal border-signal/40",
+    classesPoint: "border-signal bg-accent text-fond",
     actif: true,
   },
   bloque: {

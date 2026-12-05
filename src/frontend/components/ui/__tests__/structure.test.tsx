@@ -39,7 +39,7 @@ describe("Button", () => {
     );
 
     const bouton = screen.getByRole("button", { name: "Supprimer" });
-    expect(bouton).toHaveClass("bg-danger", "h-11", "w-11");
+    expect(bouton).toHaveClass("bg-danger-matiere", "h-12", "w-12");
   });
 
   it("transmet l'enfant en mode asChild sans rendre de bouton imbriqué", () => {
@@ -87,9 +87,9 @@ describe("Card", () => {
 
 describe("Badge", () => {
   it("applique la teinte sémantique demandée", () => {
-    render(<Badge variant="safety">Paiement en attente</Badge>);
+    render(<Badge variant="accent">Paiement en attente</Badge>);
 
-    expect(screen.getByText("Paiement en attente")).toHaveClass("bg-safety");
+    expect(screen.getByText("Paiement en attente")).toHaveClass("bg-accent");
   });
 });
 

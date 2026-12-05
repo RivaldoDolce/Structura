@@ -51,7 +51,7 @@ export function SceneSuiviReception({
   hrefLabel,
   className,
 }: SceneSuiviReceptionProps) {
-  const ton = tonDe("warm");
+  const ton = tonDe("atelier");
 
   return (
     <section
@@ -59,9 +59,9 @@ export function SceneSuiviReception({
       aria-label={titre}
       data-composition="scene-suivi"
       data-scene="suivi-reception"
-      data-lumiere="warm"
+      data-lumiere="atelier"
       data-ratio="100-photo-superposee"
-      className={cn("st-warm relative overflow-hidden", className)}
+      className={cn("st-atelier relative overflow-hidden", className)}
     >
       <Image
         src={imageUrl}

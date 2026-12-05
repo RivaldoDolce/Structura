@@ -40,7 +40,7 @@ export function BlueprintGrid({ density = "fine", fade = "none", teinte = "sombr
   // ivoire) : le `steel-deep` historique reste réservé aux aplats sombres.
   const clair = estClaire(teinte);
   const trait = clair ? colors.lineEncre : colors.line;
-  const croix = clair ? colors.steelEncre : colors.blueprint;
+  const croix = clair ? colors.signalEncre : colors.signal;
   const opaciteCroix = clair ? 0.18 : 0.3;
 
   return (

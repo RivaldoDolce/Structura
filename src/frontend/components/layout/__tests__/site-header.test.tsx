@@ -26,7 +26,10 @@ describe("SiteHeader", () => {
   it("expose le logo vers l'accueil et la navigation desktop", () => {
     render(<SiteHeader />);
 
-    expect(screen.getByRole("link", { name: /structura/i })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "STRUCTURA — Accueil" })).toHaveAttribute(
+      "href",
+      "/"
+    );
     const nav = screen.getByRole("navigation", { name: /navigation principale/i });
     expect(nav).toHaveClass("hidden", "md:flex");
     expect(screen.getByRole("link", { name: /ingénierie/i })).toBeInTheDocument();
@@ -37,18 +40,17 @@ describe("SiteHeader", () => {
 
     expect(screen.getByRole("link", { name: /demander un devis/i }).parentElement).toHaveClass(
       "hidden",
-      "md:block"
+      "md:flex"
     );
     expect(screen.getByRole("button", { name: /ouvrir le menu/i })).toHaveClass("md:hidden");
   });
 
   /*
-   * Exigence de barre : le verrou de marque (sceau + titre) à l'extrême gauche,
-   * l'appel à l'action à l'extrême droite. `justify-between` seul garantit le bord
-   * gauche du conteneur, pas celui de la page — la grille `auto 1fr auto`
-   * impose donc des zones de largeur intrinsèque : le verrou ne peut pas
-   *parties, le CTA ne peut pas flotter au centre. Ce test verrouille la
-   * géométrie, pas seulement l'existence des liens.
+   * Exigence de barre : le verrou de marque à l'extrême gauche, l'appel à
+   * l'action à l'extrême droite. `justify-between` seul garantit le bord gauche du
+   * conteneur, pas celui de la page — la grille `auto 1fr auto` impose donc des
+   * zones de largeur intrinsèque. Ce test verrouille la géométrie, pas seulement
+   * l'existence des liens.
    */
   it("épingle le verrou de marque à gauche et le CTA devis à droite", () => {
     const { container } = render(<SiteHeader />);
@@ -61,30 +63,31 @@ describe("SiteHeader", () => {
     const enfants = [...grille!.children];
     expect(enfants).toHaveLength(4);
     // Zone 1 : le verrou de marque.
-    expect(enfants[0]).toContainElement(screen.getByRole("link", { name: /structura/i }));
+    expect(enfants[0]).toContainElement(screen.getByRole("link", { name: "STRUCTURA — Accueil" }));
     // Zone 3 : le CTA devis, collé au bord droit.
     expect(enfants[2]).toContainElement(screen.getByRole("link", { name: /demander un devis/i }));
-    expect(enfants[2]).toHaveClass("justify-end");
+    expect(enfants[2]).toHaveClass("items-end");
   });
 
-  // Le titre de marque n'est pas décoratif : c'est le seul signal d'identité
-  // lorsque le sceau est discret. Il doit rester lisible au premier regard.
-  it("affiche le titre de marque à côté du sceau", () => {
-    render(<SiteHeader />);
+  /*
+   * Le verrou est le bloc officiel du kit, pas une recomposition : nom, baseline
+   * et ligne d'activités dans un seul fichier vectoriel. Deux formats sont rendus
+   * (bloc compact en haut de page, nom seul une fois compacté et sur mobile) et
+   * un seul est visible à la fois.
+   */
+  it("porte le bloc compact de la charte en en-tête", () => {
+    const { container } = render(<SiteHeader />);
 
-    const verrou = screen.getByRole("link", { name: /structura/i });
-    expect(verrou).toHaveTextContent("STRUCTURA");
-  });
-
-  // Le sceau est décoratif : le lien porte déjà son libellé complet. Un alt
-  // textuel ferait doubler le nom accessible de la marque.
-  it("porte le monogramme comme sceau institutionnel", () => {
-    render(<SiteHeader />);
-
-    const logo = screen.getByRole("link", { name: /structura/i });
-    const sceau = logo.querySelector("img");
-    expect(sceau).not.toBeNull();
-    expect(sceau).toHaveAttribute("alt", "");
+    const verrou = screen.getByRole("link", { name: "STRUCTURA — Accueil" });
+    const rendus = [...verrou.querySelectorAll("img")];
+    expect(rendus.map((image) => image.getAttribute("src"))).toEqual(
+      expect.arrayContaining(["/brand/nom.svg", "/brand/bloc-compact.svg"])
+    );
+    // Décoratif : le lien porte déjà le nom de la marque.
+    for (const image of rendus) {
+      expect(image).toHaveAttribute("alt", "");
+    }
+    expect(container.querySelector("[data-cartouche-contact]")).not.toBeNull();
   });
 
   // Un seul trait de soulignement, défini par la recette `.st-lien` : la
@@ -115,13 +118,15 @@ describe("SiteHeader", () => {
 
     const header = screen.getByRole("banner");
     expect(header).toHaveAttribute("data-compact", "false");
-    expect(header).toHaveClass("h-16");
+    // Le bandeau de marque prend sa hauteur tant que la page n'a pas défilé.
+    expect(header).toHaveClass("md:h-[var(--hauteur-en-tete-bandeau)]");
 
     Object.defineProperty(window, "scrollY", { value: 120, writable: true, configurable: true });
     fireEvent.scroll(window);
 
     expect(header).toHaveAttribute("data-compact", "true");
-    expect(header).toHaveClass("h-14", "md:h-16");
+    expect(header).toHaveClass("h-[var(--hauteur-en-tete)]");
+    expect(header).not.toHaveClass("md:h-[var(--hauteur-en-tete-bandeau)]");
   });
 
   it("ouvre le menu mobile, bloque le scroll du body et referme via Escape", async () => {

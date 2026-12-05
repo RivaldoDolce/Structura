@@ -6,7 +6,7 @@ export interface PlanFerraillageProps {
 
 const TRAIT = "var(--color-ink)";
 const TRAIT_FIN = "var(--color-ink-soft)";
-const TRAIT_COTE = "var(--color-blueprint)";
+const TRAIT_COTE = "var(--color-signal)";
 
 /** Barres du ferraillage : `{ x, y, largeur, hauteur, diametre }`. */
 const BARRES = [
@@ -86,10 +86,10 @@ export function PlanFerraillage({ className }: PlanFerraillageProps) {
           {[70, 225, 410].map((x) => (
             <line key={x} data-trace x1={x} y1="339" x2={x} y2="351" stroke={TRAIT_COTE} />
           ))}
-          <text x="140" y="358" fill="var(--color-blueprint)" fontSize="11" fontFamily="var(--font-mono)">
+          <text x="140" y="358" fill="var(--color-signal)" fontSize="11" fontFamily="var(--font-mono)">
             4,20 m
           </text>
-          <text x="300" y="358" fill="var(--color-blueprint)" fontSize="11" fontFamily="var(--font-mono)">
+          <text x="300" y="358" fill="var(--color-signal)" fontSize="11" fontFamily="var(--font-mono)">
             5,10 m
           </text>
         </g>
@@ -98,10 +98,10 @@ export function PlanFerraillage({ className }: PlanFerraillageProps) {
           {[40, 180, 320].map((y) => (
             <line key={y} data-trace x1="424" y1={y} x2="436" y2={y} stroke={TRAIT_COTE} />
           ))}
-          <text x="440" y="114" fill="var(--color-blueprint)" fontSize="11" fontFamily="var(--font-mono)">
+          <text x="440" y="114" fill="var(--color-signal)" fontSize="11" fontFamily="var(--font-mono)">
             +3,20
           </text>
-          <text x="440" y="254" fill="var(--color-blueprint)" fontSize="11" fontFamily="var(--font-mono)">
+          <text x="440" y="254" fill="var(--color-signal)" fontSize="11" fontFamily="var(--font-mono)">
             +0,00
           </text>
         </g>

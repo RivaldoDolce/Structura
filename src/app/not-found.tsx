@@ -20,7 +20,7 @@ export default function PageNotFound() {
         un devis.
       </p>
       <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-        <ButtonTech asChild variant="primary" size="lg">
+        <ButtonTech asChild variant="conversion" size="lg">
           <Link href="/">Retour à l&apos;accueil</Link>
         </ButtonTech>
         <ButtonTech asChild variant="conversion" size="lg">

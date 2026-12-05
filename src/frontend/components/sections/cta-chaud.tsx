@@ -26,7 +26,7 @@ export interface CtaChaudProps {
 /**
  * Composition C8 — la clôture chaude (audit §6.1 acte 7).
  *
- * `st-warm` : la chaleur du bois invite au dialogue là où le bleu froid
+ * `st-atelier` : la chaleur du bois invite au dialogue là où le bleu froid
  * clôture. Titre court, bouton conversion, et la double entrée — devis d'un
  * côté, WhatsApp de l'autre — parce qu'au Cameroun la conversation précède
  * souvent le formulaire. Sur mobile, le FAB de discussion suffit.
@@ -44,9 +44,9 @@ export function CtaChaud({
       role="region"
       aria-label={kicker.label.toLowerCase()}
       data-composition="C8"
-      data-surface="warm"
-      data-lumiere="warm"
-      className={cn("st-warm relative overflow-hidden py-24 md:py-32", className)}
+      data-surface="atelier"
+      data-lumiere="atelier"
+      className={cn("st-atelier relative overflow-hidden py-24 md:py-32", className)}
     >
       <motion.div
         variants={staggerContainer}

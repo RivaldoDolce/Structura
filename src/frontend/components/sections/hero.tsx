@@ -8,6 +8,7 @@ import { ButtonTech } from "../signature/button-tech";
 import { Kicker } from "../signature/kicker";
 import { fadeItem, fadeUpItem, staggerContainer, titleReveal } from "@/frontend/lib/animations";
 import { PHOTO_HERO_ACCUEIL } from "@/frontend/data/fonds";
+import { MARQUE_DOMAINE } from "@/shared/constants/site";
 import { HeroScenario } from "./hero-scenario";
 import { PlanDessin } from "./plan-dessin";
 
@@ -36,7 +37,7 @@ export function Hero() {
       data-composition="C1"
       data-surface="photo"
       data-lumiere="sombre"
-      className="relative min-h-[calc(100svh-4rem)] overflow-hidden md:min-h-[calc(100svh-5rem)]"
+      className="relative min-h-[calc(100svh-var(--hauteur-en-tete))] overflow-hidden md:min-h-[calc(100svh-var(--hauteur-en-tete-bandeau))]"
     >
       {/* Élément LCP : la photo informe, elle n'illustre pas. Sa teinte sombre
           (luminance relative ≈ 0,03 sur sa moitié gauche, mesurée) est ce qui
@@ -60,12 +61,12 @@ export function Hero() {
         initial="hidden"
         animate="show"
         variants={staggerContainer}
-        className="max-w-content relative mx-auto flex min-h-[calc(100svh-4rem)] flex-col justify-center px-4 py-24 md:min-h-[calc(100svh-5rem)] md:px-6 md:py-32"
+        className="max-w-content relative mx-auto flex min-h-[calc(100svh-var(--hauteur-en-tete))] flex-col justify-center px-4 py-24 md:min-h-[calc(100svh-var(--hauteur-en-tete-bandeau))] md:px-6 md:py-32"
       >
         <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
           <div>
             <motion.div variants={fadeItem}>
-              <Kicker number="01" label="STRUCTURA" className="mb-6" />
+              <Kicker number="01" label={MARQUE_DOMAINE} className="mb-6" />
             </motion.div>
 
             <motion.h1
@@ -81,14 +82,17 @@ export function Hero() {
               ))}
               <span data-ligne className="st-masque-titre overflow-hidden">
                 <motion.span variants={titleReveal} className="block">
-                  <em className="font-editorial font-normal italic">confiance</em>
+                  {/* L'emphase se fait par la latérite, jamais par une quatrième
+                      police : à 48 px sur bleu nuit, la face claire de la console
+                      est la seule teinte autorisée pour un mot d'accent. */}
+                  <em className="text-signal font-normal not-italic">confiance</em>
                 </motion.span>
               </span>
             </motion.h1>
 
             <motion.p
               variants={fadeUpItem}
-              className="text-body text-ink-soft mt-8 max-w-2xl md:text-lg"
+              className="text-body text-ink-soft mt-8 max-w-2xl"
             >
               De la rigueur du calcul de structure à la noblesse de la finition sur-mesure. Votre
               projet immobilier de A à Z au Cameroun.

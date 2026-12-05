@@ -97,7 +97,7 @@ export function TimelineHorizontale({
                 </motion.div>
                 <span
                   className={cn(
-                    "rounded-pill bg-fond/80 text-mono-xs absolute top-3 left-3 border px-3 py-1 font-mono uppercase backdrop-blur-sm",
+                    "rounded-vif bg-fond/80 text-mono-xs absolute top-3 left-3 border px-3 py-1 font-mono uppercase backdrop-blur-sm",
                     presentation.classes
                   )}
                 >
@@ -112,7 +112,7 @@ export function TimelineHorizontale({
                 <h3 className="font-display text-h3 text-ink mt-2 font-semibold">{jalon.label}</h3>
                 <time
                   dateTime={jalon.date}
-                  className="text-mono-xs text-blueprint mt-2 block font-mono uppercase"
+                  className="text-mono-xs text-signal mt-2 block font-mono uppercase"
                 >
                   {format(new Date(`${jalon.date}T00:00:00`), "d MMMM yyyy", { locale: fr })}
                 </time>
@@ -123,7 +123,7 @@ export function TimelineHorizontale({
         })}
       </motion.ol>
 
-      <p className="text-body text-safety max-w-content mx-auto mt-8 px-4 font-medium md:px-6">
+      <p className="text-body text-signal max-w-content mx-auto mt-8 px-4 font-medium md:px-6">
         {promesse}
       </p>
     </section>

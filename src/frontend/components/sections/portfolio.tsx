@@ -21,7 +21,7 @@ export interface PortfolioProject {
 }
 
 /** Lumières admises : sombre par défaut, ivoire pour la galerie de papier. */
-export type LumierePortfolio = Extract<Lumiere, "sombre" | "ivoire">;
+export type LumierePortfolio = Extract<Lumiere, "sombre" | "papier">;
 
 export interface PortfolioProps {
   projects: PortfolioProject[];
@@ -45,7 +45,7 @@ export function Portfolio({ projects, lumiere = "sombre", className }: Portfolio
     <section
       role="region"
       aria-label="Portfolio"
-      data-surface={clair ? "ivoire" : "fond"}
+      data-surface={clair ? "papier" : "fond"}
       data-lumiere={lumiere}
       className={cn(
         "py-24 md:py-32",

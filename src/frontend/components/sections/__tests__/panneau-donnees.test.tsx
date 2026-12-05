@@ -29,7 +29,7 @@ describe("PanneauDonnees", () => {
       />,
     );
 
-    expect(container.firstElementChild).toHaveClass("bg-surface-blueprint");
+    expect(container.firstElementChild).toHaveClass("bg-surface-planche");
     expect(container.querySelector("[data-maille]")).toBeInTheDocument();
   });
 
@@ -53,13 +53,13 @@ describe("PanneauDonnees", () => {
         kicker={{ number: "03", label: "VÉRIFICATION" }}
         titre="Six contrôles"
         lignes={[{ label: "Titre foncier", valeur: "Vérifié au cadastre" }]}
-        lumiere="pale"
+        lumiere="beton"
       />,
     );
 
     const panneau = container.firstElementChild;
-    expect(panneau).toHaveClass("st-pale", "st-lisiere");
-    expect(panneau).toHaveAttribute("data-lumiere", "pale");
+    expect(panneau).toHaveClass("st-beton", "st-lisiere");
+    expect(panneau).toHaveAttribute("data-lumiere", "beton");
     expect(screen.getByText("Titre foncier")).toHaveClass("text-encre-soft");
     expect(screen.getByText("Vérifié au cadastre")).toHaveClass("text-encre");
     expect(container.querySelector("[data-maille]")).toBeInTheDocument();

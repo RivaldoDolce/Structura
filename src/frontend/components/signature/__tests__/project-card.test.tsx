@@ -60,11 +60,13 @@ describe("ProjectCard", () => {
     // (« la carte met plus de temps que le survol d'un bouton ») sans figer une
     // valeur littérale, que la règle V3 interdit par ailleurs.
     expect(carte).toHaveClass(
-      "transition-transform",
+      "transition-[transform,border-color]",
       `duration-${DUREE_REVELATION}`,
       "ease-out-expo"
     );
-    expect(carte).toHaveClass("hover:-translate-y-2", "hover:shadow-glow");
+    // Le survol se lit au filet d'accent, pas à une lueur : la charte veut des
+    // filets de 1 px plutôt que des ombres.
+    expect(carte).toHaveClass("hover:-translate-y-2", "hover:border-signal");
   });
 
   it("omet les données absentes sans casser la grille", () => {

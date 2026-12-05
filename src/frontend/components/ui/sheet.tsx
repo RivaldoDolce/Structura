@@ -8,7 +8,7 @@ import { cn } from "@/frontend/lib/cn";
 
 // Panneaux latéraux uniquement (droite sur desktop, bas sur mobile) : les
 // variantes gauche et haut restent à créer si un écran les réclame.
-const coteVariants = cva("fixed z-50 flex flex-col bg-surface shadow-elevated", {
+const coteVariants = cva("fixed z-50 flex flex-col bg-surface shadow-couche", {
   variants: {
     side: {
       right:
@@ -36,7 +36,7 @@ function SheetContent({ className, children, side = "right", ...props }: SheetCo
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className="rounded-control text-ink-soft hover:bg-elevated hover:text-ink focus-visible:ring-blueprint absolute top-4 right-4 p-2 transition-colors focus-visible:ring-2 focus-visible:outline-none">
+        <SheetPrimitive.Close className="rounded-control text-ink-soft hover:bg-elevated hover:text-ink focus-visible:ring-signal absolute top-4 right-4 p-2 transition-colors focus-visible:ring-2 focus-visible:outline-none">
           <X className="h-4 w-4" aria-hidden="true" />
           <span className="sr-only">Fermer</span>
         </SheetPrimitive.Close>

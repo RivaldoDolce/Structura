@@ -27,7 +27,7 @@ describe("Statuts de jalon", () => {
 
   it("applique le contrat couleur : vert terminé, orange retard, rouge bloqué", () => {
     expect(presentationStatut("termine").classes).toContain("text-ok");
-    expect(presentationStatut("en-retard").classes).toContain("text-safety");
+    expect(presentationStatut("en-retard").classes).toContain("text-signal");
     expect(presentationStatut("bloque").classes).toContain("text-danger");
   });
 

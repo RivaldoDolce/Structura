@@ -162,7 +162,7 @@ export default async function PageFichePlan({
                 <li key={item.texte} className="text-small text-ink-soft flex items-start gap-3">
                   <item.icone
                     aria-hidden="true"
-                    className="text-blueprint mt-0.5 h-4 w-4 shrink-0"
+                    className="text-signal mt-0.5 h-4 w-4 shrink-0"
                   />
                   {item.texte}
                 </li>
@@ -178,7 +178,7 @@ export default async function PageFichePlan({
           <section
             aria-label="Vues du modèle livré"
             data-galerie-plan
-            data-surface="pale"
+            data-surface="beton"
             className="mt-12"
           >
             <Kicker number="04" label="VUES DU MODÈLE" tone="clair" className="mb-4" />
@@ -226,9 +226,9 @@ export default async function PageFichePlan({
               <li key={document.titre} className="st-card rounded-card flex items-start gap-4 p-5">
                 <span
                   aria-hidden="true"
-                  className="rounded-control bg-blueprint/10 flex h-10 w-10 shrink-0 items-center justify-center"
+                  className="rounded-control bg-accent/10 flex h-10 w-10 shrink-0 items-center justify-center"
                 >
-                  <Check className="text-blueprint h-5 w-5" />
+                  <Check className="text-signal h-5 w-5" />
                 </span>
                 <span>
                   <span className="font-display text-h3 text-ink block font-semibold">

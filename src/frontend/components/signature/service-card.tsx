@@ -24,12 +24,12 @@ export function ServiceCard({
   return (
     <article
       className={cn(
-        "group rounded-card border-line bg-surface hover:border-steel relative overflow-hidden border p-8 transition-colors",
+        "group rounded-card border-line bg-surface hover:border-signal relative overflow-hidden border p-8 transition-colors",
         className
       )}
     >
       <div className="flex items-start justify-between">
-        <span aria-hidden="true" className="text-blueprint">
+        <span aria-hidden="true" className="text-signal">
           {icon}
         </span>
         <span className="text-ink-mute font-mono text-sm">{number}</span>

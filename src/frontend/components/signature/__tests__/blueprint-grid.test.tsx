@@ -38,7 +38,7 @@ describe("BlueprintGrid", () => {
     const croix = calque(container, CROIX);
     expect(croix.style.maskImage).toContain(TUILE_CROIX);
     expect(croix.style.maskSize).toBe("160px 160px");
-    expect(croix.style.backgroundColor).toBe("var(--color-blueprint)");
+    expect(croix.style.backgroundColor).toBe("var(--color-signal)");
   });
 
   it("applique le dégradé de masquage demandé sur toute la composition", () => {
@@ -61,11 +61,11 @@ describe("BlueprintGrid", () => {
   });
 
   it("retrace la maille et les croix en encre technique sur une bande claire", () => {
-    const { container } = render(<BlueprintGrid teinte="ivoire" />);
+    const { container } = render(<BlueprintGrid teinte="papier" />);
 
     expect(calque(container, GRILLE).style.backgroundImage).toContain("var(--color-line-encre)");
     // Croix AA sur papier : le `steel-deep` historique reste réservé aux
     // aplats sombres, jamais aux motifs sur ivoire.
-    expect(calque(container, CROIX).style.backgroundColor).toBe("var(--color-steel-encre)");
+    expect(calque(container, CROIX).style.backgroundColor).toBe("var(--color-signal-encre)");
   });
 });

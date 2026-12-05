@@ -110,7 +110,7 @@ describe("MobileNav", () => {
     await waitFor(() => expect(fermer).toHaveFocus());
 
     // Dernier élément puis Tab : retour au premier (le logo).
-    const logo = screen.getByRole("link", { name: "STRUCTURA" });
+    const logo = screen.getByRole("link", { name: "STRUCTURA — Accueil" });
     const cta = screen.getByRole("link", { name: /demander un devis/i });
     cta.focus();
     await utilisateur.keyboard("{Tab}");

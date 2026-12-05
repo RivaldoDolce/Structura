@@ -56,7 +56,7 @@ export function ScenePlans({
   hrefLabel,
   className,
 }: ScenePlansProps) {
-  const ton = tonDe("pale");
+  const ton = tonDe("beton");
 
   return (
     <section
@@ -64,11 +64,11 @@ export function ScenePlans({
       aria-label={titre}
       data-composition="scene-plans"
       data-scene="plans"
-      data-lumiere="pale"
-      className={cn("st-pale st-lisiere relative overflow-hidden py-24 md:py-32", className)}
+      data-lumiere="beton"
+      className={cn("st-beton st-lisiere relative overflow-hidden py-24 md:py-32", className)}
     >
       <div data-blueprint-grid aria-hidden="true">
-        <BlueprintGrid fade="both" teinte="pale" className="absolute inset-0 opacity-60" />
+        <BlueprintGrid fade="both" teinte="beton" className="absolute inset-0 opacity-60" />
       </div>
 
       <motion.div
@@ -104,11 +104,11 @@ export function ScenePlans({
               key={plan.reference}
               variants={fadeUpItem}
               // Carte catalogue : même grammaire de survol que les cartes
-              // portfolio — soulèvement + halo sur la carte entière. Le visuel
-              // étant une photo, c'est lui qui zoome au survol, tandis que le
-              // tracé de fond se retire (voir plus bas).
+              // portfolio — soulèvement + filet d'accent sur la carte entière.
+              // La charte pose des filets, pas des halos : c'est le bord qui
+              // prévient, et le visuel qui zoome (le tracé de fond se retire).
               className={cn(
-                "group rounded-card bg-paper overflow-hidden border transition-transform duration-reveal ease-out-expo hover:-translate-y-2 hover:shadow-glow",
+                "group rounded-card bg-paper overflow-hidden border transition-[transform,border-color] duration-reveal ease-out-expo hover:-translate-y-2 hover:border-signal-encre",
                 ton.filet,
                 // Les cartes sortent légèrement de l'axe, en quinconce.
                 index === 1 && "md:translate-y-8"

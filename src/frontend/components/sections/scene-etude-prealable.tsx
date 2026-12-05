@@ -52,7 +52,7 @@ export function SceneEtudePrealable({
   hrefLabel,
   className,
 }: SceneEtudePrealableProps) {
-  const ton = tonDe("ivoire");
+  const ton = tonDe("papier");
 
   return (
     <section
@@ -60,9 +60,9 @@ export function SceneEtudePrealable({
       aria-label={titre}
       data-composition="scene-etude"
       data-scene="etude-prealable"
-      data-lumiere="ivoire"
+      data-lumiere="papier"
       data-ratio="40-60"
-      className={cn("st-ivoire st-lisiere relative overflow-hidden py-24 md:py-32", className)}
+      className={cn("st-papier st-lisiere relative overflow-hidden py-24 md:py-32", className)}
     >
       <motion.div
         variants={staggerContainer}

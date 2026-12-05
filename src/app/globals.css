@@ -1,127 +1,163 @@
 @import "tailwindcss";
 
-/* Design tokens « Blueprint Futuriste » : source unique de vérité.
-   Aucun composant ne porte de valeur brute, ce qui rend un thème clair ou une
-   déclinaison de marque possible sans toucher au code. */
+/* Design tokens — charte graphique STRUCTURA v1.0 (novembre 2026).
+   Source unique de vérité : aucun composant ne porte de valeur brute. La palette,
+   les polices, la hiérarchie typographique, les rayons et les filets viennent tous
+   de la charte ; les valeurs mesurées (contrastes AA) sont partagées avec le
+   back-office (`apps/admin/src/styles/admin.css`) pour qu'une seule marque serve
+   les deux applications.
+
+   Règle 60 / 30 / 10 (page 6) : le bleu nuit occupe le fond, le blanc et le béton
+   portent les surfaces de travail, la latérite reste le seul accent — jamais en
+   grand aplat, un seul accent par page. */
 @theme {
-  /* Fonds : hiérarchie à cinq niveaux (audit §5.1). Du plus profond au plus
-     proche : l'écart de luminosité entre chaque cran est perceptible à l'œil
-     nu sur un écran non calibré — c'est lui qui crée la profondeur. Les
-     ratios entre crans sont verrouillés par scripts/audit-surfaces.mjs. */
-  --color-fond: #060a12;
-  --color-surface-deep: #0a101d;
-  --color-surface: #121a2a;
-  --color-surface-raised: #1a2540;
-  --color-elevated: #243254;
+  /* ---------------------------------------------------------------- */
+  /* Couleurs identitaires                                            */
+  /* ---------------------------------------------------------------- */
+  --color-bleu-nuit: #0b1622;
+  --color-blanc: #ffffff;
+  --color-beton: #e9ecef;
+  --color-laterite: #b9561f;
 
-  /* Contextes particuliers : données (maille blueprint) et chaleur (bois).
-     Ce sont des ambiances, pas des niveaux d'élévation. */
-  --color-surface-warm: #1f1712;
-  --color-surface-blueprint: #0b1524;
+  /* Couleurs du logo : la poutre en T, la grue et les deux faces de la console.
+     Exposées pour les tracés SVG du site (plan dessiné, grue, cartouches) afin
+     qu'aucun dessin ne s'invente une teinte. */
+  --color-gris-beton: #5e656c;
+  --color-gris-metal: #3e4a56;
+  --color-signature-clair: #e3925f;
+  --color-signature-ombre: #7a3812;
 
-  /* Bordures : rgba pour se superposer proprement sur tous les fonds.
-     `line-light` est le filet de lumière posé en inset haut des cartes. */
-  --color-line: rgba(148, 163, 184, 0.14);
-  --color-line-strong: rgba(148, 163, 184, 0.28);
-  --color-line-light: rgba(255, 255, 255, 0.07);
+  /* ---------------------------------------------------------------- */
+  /* Rampe sombre : le bleu nuit, en cinq crans perceptibles           */
+  /* ---------------------------------------------------------------- */
+  /* La hiérarchie d'élévation ne vient pas d'une ombre mais de l'écart entre deux
+     crans et d'un filet d'un pixel (page 7 : « filets fins de 1 px plutôt que des
+     ombres »). Ratios verrouillés par `scripts/contrastes-marque.mjs`. */
+  --color-fond: #0b1622;
+  --color-surface-deep: #0e1a27;
+  --color-surface: #111c28;
+  --color-surface-raised: #1a2634;
+  --color-elevated: #22303f;
 
-  /* Chaleur matière : badges d'essence et contextes ébénisterie uniquement
-     (jamais boutons ni liens — contrat d'usage §5.3). */
-  --color-cuivre: #b0703c;
-  --color-terre: #8a5a3b;
-  --color-sable: #c8a97e;
+  /* Ambiances : la planche cotée (maille) et l'atelier (bois). Ce sont des
+     lumières, pas des niveaux d'élévation. L'atelier n'est pas un brun inventé :
+     c'est le bleu nuit teinté de 7 % de la face d'ombre de la console. */
+  --color-surface-planche: #0e1a27;
+  --color-surface-atelier: #131821;
 
-  /* Marque : le bleu structure, le cyan qualifie, l'orange vend.
-     `whatsapp-contraste` garantit un ratio > 4,5:1 sur texte sombre.
-     `safety` reste la teinte vendeuse du token historique `warn` : le bouton
-     conversion et les états d'attente partagent un seul orange. */
-  --color-steel: #3b82f6;
-  --color-steel-deep: #1d4ed8;
-  --color-blueprint: #22d3ee;
-  --color-safety: #f59e0b;
-  --color-safety-deep: #d97706;
+  /* Filets sombres : `line` est la variable `--line` de la charte (page 10),
+     `line-strong` cerne un interactif et tient le seuil 3:1 (WCAG 1.4.11). */
+  --color-line: #1f2d3b;
+  --color-line-strong: #2f4256;
+
+  /* ---------------------------------------------------------------- */
+  /* Accent unique, trois rôles mesurés                               */
+  /* ---------------------------------------------------------------- */
+  /* `accent` est une matière (bouton, liseré, barre) : il ne porte du texte qu'en
+     blanc (4,76:1). `signal` et `signal-encre` sont des signaux (lien, icône,
+     filet de statut, texte d'accent) : la face claire de la console tient 7,42:1
+     sur bleu nuit, la latérite foncée tient 5,68:1 sur blanc. C'est la règle de la
+     page 6 — « sur bleu nuit, la latérite ne sert de texte qu'à 24 px et plus » —
+     étendue au petit format par la face la plus claire du logo. */
+  --color-accent: #b9561f;
+  --color-accent-survol: #a04a18;
+  --color-accent-encre: #ffffff;
+  --color-signal: #e3925f;
+  --color-signal-survol: #eea87e;
+  --color-signal-encre: #a64d1c;
+  --color-signal-encre-survol: #8a3f12;
+
+  /* Textes sombres : `ink-mute` est la variable `--ink-muted` de la charte. */
+  --color-ink: #f4f6f8;
+  --color-ink-soft: #b6c2ce;
+  --color-ink-mute: #9aa5af;
+
+  /* Lumières claires : le blanc des documents, le béton des fonds secondaires,
+     et les trois gris fonctionnels qui vont avec (page 6). */
+  --color-paper: #ffffff;
+  --color-paper-soft: #e9ecef;
+  --color-encre: #0b1622;
+  --color-encre-soft: #42505f;
+  --color-encre-mute: #5f6b76;
+
+  /* Filets clairs : l'encre diluée ne suffit plus sur béton, ce sont les gris de
+     la charte. `line-encre-strong` cerne un interactif posé sur papier. */
+  --color-line-encre: #ccd4dc;
+  --color-line-encre-strong: #a3aeb9;
+
+  /* Sémantiques : statut, jamais décoration. La valeur claire porte le texte sur
+     bleu nuit, la valeur profonde sur papier, la « matière » les aplats (bouton
+     destructeur) avec l'encre blanche. */
+  --color-ok: #63bd84;
+  --color-ok-deep: #0f7a4d;
+  --color-warn: #e0a84b;
+  --color-warn-deep: #8a5a00;
+  --color-danger: #e9705f;
+  --color-danger-deep: #b3261e;
+  --color-danger-matiere: #a01f18;
+
+  /* Vert WhatsApp : couleur d'un tiers, pas un accent de marque. Elle ne sort
+     jamais du bouton de conversation, et sa variante « contraste » tient le seuil
+     texte sombre. */
   --color-whatsapp: #25d366;
   --color-whatsapp-deep: #128c7e;
   --color-whatsapp-contraste: #1da851;
 
-  /* Textes */
-  --color-ink: #f1f5f9;
-  --color-ink-soft: #94a3b8;
-  --color-ink-mute: #64748b;
+  /* Voile des modales : le bleu nuit, densifié, sans le noir générique. */
+  --color-overlay: rgba(11, 22, 34, 0.72);
 
-  /* Lumière V2 « Atelier vivant » : l'ivoire fait respirer entre deux actes
-     sombres, jamais blanc pur (papier technique). Textes encre dédiés :
-     l'ink clair ne passe pas sur ivoire. `steel-encre` est l'accent de donnée
-     des actes clairs — le bleu structure y perd 2 points de contraste. */
-  --color-paper: #f1ece2;
-  --color-paper-soft: #e3ddd0;
-  --color-encre: #1a1512;
-  --color-encre-soft: #4a443b;
-  --color-steel-encre: #1a3fa0;
-
-  /* Filets et symboles des actes clairs : l'encre diluée remplace le gris
-     ardoise (invisible sur papier) et le vert profond garde la coche AA. */
-  --color-line-encre: rgba(26, 21, 18, 0.16);
-  --color-line-encre-strong: rgba(26, 21, 18, 0.3);
-  --color-ok-deep: #047857;
-
-  /* Voile des modales : assombrit sans aveugler */
-  --color-overlay: rgba(2, 6, 23, 0.72);
-
-  /* Bois nuit : extremité haute du dégradé chaud, hors du noir générique —
-     c'est cette profondeur brunie qui donne à l'acte ébénisterie sa matière. */
-  --color-bois-nuit: #2a1e16;
-
-  /* Sémantiques */
-  --color-ok: #10b981;
-  --color-warn: #f59e0b;
-  --color-danger: #ef4444;
-
-  /* Typographie : les variables sont posées par next/font dans le layout */
+  /* ---------------------------------------------------------------- */
+  /* Typographie : trois polices, une hiérarchie (pages 7 et 10)       */
+  /* ---------------------------------------------------------------- */
+  /* Les variables sont posées par `next/font` dans le layout. Space Grotesk porte
+     le logo, les titres et les chiffres clés ; Inter le texte courant ; IBM Plex
+     Mono les cartouches, références et cotes. Aucune quatrième voix : la serif
+     éditoriale de la V3 est retirée, l'emphase se fait par la latérite. */
   --font-display: var(--font-space-grotesk);
   --font-sans: var(--font-inter);
-  --font-mono: var(--font-jetbrains-mono);
-  --font-editorial: var(--font-fraunces);
+  --font-mono: var(--font-ibm-plex-mono);
 
-  /* Échelle typographique fluide, sans media query */
-  --text-display: clamp(3rem, 7vw + 1rem, 6rem);
-  --text-display--line-height: 1.02;
-  /* Hero d'accueil : le titre partage la largeur avec le plan, sa colonne
-     éditoriale fait ~620 px en 1440. Une échelle plus serrée que `display`
-     permet trois lignes courtes — et le hero tient alors dans un écran 900 px. */
-  --text-hero: clamp(2.5rem, 3.4vw + 1.25rem, 4.5rem);
-  --text-hero--line-height: 1.04;
-  --text-h1: clamp(2.25rem, 3.5vw + 1rem, 3.5rem);
-  --text-h1--line-height: 1.08;
-  --text-h2: clamp(1.6rem, 2vw + 0.9rem, 2.25rem);
-  --text-h2--line-height: 1.15;
-  --text-h2b: clamp(1.35rem, 1.2vw + 1.05rem, 1.6rem);
-  --text-h2b--line-height: 1.25;
+  /* Hiérarchie de la charte : Titre 1 48/52, Titre 2 32/38, courant 16/25,
+     libellé technique 12 px capitales. Les planchers fluides évitent que 48 px
+     déborde d'un mobile ; aucun titre ne dépasse 48 px. */
+  --text-display: clamp(2.25rem, 1.45rem + 2.4vw, 3rem);
+  --text-display--line-height: 1.083;
+  --text-hero: clamp(2.125rem, 1.3rem + 2.4vw, 3rem);
+  --text-hero--line-height: 1.083;
+  --text-h1: clamp(2rem, 1.5rem + 1.6vw, 3rem);
+  --text-h1--line-height: 1.083;
+  --text-h2: clamp(1.5rem, 1.28rem + 0.75vw, 2rem);
+  --text-h2--line-height: 1.1875;
+  --text-h2b: clamp(1.375rem, 1.28rem + 0.32vw, 1.625rem);
+  --text-h2b--line-height: 1.23;
   --text-h3: 1.25rem;
   --text-h3--line-height: 1.3;
   --text-body: 1rem;
-  --text-body--line-height: 1.7;
+  --text-body--line-height: 1.5625;
   --text-small: 0.875rem;
-  --text-small--line-height: 1.6;
+  --text-small--line-height: 1.5;
   --text-mono-xs: 0.75rem;
-  --text-mono-xs--line-height: 1.4;
+  --text-mono-xs--line-height: 1.35;
   --text-mono-xs--letter-spacing: 0.08em;
 
-  /* Interlettrage des cartouches techniques (kickers, traits de cote) */
-  --tracking-annotation: 0.2em;
+  /* Interlettrage des capitales de la ligne d'activités et des cartouches. */
+  --tracking-annotation: 0.16em;
 
   /* Conteneur : 1200 px, padding latéral porté par les sections */
   --container-content: 75rem;
 
-  /* Rayons */
-  --radius-card: 16px;
-  --radius-control: 10px;
-  --radius-modal: 20px;
-  --radius-pill: 999px;
+  /* ---------------------------------------------------------------- */
+  /* Formes : angles vifs, 4 px au maximum, filet plutôt qu'ombre      */
+  /* ---------------------------------------------------------------- */
+  --radius-vif: 2px;
+  --radius-control: 4px;
+  --radius-card: 4px;
+  --radius-modal: 4px;
 
-  /* Ombres */
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 48px -24px rgba(2, 6, 23, 0.8);
-  --shadow-glow: 0 0 0 1px rgba(59, 130, 246, 0.3), 0 0 40px -8px rgba(59, 130, 246, 0.35);
+  /* Ombre unique, réservée aux couches posées AU-DESSUS du contenu (boîte de
+     dialogue, tiroir, menu) : sans elle, on ne sait plus sur quel plan on tape.
+     Une carte, un bouton, un champ n'ont pas d'ombre — ils ont un bord. */
+  --shadow-couche: 0 24px 48px -24px rgba(2, 8, 15, 0.8), 0 2px 8px -4px rgba(2, 8, 15, 0.5);
 
   /* Courbes d'animation — consommées aussi par lib/tokens.ts et Motion */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -131,7 +167,7 @@
      Le namespace `--transition-duration-*` est celui du thème Tailwind v4 : les
      utilitaires `duration-micro`, `duration-standard`… en dérivent directement,
      ce qui rend une durée littérale (`duration-300`) à la fois inutile et
-     détectable. L'échelle est mirroitée dans `lib/tokens.ts` pour Motion et
+     détectable. L'échelle est miroitée dans `lib/tokens.ts` pour Motion et
      vérifiée par `app-tests/regles-v3.test.ts`. */
   --transition-duration-micro: 150ms;
   --transition-duration-standard: 300ms;
@@ -168,7 +204,7 @@
   @keyframes st-content-in {
     from {
       opacity: 0;
-      transform: scale(0.96);
+      transform: scale(0.985);
     }
     to {
       opacity: 1;
@@ -196,26 +232,46 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Recettes de profondeur (audit §5.2) : une recette par rôle, jamais  */
-/* cumulées. L'élévation se lit par l'écart de surface et le filet de  */
-/* lumière, pas par une bordure décorative.                            */
+/* Dimensions de chrome                                                */
 /* ------------------------------------------------------------------ */
 
-/* Carte ordinaire : filet de lumière supérieur sur surface standard. */
+/* Le bandeau de marque et la barre de navigation ont une hauteur, pas deux : la
+   première sert au rempart du contenu (`pt-` des gabarits de page), la seconde à
+   l'état compacté. Un seul endroit où les changer. */
+:root {
+  --hauteur-en-tete: 72px;
+  --hauteur-en-tete-bandeau: 176px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Recettes de profondeur : une recette par rôle, jamais cumulées.    */
+/* L'élévation se lit au filet et à l'écart de surface, pas à l'ombre. */
+/* ------------------------------------------------------------------ */
+
+/* Carte ordinaire : un cran de surface, cerne d'un pixel. */
 .st-card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-line);
-  box-shadow: inset 0 1px 0 var(--color-line-light);
 }
 
-/* Panneau élevé : réservé aux éléments flottants (menus, panneau d'étape
-   active du tunnel, FAB encapsulé). Ombre douce réelle. */
+/* Panneau élevé : réservé aux éléments flottants (menus, panneau d'étape active
+   du tunnel, FAB encapsulé). Seule recette avec une ombre. */
 .st-raised {
   background-color: var(--color-surface-raised);
   border: 1px solid var(--color-line-strong);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    0 24px 48px -24px rgba(2, 6, 23, 0.8);
+  box-shadow: var(--shadow-couche);
+}
+
+/* Cartouche technique : la boîte de cote de la charte (page 7) — filet d'un
+   pixel, 2 px d'arrondi, mono 12 px en capitales espacées. */
+.st-cartouche {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-vif);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono-xs);
+  line-height: var(--text-mono-xs--line-height);
+  letter-spacing: var(--tracking-annotation);
+  text-transform: uppercase;
 }
 
 /* Surfaces de bandeau : la recette porte le fond *et* la surface de fusion
@@ -231,23 +287,22 @@
   --st-fusion: var(--color-surface-deep);
 }
 
-.st-blueprint {
-  background-color: var(--color-surface-blueprint);
-  --st-fusion: var(--color-surface-blueprint);
+.st-planche {
+  background-color: var(--color-surface-planche);
+  --st-fusion: var(--color-surface-planche);
 }
 
-/* Contexte chaud : la matière bois entre par la lumière, pas par la
-   saturation. Réservé aux sections et cartes ébénisterie. */
-.st-warm {
-  background: linear-gradient(180deg, var(--color-bois-nuit) 0%, var(--color-surface-warm) 100%);
-  box-shadow: inset 0 1px 0 rgba(217, 119, 6, 0.12);
-  --st-fusion: var(--color-surface-warm);
+/* Contexte atelier : la matière bois entre par la photographie posée dessus,
+   jamais par un aplat coloré. Réservé aux sections ébénisterie. */
+.st-atelier {
+  background-color: var(--color-surface-atelier);
+  --st-fusion: var(--color-surface-atelier);
 }
 
-/* Fusion photo : toute photo posée sur une section fond dans la surface
-   hôte par un dégradé bas — plus jamais de « poster collé sur mur noir ».
-   La surface de fusion est une variable : dans un acte ivoire, la photo fond
-   vers le papier, pas vers le noir. */
+/* Fusion photo : toute photo posée sur une section est reliée à la surface hôte
+   par un dégradé bas — plus jamais de « poster collé sur mur noir ». La surface
+   de fusion est une variable : dans un acte papier, la photo fond vers le blanc,
+   pas vers le noir. */
 .st-photo-fusion::after {
   content: "";
   position: absolute;
@@ -258,16 +313,15 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Recettes de scène (V3 §6.3 et §6.4) : protection localisée d'une    */
-/* photographie de héros et masque de révélation d'une ligne de titre. */
+/* Recettes de scène : protection d'une photographie de héros et       */
+/* révélation d'une ligne de titre par masque.                         */
 /* ------------------------------------------------------------------ */
 
-/* Protection d'une photo de héros : la densité suit la position du texte, pas
-   le cadre. Un voile opaque plein cadre transformerait la photographie en
-   aplat ; ici, la zone visuelle opposée reste lisible au premier regard.
-   Densités calibrées sur la photo du hero d'accueil (luminance relative ≈ 0,03
-   côté texte, ≈ 0,14 côté plan) : le titre travaille au-delà de 13:1 tandis
-   que le cyan du plan garde plus de 7,5:1 — mesuré, pas supposé.
+/* Protection d'une photo de héros : la densité suit la position du texte, pas le
+   cadre. Un voile opaque plein cadre transformerait la photographie en aplat ;
+   ici, la zone visuelle opposée reste lisible au premier regard. Densités
+   calibrées sur la photo du hero d'accueil (luminance relative ≈ 0,03 côté
+   texte) : le titre y tient plus de 13:1 et le signal latérite plus de 7:1.
    Vertical sur mobile — le titre occupe toute la largeur —, oblique dès 768 px
    où la composition place le texte à gauche et la matière à droite.
    `color-mix` dérive du token de fond : aucune valeur brute à resynchroniser. */
@@ -295,8 +349,7 @@
 /* Dépassement d'une ligne de titre révélée par masque : le parent est rogné
    (`overflow-hidden`) pour que la translation verticale se lise comme un lever
    de rideau. Le padding bas, compensé par une marge négative, rend l'espace
-   nécessaire aux jambages de l'italique Fraunces — sans lui, la ligne serait
-   tronquée au repos. */
+   nécessaire aux jambages — sans lui, la ligne serait tronquée au repos. */
 .st-masque-titre {
   display: block;
   padding-block-end: 0.14em;
@@ -304,16 +357,15 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Lumière claire (plan V2 §2) : l'ivoire et l'ivoire second. Chaque    */
-/* recette porte son fond *et* la surface de fusion des photos — une    */
-/* seule déclaration, donc aucune divergence possible entre les actes.  */
+/* Lumières claires : le blanc des documents et le béton des tableaux. */
+/* Chaque recette porte son fond *et* la surface de fusion des photos. */
 /* ------------------------------------------------------------------ */
-.st-ivoire {
+.st-papier {
   background-color: var(--color-paper);
   --st-fusion: var(--color-paper);
 }
 
-.st-pale {
+.st-beton {
   background-color: var(--color-paper-soft);
   --st-fusion: var(--color-paper-soft);
 }
@@ -400,7 +452,7 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Base                                                               */
+/* Base                                                                */
 /* ------------------------------------------------------------------ */
 html {
   scroll-behavior: smooth;
@@ -417,9 +469,12 @@ body {
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* Chiffres tabulaires par défaut : un montant, une cote ou une date restent
+     comparables ligne à ligne, ce qui est la promesse d'un bureau d'études. */
+  font-variant-numeric: tabular-nums;
 }
 
-/* Grain de bruit à 3 % : la matière d'un tirage papier sans gêner la lecture.
+/* Grain de bruit à 2 % : la matière d'un tirage papier sans gêner la lecture.
    Fixe et non interactif, il ne capte ni défilement ni clic. */
 body::after {
   content: "";
@@ -428,7 +483,7 @@ body::after {
   z-index: 1;
   background-image: url("/textures/textures-overlays/05-07_texture-grain.png");
   background-repeat: repeat;
-  opacity: 0.03;
+  opacity: 0.02;
   pointer-events: none;
 }
 
@@ -445,16 +500,21 @@ body::after {
   }
 }
 
-/* Focus visible unifié : anneau cyan décalé, lisible sur tous les fonds */
+/* Focus visible unifié : un simple anneau latérite, décalé de 2 px, jamais une
+   lueur. Lisible sur les deux lumières grâce aux deux faces de l'accent. */
 :focus-visible {
-  outline: 2px solid var(--color-blueprint);
+  outline: 2px solid var(--color-signal);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: var(--radius-vif);
+}
+
+:where(.st-papier, .st-beton) :focus-visible {
+  outline-color: var(--color-signal-encre);
 }
 
 /* Sélection de texte cohérente avec la marque */
 ::selection {
-  background-color: rgba(34, 211, 238, 0.25);
+  background-color: color-mix(in srgb, var(--color-laterite) 28%, transparent);
   color: var(--color-ink);
 }
 
@@ -470,7 +530,7 @@ body::after {
 
 ::-webkit-scrollbar-thumb {
   background: var(--color-elevated);
-  border-radius: 5px;
+  border-radius: 0;
 }
 
 ::-webkit-scrollbar-thumb:hover {

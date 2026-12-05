@@ -143,7 +143,7 @@ export default function PageIngenierie() {
         titre="Les documents que vous recevez"
         accroche="Rien ne reste dans un tiroir : chaque livrable est remis au maître d'ouvrage."
         lignes={DOCUMENTS}
-        lumiere="pale"
+        lumiere="beton"
       >
         <ButtonTech asChild variant="conversion" size="lg">
           <Link href="/devis">Lancer mon étude</Link>

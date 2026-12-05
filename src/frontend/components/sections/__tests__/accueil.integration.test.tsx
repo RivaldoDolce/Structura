@@ -81,15 +81,15 @@ describe("Composition de la page d'accueil", () => {
     // la perception de la page, donc ce test le fige.
     expect(lumieres).toEqual([
       "photo",
-      "pale",
-      "ivoire",
-      "warm",
-      "pale",
+      "beton",
+      "papier",
+      "atelier",
+      "beton",
       "sombre",
-      "ivoire",
+      "papier",
       "deep",
-      "pale",
-      "warm",
+      "beton",
+      "atelier",
     ]);
     expect(alternanceRespectee(lumieres as string[])).toBe(true);
   });

@@ -21,14 +21,14 @@ function DialogContent({
       <DialogPrimitive.Overlay className="bg-overlay data-[state=open]:animate-overlay-in fixed inset-0 z-50 grid place-items-center overflow-y-auto p-4 backdrop-blur-[2px]">
         <DialogPrimitive.Content
           className={cn(
-            "rounded-card border-line bg-fond shadow-elevated relative z-50 w-full max-w-md border p-6",
+            "rounded-card border-line bg-fond shadow-couche relative z-50 w-full max-w-md border p-6",
             "data-[state=open]:animate-content-in focus-visible:outline-none",
             className
           )}
           {...props}
         >
           {children}
-          <DialogPrimitive.Close className="rounded-control text-ink-soft hover:bg-elevated hover:text-ink focus-visible:ring-blueprint absolute top-4 right-4 p-2 transition-colors focus-visible:ring-2 focus-visible:outline-none">
+          <DialogPrimitive.Close className="rounded-control text-ink-soft hover:bg-elevated hover:text-ink focus-visible:ring-signal absolute top-4 right-4 p-2 transition-colors focus-visible:ring-2 focus-visible:outline-none">
             <X className="h-4 w-4" aria-hidden="true" />
             <span className="sr-only">Fermer</span>
           </DialogPrimitive.Close>

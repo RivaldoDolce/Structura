@@ -112,7 +112,7 @@ describe("SceneGeste", () => {
     const lumieres = [...container.querySelectorAll("[data-acte-geste]")].map((acte) =>
       acte.getAttribute("data-lumiere")
     );
-    expect(lumieres).toEqual(["ivoire", "pale", "warm"]);
+    expect(lumieres).toEqual(["papier", "beton", "atelier"]);
   });
 
   /*
@@ -139,7 +139,7 @@ describe("SceneGeste", () => {
     expect(carte).not.toBeNull();
     expect(carte).toHaveClass("bg-elevated");
     // La bande reste pâle, la carte déclare la sienne.
-    expect(carte).toHaveAttribute("data-lumiere-carte", "warm");
+    expect(carte).toHaveAttribute("data-lumiere-carte", "atelier");
 
     // Un ton sombre : encre claire, jamais l'encre du papier.
     const titre = within(carte as HTMLElement).getByRole("heading", { level: 3 });

@@ -9,7 +9,7 @@ import { cn } from "@/frontend/lib/cn";
 import type { VarianteBouton } from "@/frontend/lib/lumieres";
 
 export interface ButtonTechProps {
-  /** Variante native : `encre` est la seule lisible sur une bande claire. */
+  /** Variante native : `encre` est la seule sombre utilisable sur une bande claire. */
   variant?: VarianteBouton;
   size?: "sm" | "default" | "lg";
   asChild?: boolean;
@@ -22,12 +22,15 @@ export interface ButtonTechProps {
   onClick?: (evenement: React.MouseEvent<HTMLButtonElement>) => void;
 }
 
+/*
+ * Trois boutons, pas un de plus : la charte n'admet qu'un seul accent, donc une
+ * seule matière de CTA (latérite pleine, encre blanche). `conversion` est ce CTA,
+ * `ghost` l'action secondaire cerne d'un filet, `encre` le bouton sombre posé sur
+ * une bande claire — le seul qui soit lisible sur papier et béton.
+ */
 const CLASSES_VARIANTES = {
-  primary: "bg-steel text-white hover:bg-steel-deep",
-  conversion: "bg-safety text-fond font-semibold hover:bg-safety-deep",
-  ghost: "border border-line-strong text-ink hover:bg-elevated",
-  // Encre sur ivoire : le seul bouton sombre utilisable sur fond clair
-  // (le ghost hérite d'un texte clair invisible sur papier).
+  conversion: "bg-accent text-accent-encre font-semibold hover:bg-accent-survol",
+  ghost: "border-line-strong text-ink hover:border-signal hover:bg-elevated",
   encre: "bg-encre text-paper hover:bg-encre-soft font-semibold",
 } as const;
 
@@ -37,11 +40,12 @@ const CLASSES_TAILLES = {
   lg: "h-14 px-10 text-base",
 } as const;
 
-// Bouton de marque aux coins en L qui s'écartent au survol.
+// Bouton de marque aux coins en L qui s'écartent au survol : le geste reprend
+// les équerres d'angle d'une planche cotée, il ne fait pas briller le bouton.
 export const ButtonTech = React.forwardRef<HTMLButtonElement, ButtonTechProps>(
   (
     {
-      variant = "primary",
+      variant = "conversion",
       size = "default",
       asChild = false,
       isLoading = false,
@@ -60,7 +64,8 @@ export const ButtonTech = React.forwardRef<HTMLButtonElement, ButtonTechProps>(
       // bordure et l'opacité (état désactivé). `all` déclencherait des
       // transitions parasites sur la hauteur, la largeur et l'ombre.
       "transition-[background-color,border-color,color,opacity] duration-micro ease-out-expo",
-      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-steel focus-visible:ring-offset-2 focus-visible:ring-offset-fond",
+      // L'anneau de focus est le seul halo du site : 2 px de signal, décalés de 2 px.
+      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-fond",
       "disabled:pointer-events-none disabled:opacity-50",
       CLASSES_VARIANTES[variant],
       CLASSES_TAILLES[size],

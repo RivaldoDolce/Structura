@@ -32,19 +32,19 @@ const ETIQUETTES_TYPE: Record<string, string> = {
 export function CataloguePlans({ plans }: CataloguePlansProps) {
   const [filtre, setFiltre] = useState<string | null>(null);
   const visibles = filtre ? plans.filter((plan) => plan.typeBatiment === filtre) : plans;
-  const ton = tonDe("pale");
+  const ton = tonDe("beton");
 
   return (
     <section
       role="region"
       aria-label="Catalogue de plans"
       data-composition="C7"
-      data-surface="pale"
-      data-lumiere="pale"
-      className="st-pale st-lisiere relative overflow-hidden py-20 md:py-28"
+      data-surface="beton"
+      data-lumiere="beton"
+      className="st-beton st-lisiere relative overflow-hidden py-20 md:py-28"
     >
       <div data-maille aria-hidden="true">
-        <BlueprintGrid density="fine" fade="both" teinte="pale" className="absolute inset-0 opacity-60" />
+        <BlueprintGrid density="fine" fade="both" teinte="beton" className="absolute inset-0 opacity-60" />
       </div>
 
       <div className="max-w-content relative mx-auto px-4 md:px-6">
@@ -64,9 +64,9 @@ export function CataloguePlans({ plans }: CataloguePlansProps) {
             onClick={() => setFiltre(null)}
             aria-pressed={filtre === null}
             className={cn(
-              "rounded-control text-small h-11 border px-5 font-medium transition-colors",
+              "rounded-control text-small h-12 border px-6 font-medium transition-colors",
               filtre === null
-                ? "border-steel-encre text-steel-encre"
+                ? "border-signal-encre text-signal-encre"
                 : "border-line-encre-strong text-encre-soft hover:text-encre"
             )}
           >
@@ -79,9 +79,9 @@ export function CataloguePlans({ plans }: CataloguePlansProps) {
               onClick={() => setFiltre(filtre === type ? null : type)}
               aria-pressed={filtre === type}
               className={cn(
-                "rounded-control text-small h-11 border px-5 font-medium transition-colors",
+                "rounded-control text-small h-12 border px-6 font-medium transition-colors",
                 filtre === type
-                  ? "border-steel-encre text-steel-encre"
+                  ? "border-signal-encre text-signal-encre"
                   : "border-line-encre-strong text-encre-soft hover:text-encre"
               )}
             >
@@ -103,7 +103,7 @@ export function CataloguePlans({ plans }: CataloguePlansProps) {
                   Réf. {plan.reference}
                 </p>
                 <h3 className="font-display text-h3 text-ink mt-2 font-semibold">
-                  <Link href={`/plans/${plan.reference}`} className="hover:text-blueprint">
+                  <Link href={`/plans/${plan.reference}`} className="hover:text-signal">
                     {plan.titre}
                   </Link>
                 </h3>

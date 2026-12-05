@@ -1,13 +1,16 @@
 import * as React from "react";
 import { cn } from "@/frontend/lib/cn";
 
-/** Conteneur de surface : fond `surface`, bordure de filet, ombre douce du thème. */
+/**
+ * Conteneur de surface : un cran de fond, cerne d'un filet d'un pixel.
+ *
+ * La charte (page 7) pose des filets, pas des ombres : la profondeur vient de
+ * l'écart entre deux surfaces. Seules les couches posées au-dessus du contenu
+ * (`Dialog`, `Sheet`, menu) en ont le droit, via `st-raised`.
+ */
 function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div
-      className={cn("rounded-card border-line bg-surface shadow-card border", className)}
-      {...props}
-    />
+    <div className={cn("st-card rounded-card", className)} {...props} />
   );
 }
 

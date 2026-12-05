@@ -48,7 +48,7 @@ const MATIERES = [
 ];
 
 export default function PageAPropos() {
-  const ton = tonDe("pale");
+  const ton = tonDe("beton");
 
   return (
     <>
@@ -93,7 +93,7 @@ export default function PageAPropos() {
       <section
         role="region"
         aria-label="Matières et savoir-faire locaux"
-        data-surface="pale"
+        data-surface="beton"
         className={cn("border-line-encre border-y py-20 md:py-24", ton.fond)}
       >
         <div className="max-w-content mx-auto px-4 md:px-6">

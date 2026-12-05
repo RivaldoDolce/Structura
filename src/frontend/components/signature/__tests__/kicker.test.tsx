@@ -35,6 +35,6 @@ describe("Kicker", () => {
     expect(screen.getByText("INGÉNIERIE")).toHaveClass("text-encre-soft");
     // Accent AA sur papier : le `steel-deep` historique n'y tient pas le
     // contraste texte, seul `steel-encre` y est lisible.
-    expect(screen.getByText("INGÉNIERIE").parentElement).toHaveClass("text-steel-encre");
+    expect(screen.getByText("INGÉNIERIE").parentElement).toHaveClass("text-signal-encre");
   });
 });

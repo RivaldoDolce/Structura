@@ -30,7 +30,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       scope="col"
       className={cn(
-        "text-mono-xs text-ink-mute h-11 px-4 text-left align-middle font-mono uppercase",
+        "text-mono-xs text-ink-mute h-12 px-4 text-left align-middle font-mono uppercase",
         className
       )}
       {...props}

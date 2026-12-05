@@ -83,13 +83,13 @@ describe("PleinLargeurEditorial", () => {
         image="/test/lit.jpg"
         alt="Lit en bubinga"
         legende="ASSEMBLAGE BUBINGA"
-        lumiere="warm"
+        lumiere="atelier"
       />,
     );
 
-    expect(container.firstElementChild).toHaveClass("st-warm");
-    expect(container.firstElementChild).toHaveAttribute("data-lumiere", "warm");
-    expect(screen.getByText("ASSEMBLAGE BUBINGA")).toHaveClass("text-sable");
+    expect(container.firstElementChild).toHaveClass("st-atelier");
+    expect(container.firstElementChild).toHaveAttribute("data-lumiere", "atelier");
+    expect(screen.getByText("ASSEMBLAGE BUBINGA")).toHaveClass("text-signal");
   });
 
   it("pose la bande sur ivoire second, légende et fiche en encre", () => {
@@ -100,14 +100,14 @@ describe("PleinLargeurEditorial", () => {
         legende="COTE PRÉVUE / RÉALISATION"
         fiche={[{ label: "Ouvrage", valeur: "Bâtiment R+1" }]}
         media={<div data-comparateur>Comparateur avant/après</div>}
-        lumiere="pale"
+        lumiere="beton"
       />,
     );
 
     const bande = container.firstElementChild;
-    expect(bande).toHaveClass("st-pale", "st-lisiere");
+    expect(bande).toHaveClass("st-beton", "st-lisiere");
     expect(container.querySelector("[data-cadre]")).toHaveClass("st-raised");
-    expect(screen.getByText("COTE PRÉVUE / RÉALISATION")).toHaveClass("text-steel-encre");
+    expect(screen.getByText("COTE PRÉVUE / RÉALISATION")).toHaveClass("text-signal-encre");
     expect(screen.getByText("Bâtiment R+1")).toHaveClass("text-encre");
     expect(screen.getByText("Ouvrage")).toHaveClass("text-encre-soft");
   });

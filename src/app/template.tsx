@@ -29,7 +29,7 @@ export default function Template({ children }: { children: React.ReactNode }) {
           largeur en tête d'écran, puis s'efface — décoratif, hors flux. */}
       <motion.span
         aria-hidden="true"
-        className="via-blueprint pointer-events-none fixed inset-x-0 top-0 z-[60] h-px origin-left bg-gradient-to-r from-transparent to-transparent"
+        className="via-signal pointer-events-none fixed inset-x-0 top-0 z-[60] h-px origin-left bg-gradient-to-r from-transparent to-transparent"
         initial={{ scaleX: 0, opacity: 0.9 }}
         animate={{ scaleX: 1, opacity: 0 }}
         transition={{ duration: 0.9, ease: easings.outExpo }}

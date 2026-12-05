@@ -1,8 +1,12 @@
 # État Frontend — STRUCTURA
 
-Date : 2026-11-28. Branche : `feat/backoffice`.
-Refonte V3 en cours — Lots 0 à 3 livrés (garde-fous TDD, header institutionnel, hero « un seul porteur du plan », coutures et transitions entre actes, quatre scènes ingénierie différenciées). Projection publique asynchrone livrée, 363 tests verts.
-Cahier des charges actif : `docs/Guide/refonte_structura_v3.md` (roadmap par lots 0 à 6, `Progression/plan_refonte_v3.md` + `Progression/plan_integration_images_v3.md` : lots Vague 1 à 4 intégrés, `npm run assets`, maîtres `04-30` → `04-81`).
+Date : 2026-12-03. Branche : `feat/backoffice`.
+Charte graphique v1.0 (novembre 2026) appliquée à toute la vitrine — palette 60/30/10,
+trois polices, angles vifs, filets plutôt qu'ombres, verrou de marque du kit à ses tailles
+minimales. Refonte V3 lots 0 à 3 toujours acquis (garde-fous TDD, hero « un seul porteur du
+plan », coutures, quatre scènes ingénierie). 379 tests verts.
+Cahier des charges actif : `docs/Guide/refonte_structura_v3.md` + `docs/charte-graphique/`
+(PDF de la charte, kit vectoriel, extraction texte) et `Progression/plan_charte_graphique.md`.
 
 ## Architecture
 
@@ -13,45 +17,65 @@ marque, `sections/` compose les pages et les scènes métier. La projection publ
 
 ## État réel
 
-- **Tokens & Lumières** : `globals.css` est la source unique (`rgba`, palette de marque sombre + socle V2 ivoire/warm :
-  `paper`, `paper-soft`, `encre`, `encre-soft`, `cuivre`, `ok-deep`, `steel-encre`).
-  Contrats AA vérifiés (`contrastes-v2.mjs`) : `encre` sur `paper` ≥ 12:1, `encre-soft` sur `paper` ≥ 7:1,
-  `steel-encre` sur `paper` ≥ 7,88:1. `tokens.ts` n'expose que des `var(--*)` et les listes consommées par `cn.ts`.
-  `lib/lumieres.ts` formalise les 4 lumières (`sombre`, `ivoire`, `pale`, `warm`) et leurs tons.
+- **Tokens & Lumières** : `globals.css` est la source unique, à la charte : bleu nuit
+  `#0b1622` (60 %), blanc et béton `#e9ecef` (30 %), latérite `#b9561f` (10 %, seul accent).
+  Rampe sombre `#0b1622 → #0e1a27 → #111c28 → #1a2634 → #22303f`, filets `#1f2d3b` et
+  `#2f4256`, lumières claires `paper` / `paper-soft` et encres `#0b1622 / #42505f / #5f6b76`.
+  L'accent a trois rôles mesurés : `accent` (matière, texte blanc), `signal` (texte sur
+  sombre), `signal-encre` (texte sur clair). `tokens.ts` n'expose que des `var(--*)` et les
+  listes consommées par `cn.ts`, en miroir exact du `@theme` (gardé dans les deux sens).
+  `lib/lumieres.ts` formalise les 4 lumières (`sombre`, `papier`, `beton`, `atelier`) et leurs tons.
+  Contrats AA : 36 couples vérifiés par `scripts/contrastes-marque.mjs` (`npm run contrastes`),
+  seul endroit où la formule et la table existent — le test les importe au lieu de les redire.
 - **Fusion de classes** : `tailwind-merge` 3 + `cn.ts` déclaré avec toutes les échelles étendues du thème.
-- **Typographie** : Space Grotesk (titres/structure), Inter (lecture/corps), JetBrains Mono (cotes/données),
-  et Fraunces italique (`--font-editorial`, `font-editorial`) réservée aux 5 usages d'émotion/matière (hero, bois, citation, clôture).
+- **Typographie** : trois voix, pas une de plus — Space Grotesk (titres et structure), Inter
+  (lecture et corps), IBM Plex Mono (cotes et données). Fraunces et JetBrains Mono sont sorties
+  du layout : `--font-editorial` et `font-editorial` n'existent plus, et un test le vérifie.
+  Échelle bornée à 48 px sur tout titre, corps 16/25 (1,5625), libellé technique 12 px capitales.
 - **Mouvement & Transitions** : cascade GSAP + `motion/react` unifiée (`animations.ts`).
-  Survols unifiés : `-translate-y-2` + `shadow-glow` + `scale(1.03/1.04)` en `duration-reveal ease-out-expo`.
+  Survols unifiés : `-translate-y-2` + changement de filet (`hover:border-*`) + `scale(1.03/1.04)`
+  en `duration-reveal ease-out-expo`. La profondeur ne vient plus d'une ombre : `shadow-card` et
+  `shadow-glow` n'existent plus, `--shadow-couche` est réservé aux couches posées au-dessus du
+  contenu (dialogues, feuilles, menus). Les rayons sont bornés à 4 px (2 / 3 / 4), la pilule a
+  disparu, et un test refuse tout `rounded-[…px]` hors échelle.
   V3 : plus aucun `transition-all` ni durée littérale dans les sources de production — toute durée
   sort de l'échelle `--transition-duration-*` (`micro` 150 ms → `cinematic` 700 ms), vérifié par
   `app-tests/regles-v3.test.ts`.
   Transition de route subtile via `src/app/template.tsx` (voile + translation légère, sans casser le focus).
   Garde systématique : coupure sous 768 px et respect strict de `prefers-reduced-motion` (`useScenarioActif`, `MotionProvider`).
-- **Signature & Primitives** : 19 composants signature et 16 primitives UI fonctionnels et testés en TDD.
-  `ButtonTech` gère les coins en L et variantes (`conversion`, `primary`, `ghost`, `encre`).
+- **Signature & Primitives** : 19 composants signature, 16 primitives UI et le `VerrouMarque`
+  (components/brand/) fonctionnels et testés en TDD.
+  `ButtonTech` gère les coins en L et variantes (`conversion`, `ghost`, `encre`) : la variante
+  `primary` bleue a été supprimée, la charte n'a qu'un seul accent.
   `JalonTimeline` sur fiches portfolio avec rail tracé au scroll.
   `BeforeAfter` avec auto-démo 30 → 65 → **50** (repos au centre : 45 % se lisait
   comme une valeur « correcte »), `aria-valuetext` annonçant la part visible de
   chaque état, et contrôle clavier complet.
-- **Layout & Navigation** : `SiteHeader` (sceau institutionnel, double seuil de défilement — floutage à 24 px, compactage à 96 px —
-  `data-compact` 56/64 px, soulignement actif unique `.st-lien`, `aria-current` sur la page courante, transitions ciblées conditionnées
+- **Layout & Navigation** : `SiteHeader` (verrou du kit — bloc compact à 128 px dans le bandeau
+  de 176 px, nom seul à 50 px une fois compacté à 72 px — double seuil de défilement — floutage à
+  24 px, compactage à 96 px — `data-compact`, cartouche de contact mono, soulignement actif unique
+  `.st-lien`, `aria-current` sur la page courante, transitions ciblées conditionnées
   par `prefers-reduced-motion`). Conteneur borné et rempli (`w-full max-w-[112rem]`) sur grille `auto 1fr auto` :
-  verrou de marque (sceau + titre) à l'extrême gauche, appel à l'action à
-  l'indroite du contenu, hamburger `justify-self-end` en dessous de `md`.
+  verrou de marque à l'extrême gauche, navigation centrée, appel à l'action à
+  l'extrême droite du contenu, hamburger `justify-self-end` en dessous de `md`.
   `MobileNav` (dialogue modal accessible A11y),
   `SiteFooter` (4 colonnes de navigation + mentions), `WhatsAppFab` (sécurisé, numéro assaini).
 - **Sécurité & Données** : `sanitize.ts` assainit tous les liens externes. Les contenus éditoriaux restent dans `data/`, vérifiés par `coherence.test.ts`. La projection publique filtre `publie`, trie, recopie et normalise les références reçues de l'URL dans `magasin-public.ts` ; le contrat `SourcePublique` est déjà asynchrone pour l'adaptateur HTTP de la Phase 6.
 - **Pages & Scènes** :
-  - Accueil en 10 actes narratifs alternant les lumières (hero sombre → stats pâle → ingénierie ivoire → ébénisterie warm → plans pâle → immobilier sombre → portfolio ivoire → journal sombre → méthode pâle → conversion warm).
+  - Accueil en 10 actes narratifs alternant les lumières (hero sombre → stats béton →
+    ingénierie papier → ébénisterie atelier → plans béton → immobilier sombre → portfolio
+    papier → journal sombre → méthode béton → conversion atelier).
   - Hero d'accueil V3 : photographie réelle de chantier R+2 à Yaoundé (`PHOTO_HERO_ACCUEIL`, luminance
     mesurée ~0,13 au tiers gauche) sous voile dégressif `.st-voile-photo`, H1 sur l'échelle `--text-hero`
-    (max 72 px) en trois lignes masquées avec « confiance » en dernier temps, et `PlanDessin` seul porteur
-    du plan (la maille blueprint et le parallax multi-couches ont quitté le hero : un seul mouvement
+    (max 48 px, plafond de la charte) en trois lignes masquées avec « confiance » en dernier temps,
+    et « confiance » écrit en `text-signal` (face claire de la latérite sur bleu nuit) plutôt
+    qu'en italique serif : la règle ne permet l'accent écrit qu'à partir de 24 px, et le hero y
+    tient. `PlanDessin` seul porteur
+    du plan (la maille de plan et le parallax multi-couches ont quitté le hero : un seul mouvement
     scroll-driven, le tracé `data-motion="trace-scrub"`).
-  - Pages métier : `/ingenierie` (quatre scènes différenciées Lot 3 : étude 40/60 ivoire,
-    note de calcul pâle en chevauchement, ferraillage blueprint pleine largeur, suivi
-    warm sur photo), `/ebenisterie`, `/plans` + `[reference]`, `/immobilier`, `/portfolio` + `[slug]`.
+  - Pages métier : `/ingenierie` (quatre scènes différenciées Lot 3 : étude 40/60 papier,
+    note de calcul béton en chevauchement, ferraillage planche pleine largeur, suivi
+    atelier sur photo), `/ebenisterie`, `/plans` + `[reference]`, `/immobilier`, `/portfolio` + `[slug]`.
   - Tunnel `/devis` en 3 étapes avec réassurance, `/contact`, pages légales.
   - **Coutures (Lot 2)** : `.st-lisiere` ne fond plus vers le noir entre deux bandes
     claires — la jonction clair/clair est un filet d'un pixel en `line-encre`, le
@@ -63,11 +87,13 @@ marque, `sections/` compose les pages et les scènes métier. La projection publ
     `IllustrationPlan` (villa / duplex en cascade / immeuble R+4), jamais par la photo
     d'un bâti déjà vendu. `typeBatiment` resserré de `string` à `TypeBatiment` à la source.
 - **Vérifications vertes** :
-  - **363/363 tests Vitest** (magasin asynchrone, source démo, unitaires, composants signature dont CtaMagnetique & DevisWizard, sections, intégration, layout MobileNav cascade/miroir, pages métier, sitemap, règles V3).
+  - **379/379 tests Vitest** en 78 fichiers (magasin asynchrone, source démo, unitaires,
+    composants signature dont CtaMagnetique & DevisWizard, sections, intégration, layout
+    MobileNav cascade/miroir, pages métier, sitemap, règles V3, charte v1.0 en 17 tests).
   - `tsc --noEmit` propre (zéro erreur TypeScript).
-  - **ESLint 0 erreur** (6 avertissements pré-existants des scripts d'audit).
+  - **ESLint 0 erreur** (12 avertissements, tous portés par les scripts d'audit pré-existants).
   - `next build` réussi avec 26/26 pages générées.
-  - Scripts d'audit : `contrastes-v2.mjs` vert.
+  - Scripts d'audit : `contrastes-marque.mjs` vert (36 couples), `generer-marque.mjs` relançable.
 
 ## Référence stratégique : Cahier de refonte V3 (`docs/Guide/refonte_structura_v3.md`)
 

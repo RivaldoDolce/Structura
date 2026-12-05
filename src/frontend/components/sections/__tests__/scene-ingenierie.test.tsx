@@ -43,9 +43,9 @@ describe("SceneIngenierie", () => {
 
     const scene = screen.getByRole("region", { name: /ouvrages calculés/i });
     expect(scene).toHaveAttribute("data-scene", "ingenierie");
-    expect(scene).toHaveAttribute("data-lumiere", "ivoire");
+    expect(scene).toHaveAttribute("data-lumiere", "papier");
     expect(screen.getByAltText("Chantier R+2 en cours d'élévation")).toBeInTheDocument();
-    expect(container.querySelector(".st-ivoire")).not.toBeNull();
+    expect(container.querySelector(".st-papier")).not.toBeNull();
   });
 
   it("épelle les trois données puis l'appel à l'action", () => {

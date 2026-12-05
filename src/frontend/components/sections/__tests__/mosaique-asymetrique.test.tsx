@@ -84,14 +84,16 @@ describe("MosaiqueAsymetrique", () => {
     expect(container.querySelectorAll('[data-taille="moyenne"]')).toHaveLength(2);
   });
 
-  it("pose la mosaïque sur ivoire quand la page le demande", () => {
+  it("pose la mosaïque sur papier quand la page le demande", () => {
     const { container } = render(<MosaiqueAsymetrique items={quatre} />);
 
     const section = container.firstElementChild;
-    expect(section).toHaveClass("st-ivoire", "st-lisiere");
-    expect(section).toHaveAttribute("data-lumiere", "ivoire");
+    expect(section).toHaveClass("st-papier", "st-lisiere");
+    expect(section).toHaveAttribute("data-lumiere", "papier");
     // Les cartes restent sombres : sur papier, elles font office de
-    // passe-partout — le contraste est voulu, pas un oubli de ton.
-    expect(container.querySelectorAll("article")[0]).toHaveClass("bg-surface");
+    // passe-partout — le contraste est voulu, pas un oubli de ton. La recette
+    // `st-card` porte ce fond (un cran de surface + son filet), jamais une
+    // déclinaison locale de `bg-*`.
+    expect(container.querySelectorAll("article")[0]).toHaveClass("st-card");
   });
 });

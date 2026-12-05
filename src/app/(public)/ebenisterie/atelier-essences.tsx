@@ -25,9 +25,9 @@ export function AtelierEssences({ essences }: AtelierEssencesProps) {
       role="region"
       aria-label="Essences de l'atelier"
       data-composition="C3"
-      data-surface="warm"
-      data-lumiere="warm"
-      className="st-warm relative overflow-hidden py-24 md:py-32"
+      data-surface="atelier"
+      data-lumiere="atelier"
+      className="st-atelier relative overflow-hidden py-24 md:py-32"
     >
       <div className="max-w-content mx-auto px-4 md:px-6">
         <Kicker number="02" label="ATELIER" className="mb-4" />
@@ -42,7 +42,7 @@ export function AtelierEssences({ essences }: AtelierEssencesProps) {
             <li key={essence.id} className="group">
               {/* Carte matière : même grammaire de survol que les cartes
                   portfolio — zoom contenu + soulèvement + halo. */}
-              <div className="st-card rounded-card relative aspect-square overflow-hidden transition-transform duration-reveal ease-out-expo group-hover:-translate-y-2 group-hover:shadow-glow">
+              <div className="st-card rounded-card group-hover:border-signal relative aspect-square overflow-hidden transition-[transform,border-color] duration-reveal ease-out-expo group-hover:-translate-y-2">
                 <Image
                   src={essence.imageUrl}
                   alt={`Veinage du ${essence.nom.toLowerCase()}`}
@@ -52,8 +52,8 @@ export function AtelierEssences({ essences }: AtelierEssencesProps) {
                 />
                 <span
                   className={cn(
-                    "rounded-pill absolute top-3 left-3 border border-cuivre/40 bg-fond/80 px-3 py-1",
-                    "text-mono-xs text-sable font-mono uppercase backdrop-blur-sm"
+                    "rounded-vif absolute top-3 left-3 border border-accent/40 bg-fond/80 px-3 py-1",
+                    "text-mono-xs text-signal font-mono uppercase backdrop-blur-sm"
                   )}
                 >
                   {essence.nom}

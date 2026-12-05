@@ -23,8 +23,8 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "text-small text-ink-soft hover:text-ink rounded-[6px] px-4 py-2 font-medium transition-colors",
-        "focus-visible:ring-blueprint focus-visible:ring-2 focus-visible:outline-none",
+        "text-small text-ink-soft hover:text-ink rounded-control px-4 py-2 font-medium transition-colors",
+        "focus-visible:ring-signal focus-visible:ring-2 focus-visible:outline-none",
         "data-[state=active]:bg-elevated data-[state=active]:text-ink",
         className
       )}
@@ -37,7 +37,7 @@ function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPr
   return (
     <TabsPrimitive.Content
       className={cn(
-        "focus-visible:ring-blueprint mt-4 focus-visible:ring-2 focus-visible:outline-none",
+        "focus-visible:ring-signal mt-4 focus-visible:ring-2 focus-visible:outline-none",
         className
       )}
       {...props}

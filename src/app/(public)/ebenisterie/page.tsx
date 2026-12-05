@@ -106,7 +106,7 @@ export default function PageEbenisterie() {
         alt="Lit king size en bubinga, veinage continu et linge de lin dans une chambre éclairée"
         legende="ASSEMBLAGE BUBINGA — FINITION HUILE DURE"
         fiche={FICHE_LIT}
-        lumiere="pale"
+        lumiere="beton"
       />
 
       <CtaChaud

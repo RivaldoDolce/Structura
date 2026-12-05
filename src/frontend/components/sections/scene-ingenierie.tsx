@@ -51,7 +51,7 @@ export function SceneIngenierie({
   hrefLabel,
   className,
 }: SceneIngenierieProps) {
-  const ton = tonDe("ivoire");
+  const ton = tonDe("papier");
 
   return (
     <section
@@ -59,10 +59,10 @@ export function SceneIngenierie({
       aria-label={titre}
       data-composition="scene-ingenierie"
       data-scene="ingenierie"
-      data-lumiere="ivoire"
+      data-lumiere="papier"
       data-ratio="40-60"
       data-motion="editorial"
-      className={cn("st-ivoire st-lisiere relative overflow-hidden py-24 md:py-32", className)}
+      className={cn("st-papier st-lisiere relative overflow-hidden py-24 md:py-32", className)}
     >
       <motion.div
         variants={staggerContainer}
@@ -104,7 +104,7 @@ export function SceneIngenierie({
         </div>
 
         <motion.div variants={scaleReveal} className="relative">
-          <div className="rounded-card shadow-card overflow-hidden lg:-mr-10">
+          <div className="rounded-card border-line overflow-hidden border lg:-mr-10">
             <div className="relative aspect-[4/5] max-h-[560px] w-full">
               <Image
                 src={imageUrl}
@@ -118,7 +118,9 @@ export function SceneIngenierie({
           <div
             data-mini-plan
             className={cn(
-              "rounded-control bg-paper/90 shadow-card absolute -bottom-6 left-4 border px-4 py-3 backdrop-blur-sm md:left-8",
+              // Seul élément avec une ombre : cette pastille chevauche la photo,
+              // c'est donc une couche posée au-dessus du contenu (charte, page 7).
+              "rounded-control bg-paper/95 shadow-couche absolute -bottom-6 left-4 border px-4 py-3 backdrop-blur-sm md:left-8",
               ton.filet
             )}
           >

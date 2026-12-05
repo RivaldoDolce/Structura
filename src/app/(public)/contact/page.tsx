@@ -53,7 +53,7 @@ export default function PageContact() {
                 {coordonnee.href ? (
                   <a
                     href={coordonnee.href}
-                    className="text-ink hover:text-blueprint mt-1 block font-medium"
+                    className="text-ink hover:text-signal mt-1 block font-medium"
                   >
                     {coordonnee.valeur}
                   </a>

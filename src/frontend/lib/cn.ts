@@ -14,7 +14,7 @@ import {
  * Fusion de classes du projet.
  *
  * `tailwind-merge` ignore les échelles de Tailwind personnalisées : nos
- * utilitaires de thème (`text-h2`, `shadow-card`…) seraient sinon conservés en
+ * utilitaires de thème (`text-h2`, `shadow-couche`…) seraient sinon conservés en
  * doublon ou supprimés à tort quand un appelant écrase une prop `className`.
  */
 const twMerge = extendTailwindMerge({

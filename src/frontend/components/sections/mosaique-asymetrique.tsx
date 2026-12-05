@@ -63,16 +63,16 @@ export function MosaiqueAsymetrique({
   className,
 }: MosaiqueAsymetriqueProps) {
   const assezDeProjets = items.length >= ROLES.length;
-  const ton = tonDe("ivoire");
+  const ton = tonDe("papier");
 
   return (
     <section
       role="region"
       aria-label={titre ?? "Réalisations"}
       data-composition="C3"
-      data-surface="ivoire"
-      data-lumiere="ivoire"
-      className={cn("st-ivoire st-lisiere relative overflow-hidden py-24 md:py-32", className)}
+      data-surface="papier"
+      data-lumiere="papier"
+      className={cn("st-papier st-lisiere relative overflow-hidden py-24 md:py-32", className)}
     >
       <div className="max-w-content relative mx-auto px-4 md:px-6">
         {titre ? (

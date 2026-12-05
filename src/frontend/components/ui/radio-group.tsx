@@ -21,8 +21,8 @@ function RadioGroupItem({
       className={cn(
         "border-line-strong bg-surface aspect-square h-5 w-5 shrink-0 rounded-full border",
         "after:absolute after:-inset-x-3 after:-inset-y-2.5",
-        "focus-visible:ring-blueprint focus-visible:ring-offset-fond transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
-        "data-[state=checked]:border-blueprint data-[state=checked]:text-blueprint",
+        "focus-visible:ring-signal focus-visible:ring-offset-fond transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+        "data-[state=checked]:border-signal data-[state=checked]:text-signal",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}

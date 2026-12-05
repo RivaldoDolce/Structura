@@ -58,8 +58,8 @@ describe("ScenePlans", () => {
 
     const scene = screen.getByRole("region", { name: /modèles prêts/i });
     expect(scene).toHaveAttribute("data-scene", "plans");
-    expect(scene).toHaveAttribute("data-lumiere", "pale");
-    expect(container.querySelector(".st-pale")).not.toBeNull();
+    expect(scene).toHaveAttribute("data-lumiere", "beton");
+    expect(container.querySelector(".st-beton")).not.toBeNull();
   });
 
   it("affiche chaque plan avec son prix en encre et son lien fiche", () => {

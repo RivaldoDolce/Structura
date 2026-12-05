@@ -38,7 +38,7 @@ describe("SceneEtudePrealable", () => {
 
     const scene = screen.getByRole("region", { name: /étude préalable/i });
     expect(scene).toHaveAttribute("data-scene", "etude-prealable");
-    expect(scene).toHaveAttribute("data-lumiere", "ivoire");
+    expect(scene).toHaveAttribute("data-lumiere", "papier");
     // Image débordante : elle mord hors du container éditorial, signature de
     // l'acte. Une image confinée à la grille ferait un 50/50 de plus.
     expect(scene.querySelector("[data-hors-container]")).not.toBeNull();

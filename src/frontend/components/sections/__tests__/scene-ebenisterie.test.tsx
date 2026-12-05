@@ -34,24 +34,24 @@ const props = {
 };
 
 describe("SceneEbenisterie", () => {
-  it("compose une scène atelier chaude au nom d'essence en serif", () => {
+  it("compose une scène atelier au nom d'essence en voix de titre", () => {
     const { container } = render(<SceneEbenisterie {...props} />);
 
     const scene = screen.getByRole("region", { name: /padouk/i });
     expect(scene).toHaveAttribute("data-scene", "ebenisterie");
-    expect(scene).toHaveAttribute("data-lumiere", "warm");
+    expect(scene).toHaveAttribute("data-lumiere", "atelier");
     expect(
       screen.getByAltText("Ébéniste d'atelier rabotant une pièce de padouk"),
     ).toBeInTheDocument();
-    expect(container.querySelector(".font-editorial")).toHaveTextContent("Padouk");
-    expect(container.querySelector(".st-warm")).not.toBeNull();
+    expect(container.querySelector(".font-display")).toHaveTextContent("Padouk");
+    expect(container.querySelector(".st-atelier")).not.toBeNull();
   });
 
   it("affiche le badge cuivre et l'appel à l'action", () => {
     const { container } = render(<SceneEbenisterie {...props} />);
 
     expect(screen.getByText("Atelier Yaoundé")).toBeInTheDocument();
-    expect(container.querySelector(".border-cuivre")).not.toBeNull();
+    expect(container.querySelector(".border-accent")).not.toBeNull();
     expect(screen.getByRole("link", { name: /voir l'atelier/i })).toHaveAttribute(
       "href",
       "/ebenisterie"

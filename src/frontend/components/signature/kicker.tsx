@@ -10,10 +10,11 @@ export interface KickerProps {
 
 export function Kicker({ number, label, tone = "sombre", className }: KickerProps) {
   const clair = tone === "clair";
-  // Sur papier, l'accent suit l'encre de donnée (`steel-encre`, AA) : le
-  // `steel-deep` historique n'y tient pas le contraste texte.
-  const accent = clair ? "text-steel-encre" : "text-blueprint";
-  const reglette = clair ? "bg-steel-encre" : "bg-blueprint";
+  // Le cartouche se lit en signal : face claire de la console sur bleu nuit,
+  // latérite tenue sur papier et béton. Les deux valeurs sont mesurées AA ; la
+  // latérite sèche (#b9561f) ne porte jamais un libellé de 12 px.
+  const accent = clair ? "text-signal-encre" : "text-signal";
+  const reglette = clair ? "bg-signal-encre" : "bg-accent";
   const texte = clair ? "text-encre-soft" : "text-ink-soft";
 
   return (

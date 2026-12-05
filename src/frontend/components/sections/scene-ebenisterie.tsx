@@ -62,10 +62,10 @@ export function SceneEbenisterie({
       aria-label={`Ébénisterie ${essence}`}
       data-composition="scene-ebenisterie"
       data-scene="ebenisterie"
-      data-lumiere="warm"
+      data-lumiere="atelier"
       data-ratio="media-dominant"
       data-motion="matiere"
-      className={cn("st-warm relative overflow-hidden py-24 md:py-32", className)}
+      className={cn("st-atelier relative overflow-hidden py-24 md:py-32", className)}
     >
       <motion.div
         variants={staggerContainer}
@@ -87,7 +87,7 @@ export function SceneEbenisterie({
           </motion.div>
           <motion.div
             variants={fadeUpItem}
-            className="rounded-pill border-cuivre text-sable bg-fond/70 text-mono-xs absolute top-4 left-4 border px-4 py-1.5 font-mono uppercase backdrop-blur-sm"
+            className="rounded-vif border-accent text-signal bg-fond/70 text-mono-xs absolute top-4 left-4 border px-4 py-1.5 font-mono uppercase backdrop-blur-sm"
           >
             {badge}
           </motion.div>
@@ -109,7 +109,7 @@ export function SceneEbenisterie({
           </motion.div>
           <motion.p
             variants={fadeUpItem}
-            className="font-editorial text-h1 text-ink font-normal italic"
+            className="font-display text-h1 text-ink font-semibold"
           >
             {essence}
           </motion.p>

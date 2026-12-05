@@ -26,9 +26,13 @@ export interface HeroEnTeteProps {
 
 /**
  * En-tête immersif des pages intérieures (composition C1 de l'audit §6.3) :
- * le fond blueprint du kit, assombri par un voile, porte le kicker et le
- * titre display. Le fond est un `next/image` prioritaire : c'est l'élément
- * LCP de l'écran, servi en AVIF par le script de conversion.
+ * une photographie de chantier ou d'atelier, assombrie par un voile, porte le
+ * cartouche et le titre. Le fond est un `next/image` prioritaire : c'est
+ * l'élément LCP de l'écran, servi en AVIF par le script de conversion.
+ *
+ * La respiration haute est mesurée sur la barre compactée (72 px) et non sur le
+ * bandeau de marque : l'en-tête est transparent à la première seconde, le titre
+ * doit seulement dégager la navigation.
  */
 export function HeroEnTete({
   kicker,
@@ -65,7 +69,7 @@ export function HeroEnTete({
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-fond" />
       </div>
 
-      <div className="max-w-content relative mx-auto w-full px-4 pt-40 pb-16 md:px-6 md:pt-56 md:pb-20">
+      <div className="max-w-content relative mx-auto w-full px-4 pt-24 pb-16 md:px-6 md:pt-32 md:pb-20">
         {ariane ? <div className="mb-6">{ariane}</div> : null}
         <Kicker number={kicker.number} label={kicker.label} className="mb-4" />
         <h1 className="font-display text-h1 text-ink max-w-3xl font-bold">{titre}</h1>
@@ -74,8 +78,8 @@ export function HeroEnTete({
       </div>
 
       {annotation ? (
-        <p className="text-mono-xs text-blueprint/70 absolute right-6 bottom-6 hidden items-center gap-2 font-mono uppercase md:flex">
-          <span className="bg-blueprint/70 h-px w-8" />
+        <p className="text-mono-xs text-ink-soft absolute right-6 bottom-6 hidden items-center gap-2 font-mono uppercase md:flex">
+          <span className="bg-accent h-px w-8" />
           {annotation}
         </p>
       ) : null}

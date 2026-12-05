@@ -8,7 +8,7 @@ export interface IllustrationPlanProps {
 
 const TRAIT = "var(--color-encre)";
 const TRAIT_SECONDAIRE = "var(--color-encre-soft)";
-const TRAIT_ACCENT = "var(--color-steel-encre)";
+const TRAIT_ACCENT = "var(--color-signal-encre)";
 
 /**
  * Silhouettes isométriques par type de bâtiment, dans la projection à 30°

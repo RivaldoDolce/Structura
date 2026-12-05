@@ -48,13 +48,13 @@ export function SceneGeste({ etapes, kicker, titre, accroche, className }: Scene
       data-composition="scene-geste"
       className={cn("relative", className)}
     >
-      <div className="st-ivoire st-lisiere relative overflow-hidden py-24 md:py-32">
+      <div className="st-papier st-lisiere relative overflow-hidden py-24 md:py-32">
         <ActeConception etape={conception} kicker={kicker} titre={titre} accroche={accroche} />
       </div>
-      <div className="st-pale relative overflow-hidden py-24 md:py-32">
+      <div className="st-beton relative overflow-hidden py-24 md:py-32">
         <ActeFabrication etape={fabrication} />
       </div>
-      <div className="st-warm relative overflow-hidden">
+      <div className="st-atelier relative overflow-hidden">
         <ActeFinition etape={finition} />
       </div>
     </section>
@@ -74,7 +74,7 @@ function ActeConception({
   titre: string;
   accroche?: string;
 }) {
-  const ton = tonDe("ivoire");
+  const ton = tonDe("papier");
 
   return (
     <motion.div
@@ -83,7 +83,7 @@ function ActeConception({
       data-acte-geste={etape.id}
       data-ratio="40-60"
       data-motion="editorial"
-      data-lumiere="ivoire"
+      data-lumiere="papier"
       className="max-w-content relative mx-auto grid items-center gap-12 px-4 md:px-6 lg:grid-cols-[2fr_3fr]"
     >
       <div>
@@ -105,7 +105,7 @@ function ActeConception({
         <motion.p variants={fadeUpItem} className={cn("text-body mt-3 max-w-xl", ton.texte)}>
           {etape.description}
         </motion.p>
-        <Livrables livrables={etape.livrables} lumiere="ivoire" />
+        <Livrables livrables={etape.livrables} lumiere="papier" />
         <motion.div variants={fadeUpItem} className="mt-8">
           <ButtonTech asChild variant={ton.bouton} size="lg">
             <Link href={etape.href}>{etape.hrefLabel}</Link>
@@ -133,7 +133,7 @@ function ActeConception({
 function ActeFabrication({ etape }: { etape: EtapeGeste }) {
   // Ton de la CARTE, pas de la bande : `pale` décrit le papier, la carte est une
   // surface sombre posée dessus. Les deux ne partagent pas les mêmes textes.
-  const ton = tonDe("warm");
+  const ton = tonDe("atelier");
 
   return (
     <motion.div
@@ -142,7 +142,7 @@ function ActeFabrication({ etape }: { etape: EtapeGeste }) {
       data-acte-geste={etape.id}
       data-ratio="60-40-chevauchement"
       data-motion="atelier"
-      data-lumiere="pale"
+      data-lumiere="beton"
       className="max-w-content relative mx-auto grid items-center px-4 md:px-6 lg:grid-cols-[7fr_5fr]"
     >
       <motion.div variants={fadeUpItem} className="relative lg:-ml-[8vw] lg:pr-6">
@@ -166,7 +166,7 @@ function ActeFabrication({ etape }: { etape: EtapeGeste }) {
       <motion.div
         variants={fadeUpItem}
         data-carte
-        data-lumiere-carte="warm"
+        data-lumiere-carte="atelier"
         className={cn(
           "bg-elevated rounded-card relative z-10 border p-6 shadow-xl lg:-ml-16 lg:mb-10",
           ton.filet
@@ -175,7 +175,7 @@ function ActeFabrication({ etape }: { etape: EtapeGeste }) {
         <p className={cn("text-mono-xs font-mono uppercase", ton.texte)}>{etape.numero}</p>
         <h3 className={cn("font-display text-h2b mt-2 font-bold", ton.titre)}>{etape.titre}</h3>
         <p className={cn("text-body mt-3", ton.texte)}>{etape.description}</p>
-        <Livrables livrables={etape.livrables} lumiere="warm" />
+        <Livrables livrables={etape.livrables} lumiere="atelier" />
         <ButtonTech asChild variant={ton.bouton} size="lg" className="mt-7 w-full">
           <Link href={etape.href}>{etape.hrefLabel}</Link>
         </ButtonTech>
@@ -186,10 +186,10 @@ function ActeFabrication({ etape }: { etape: EtapeGeste }) {
 
 /* Acte 03 — la matière conclut : photo plein cadre, geste posé dessus. */
 function ActeFinition({ etape }: { etape: EtapeGeste }) {
-  const ton = tonDe("warm");
+  const ton = tonDe("atelier");
 
   return (
-    <div data-acte-geste={etape.id} data-ratio="100-photo-superposee" data-motion="matiere" data-lumiere="warm" className="relative overflow-hidden">
+    <div data-acte-geste={etape.id} data-ratio="100-photo-superposee" data-motion="matiere" data-lumiere="atelier" className="relative overflow-hidden">
       <Image src={etape.imageUrl} alt={etape.imageAlt} fill sizes="100vw" className="object-cover" />
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-fond via-fond/55 to-fond/15" />
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-fond/80 via-transparent to-fond/40" />
@@ -207,7 +207,7 @@ function ActeFinition({ etape }: { etape: EtapeGeste }) {
           variants={fadeUpItem}
           className="border-line bg-fond/25 mt-10 w-full max-w-2xl border p-6 backdrop-blur-sm md:p-8"
         >
-          <Livrables livrables={etape.livrables} lumiere="warm" />
+          <Livrables livrables={etape.livrables} lumiere="atelier" />
           <ButtonTech asChild variant={ton.bouton} size="lg" className="mt-8">
             <Link href={etape.href}>{etape.hrefLabel}</Link>
           </ButtonTech>

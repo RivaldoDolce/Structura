@@ -33,7 +33,7 @@ export function StatCounter({
 }: StatCounterProps) {
   const [visible, setVisible] = React.useState(false);
   const compte = useCounter({ end: visible ? value : 0, duration: 1200, delay: 100, decimals });
-  const ton = tonDe(tone === "clair" ? "ivoire" : "sombre");
+  const ton = tonDe(tone === "clair" ? "papier" : "sombre");
 
   const formate = compte.toLocaleString("fr-FR", {
     minimumFractionDigits: decimals,

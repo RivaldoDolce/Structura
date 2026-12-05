@@ -44,7 +44,7 @@ export function WatermarkPreview({
   // Sur papier, le filigrane s'encre en bleu de donnée : le cyan disparaîtrait
   // et le `steel-deep` historique n'y tient pas le contraste.
   const clair = tone === "clair";
-  const encreFiligrane = clair ? colors.steelEncre : colors.blueprint;
+  const encreFiligrane = clair ? colors.signalEncre : colors.signal;
 
   return (
     <div
@@ -84,7 +84,7 @@ export function WatermarkPreview({
                 key={`filigrane-${ligne}`}
                 className={cn(
                   "tracking-annotation font-mono text-2xl font-bold whitespace-nowrap uppercase",
-                  clair ? "text-steel-encre/30" : "text-blueprint/40"
+                  clair ? "text-signal-encre/30" : "text-signal/40"
                 )}
               >
                 {watermarkText}

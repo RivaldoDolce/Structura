@@ -51,7 +51,7 @@ export function SceneNoteCalcul({
   hrefLabel,
   className,
 }: SceneNoteCalculProps) {
-  const ton = tonDe("pale");
+  const ton = tonDe("beton");
 
   return (
     <section
@@ -59,12 +59,12 @@ export function SceneNoteCalcul({
       aria-label={titre}
       data-composition="scene-calcul"
       data-scene="note-calcul"
-      data-lumiere="pale"
+      data-lumiere="beton"
       data-ratio="60-40-chevauchement"
-      className={cn("st-pale relative overflow-hidden py-24 md:py-32", className)}
+      className={cn("st-beton relative overflow-hidden py-24 md:py-32", className)}
     >
       <div data-blueprint-grid aria-hidden="true">
-        <BlueprintGrid density="major" fade="both" teinte="pale" className="absolute inset-0 opacity-50" />
+        <BlueprintGrid density="major" fade="both" teinte="beton" className="absolute inset-0 opacity-50" />
       </div>
 
       <motion.div

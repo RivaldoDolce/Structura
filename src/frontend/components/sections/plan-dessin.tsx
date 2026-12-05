@@ -6,7 +6,7 @@ export interface PlanDessinProps {
 
 const TRAIT = "var(--color-ink)";
 const TRAIT_SECONDAIRE = "var(--color-ink-soft)";
-const TRAIT_TECHNIQUE = "var(--color-blueprint)";
+const TRAIT_TECHNIQUE = "var(--color-signal)";
 
 /**
  * Villa isométrique dessinée en traits (projection 30°, unité 40 px).

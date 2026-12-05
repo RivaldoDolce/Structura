@@ -10,7 +10,7 @@ import { tonDe, estClaire, type Lumiere } from "@/frontend/lib/lumieres";
 import { Kicker } from "../signature/kicker";
 
 /** Surface contextuelle du bandeau : chaque métier a sa matière. */
-export type SurfaceBandeau = "fond" | "deep" | "warm" | "blueprint" | "ivoire" | "pale";
+export type SurfaceBandeau = "fond" | "deep" | "atelier" | "planche" | "papier" | "beton";
 
 export interface BandeauAlterneItem {
   id: string;
@@ -25,7 +25,7 @@ export interface BandeauAlterneItem {
 }
 
 /** Lumières admises pour le cadre de la section (titre, accroche). */
-export type LumiereBandeau = Extract<Lumiere, "sombre" | "ivoire">;
+export type LumiereBandeau = Extract<Lumiere, "sombre" | "papier">;
 
 export interface BandeauAlterneProps {
   items: BandeauAlterneItem[];
@@ -33,7 +33,7 @@ export interface BandeauAlterneProps {
   titre?: string;
   accroche?: string;
   kicker?: { number: string; label: string };
-  /** Lumière du cadre : sombre par défaut, ivoire pour un acte clair. */
+  /** Lumière du cadre : sombre par défaut, papier pour un acte clair. */
   lumiere?: LumiereBandeau;
   className?: string;
 }
@@ -45,23 +45,23 @@ export interface BandeauAlterneProps {
 const LUMIERE_SURFACE: Record<SurfaceBandeau, Lumiere> = {
   fond: "sombre",
   deep: "sombre",
-  warm: "warm",
-  blueprint: "sombre",
-  ivoire: "ivoire",
-  pale: "pale",
+  atelier: "atelier",
+  planche: "sombre",
+  papier: "papier",
+  beton: "beton",
 };
 
 /**
  * Recettes de fond : elles portent aussi la surface de fusion des photos, donc
- * un bandeau sombre inséré dans un acte ivoire garde ses photos accordées.
+ * un bandeau sombre inséré dans un acte papier garde ses photos accordées.
  */
 const CLASSES_SURFACE: Record<SurfaceBandeau, string> = {
   fond: "st-fond",
   deep: "st-deep",
-  warm: "st-warm",
-  blueprint: "st-blueprint",
-  ivoire: tonDe("ivoire").fond,
-  pale: tonDe("pale").fond,
+  atelier: "st-atelier",
+  planche: "st-planche",
+  papier: tonDe("papier").fond,
+  beton: tonDe("beton").fond,
 };
 
 /**
@@ -73,7 +73,7 @@ const CLASSES_SURFACE: Record<SurfaceBandeau, string> = {
  * bandeaux portent seuls le récit.
  *
  * Depuis la V2, la section déclare sa lumière (`lumiere`) et chaque bandeau la
- * sienne (`surface`) : un acte ivoire garde son encre et ses filets sur papier,
+ * sienne (`surface`) : un acte papier garde son encre et ses filets sur blanc,
  * sans qu'aucune page n'ait à réécrire ces classes.
  */
 export function BandeauAlterne({
@@ -185,7 +185,7 @@ export function BandeauAlterne({
                     <Link
                       href={item.href}
                       className={cn(
-                        "st-lien focus-visible:ring-steel inline-flex items-center gap-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+                        "st-lien focus-visible:ring-signal inline-flex items-center gap-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
                         ton.lien
                       )}
                     >

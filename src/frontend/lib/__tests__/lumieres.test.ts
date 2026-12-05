@@ -8,11 +8,11 @@ import { LUMIERES, alternanceRespectee, estClaire, tonDe } from "../lumieres";
  */
 describe("lumieres", () => {
   it("déclare les quatre lumières du récit, dans l'ordre du jour au chaud", () => {
-    expect(LUMIERES).toEqual(["sombre", "ivoire", "pale", "warm"]);
+    expect(LUMIERES).toEqual(["sombre", "papier", "beton", "atelier"]);
   });
 
   it("classe ivoire et pâle comme lumières claires, jamais les deux autres", () => {
-    expect(LUMIERES.filter(estClaire)).toEqual(["ivoire", "pale"]);
+    expect(LUMIERES.filter(estClaire)).toEqual(["papier", "beton"]);
   });
 
   it("donne à chaque lumière un ton complet et cohérent", () => {
@@ -43,15 +43,15 @@ describe("lumieres", () => {
   });
 
   it("réserve les tons clairs aux textes encre et les tons sombres à ink", () => {
-    expect(tonDe("ivoire").titre).toContain("text-encre");
-    expect(tonDe("pale").titre).toContain("text-encre");
+    expect(tonDe("papier").titre).toContain("text-encre");
+    expect(tonDe("beton").titre).toContain("text-encre");
     expect(tonDe("sombre").titre).toContain("text-ink");
-    expect(tonDe("warm").titre).toContain("text-ink");
+    expect(tonDe("atelier").titre).toContain("text-ink");
   });
 
   it("refuse deux lumières identiques côte à côte, accepte une alternance", () => {
-    expect(alternanceRespectee(["sombre", "ivoire", "warm"])).toBe(true);
-    expect(alternanceRespectee(["sombre", "ivoire", "ivoire"])).toBe(false);
+    expect(alternanceRespectee(["sombre", "papier", "atelier"])).toBe(true);
+    expect(alternanceRespectee(["sombre", "papier", "papier"])).toBe(false);
     expect(alternanceRespectee([])).toBe(true);
     expect(alternanceRespectee(["sombre"])).toBe(true);
   });

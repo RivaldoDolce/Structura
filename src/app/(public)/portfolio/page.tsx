@@ -26,7 +26,7 @@ export default async function PagePortfolio() {
         <FilAriane items={[{ label: "Portfolio" }]} />
       </div>
       <div className="pb-24">
-        <Portfolio projects={projets} lumiere="ivoire" className="pt-10 md:pt-14" />
+        <Portfolio projects={projets} lumiere="papier" className="pt-10 md:pt-14" />
       </div>
     </>
   );

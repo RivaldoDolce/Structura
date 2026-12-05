@@ -4,6 +4,7 @@ import Link from "next/link";
 import * as React from "react";
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { VerrouMarque } from "@/frontend/components/brand";
 import { cn } from "@/frontend/lib/cn";
 import { useReducedMotion } from "@/frontend/hooks/use-reduced-motion";
 import { durations, easings } from "@/frontend/lib/tokens";
@@ -81,13 +82,14 @@ export function MobileNav({ isOpen, onClose, navLinks }: MobileNavProps) {
             onClick={(evenement) => evenement.stopPropagation()}
             className="flex h-full flex-col"
           >
-            <div className="flex h-16 items-center justify-between px-4">
+            <div className="flex h-[var(--hauteur-en-tete)] items-center justify-between px-4">
               <Link
                 href="/"
                 onClick={onClose}
-                className="font-display text-ink text-xl font-bold tracking-tight"
+                aria-label="STRUCTURA — Accueil"
+                className="rounded-control focus-visible:ring-signal focus-visible:ring-2 focus-visible:outline-none"
               >
-                STRUCTURA
+                <VerrouMarque format="nom" />
               </Link>
               <button
                 ref={boutonFermerRef}
@@ -95,9 +97,9 @@ export function MobileNav({ isOpen, onClose, navLinks }: MobileNavProps) {
                 onClick={onClose}
                 aria-label="Fermer le menu"
                 className={cn(
-                  "rounded-control flex h-11 w-11 items-center justify-center",
+                  "rounded-control flex h-12 w-12 items-center justify-center",
                   "text-ink hover:bg-elevated transition-colors",
-                  "focus-visible:ring-steel focus-visible:ring-2 focus-visible:outline-none"
+                  "focus-visible:ring-signal focus-visible:ring-2 focus-visible:outline-none"
                 )}
               >
                 <X aria-hidden="true" className="h-6 w-6" />
@@ -151,7 +153,7 @@ export function MobileNav({ isOpen, onClose, navLinks }: MobileNavProps) {
                     <Link
                       href={lien.href}
                       onClick={onClose}
-                      className="font-display text-ink hover:text-blueprint block text-3xl font-semibold transition-colors"
+                      className="font-display text-ink hover:text-signal block text-h2 font-semibold transition-colors"
                     >
                       {lien.label}
                     </Link>

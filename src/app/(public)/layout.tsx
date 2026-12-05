@@ -17,7 +17,10 @@ export default async function PublicLayout({ children }: { children: React.React
     <LenisProvider>
       <div className="flex min-h-screen flex-col">
         <SiteHeader />
-        <main className="flex-1 pt-16 md:pt-20">{children}</main>
+        {/* Le rempart suit la hauteur de la barre compactée : à la première
+            seconde, l'en-tête est transparent et le hero passe derrière. Les
+            pages sans bandeau d'ouverture ajoutent leur propre respiration. */}
+        <main className="flex-1 pt-[var(--hauteur-en-tete)]">{children}</main>
         <SiteFooter sections={sections} />
         <WhatsAppFab
           phoneNumber={whatsapp}

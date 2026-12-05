@@ -169,7 +169,7 @@ export default async function PageAccueil() {
         chiffres={CHIFFRES}
         titre="Une expertise qui se mesure"
         accroche="Nos chiffres viennent du terrain, pas d'une plaquette."
-        lumiere="pale"
+        lumiere="beton"
       />
 
       {/* 3 — Quatre métiers, quatre scènes : ivoire, warm, pâle, sombre */}
@@ -249,7 +249,7 @@ export default async function PageAccueil() {
         titre="Le chantier, étape par étape"
         accroche="Fouilles, ferraillage, coulage, charpente, finitions : chaque phase est datée, photographiée et signée."
         legende="SUIVI CLIENT — YAOUNDÉ, 2025"
-        lumiere="pale"
+        lumiere="beton"
         media={
           <BeforeAfter
             beforeImage={COMPARATEUR_MOKOLO.avant.src}

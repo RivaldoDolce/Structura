@@ -43,7 +43,7 @@ const metiers: BandeauAlterneItem[] = [
     imageAlt: "Plateau en padouk",
     deliverables: ["Conception 3D", "Pose"],
     href: "/ebenisterie",
-    surface: "warm",
+    surface: "atelier",
   },
 ];
 
@@ -76,32 +76,32 @@ describe("BandeauAlterne", () => {
     const bandeaux = container.querySelectorAll("[data-sens][data-surface]");
 
     expect(bandeaux[0]).toHaveAttribute("data-surface", "fond");
-    expect(bandeaux[1]).toHaveAttribute("data-surface", "warm");
-    expect(bandeaux[1]).toHaveClass("st-warm");
+    expect(bandeaux[1]).toHaveAttribute("data-surface", "atelier");
+    expect(bandeaux[1]).toHaveClass("st-atelier");
   });
 
   it("éclaire toute la section quand la page demande ivoire", () => {
     const { container } = render(
       <BandeauAlterne
         items={[
-          { ...metiers[0], surface: "ivoire" },
-          { ...metiers[1], surface: "pale" },
+          { ...metiers[0], surface: "papier" },
+          { ...metiers[1], surface: "beton" },
         ]}
         titre="La méthode, étape par étape"
         accroche="Quatre étapes, quatre livrables."
         kicker={{ number: "02", label: "MÉTHODE" }}
-        lumiere="ivoire"
+        lumiere="papier"
       />,
     );
 
     const section = container.firstElementChild;
     const bandeaux = container.querySelectorAll("[data-sens][data-surface]");
 
-    expect(section).toHaveClass("st-ivoire", "st-lisiere");
-    expect(section).toHaveAttribute("data-lumiere", "ivoire");
-    expect(bandeaux[0]).toHaveClass("st-ivoire");
-    expect(bandeaux[0]).toHaveAttribute("data-lumiere", "ivoire");
-    expect(bandeaux[1]).toHaveClass("st-pale");
+    expect(section).toHaveClass("st-papier", "st-lisiere");
+    expect(section).toHaveAttribute("data-lumiere", "papier");
+    expect(bandeaux[0]).toHaveClass("st-papier");
+    expect(bandeaux[0]).toHaveAttribute("data-lumiere", "papier");
+    expect(bandeaux[1]).toHaveClass("st-beton");
     expect(screen.getByText("Ingénierie structure")).toHaveClass("text-encre");
     // La coche de livrable passe au vert profond : le vert vif du thème ne
     // tient pas le contraste sur papier.

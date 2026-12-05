@@ -1,7 +1,9 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
+import { VerrouMarque } from "@/frontend/components/brand";
 import { cn } from "@/frontend/lib/cn";
 import type { SectionPublique } from "@/lib/data/types-publics";
+import { CONTACT, MARQUE_ACTIVITES, MARQUE_BASELINE } from "@/shared/constants/site";
 
 export interface SiteFooterProps {
   telephone?: string;
@@ -81,9 +83,18 @@ function colonnesPied(sections?: readonly SectionPublique[]): ColonnePied[] {
   );
 }
 
+/**
+ * Pied de page institutionnel (charte, page 9) : la planche de marque complète
+ * — nom, baseline, ligne d'activités — à sa taille « grand format », les
+ * coordonnées en cartouche mono, la navigation en colonnes, et la ligne légale
+ * au dernier rang.
+ *
+ * Les mentions d'immatriculation (forme juridique, RCCM, NIU) ne sont pas
+ * inventées ici : la charte les marque « à compléter après l'immatriculation ».
+ */
 export function SiteFooter({
-  telephone = "+237690000000",
-  email = "contact@structura-cm.com",
+  telephone = CONTACT.telephone,
+  email = CONTACT.email,
   className,
   sections,
 }: SiteFooterProps) {
@@ -100,65 +111,72 @@ export function SiteFooter({
       className={cn("border-line bg-surface border-t", className)}
     >
       <div className="max-w-content mx-auto px-4 py-16 md:px-6 md:py-24">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-5">
-          <div className="md:col-span-1">
-            <Link href="/" className="font-display text-ink text-2xl font-bold tracking-tight">
-              STRUCTURA
-            </Link>
-            <p className="text-ink-soft mt-4 text-sm">
-              L&apos;ingénierie qui construit en confiance.
-            </p>
+        <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
+          {/* Planche de marque : le bloc complet, jamais une reprise en texte. */}
+          <div className="md:col-span-5">
+            <VerrouMarque
+              format="bloc"
+              dimensionnement="fluide"
+              legende={`STRUCTURA — ${MARQUE_BASELINE} — ${MARQUE_ACTIVITES}`}
+            />
 
-            <div className="text-ink-soft mt-6 space-y-3 text-sm">
-              <p className="flex items-start gap-2">
-                <MapPin aria-hidden="true" className="text-blueprint mt-0.5 h-4 w-4 shrink-0" />
+            <div className="text-ink-soft mt-8 space-y-3 text-sm">
+              <p className="flex items-start gap-3">
+                <MapPin aria-hidden="true" className="text-signal mt-0.5 h-4 w-4 shrink-0" />
                 <span>
-                  Yaoundé
+                  {CONTACT.ville}
                   <br />
-                  Cameroun
+                  {CONTACT.pays}
                 </span>
               </p>
               <a
                 href={`tel:${telephone}`}
-                className="hover:text-ink flex items-center gap-2 transition-colors"
+                className="hover:text-ink flex items-center gap-3 transition-colors"
               >
-                <Phone aria-hidden="true" className="text-blueprint h-4 w-4" />
+                <Phone aria-hidden="true" className="text-signal h-4 w-4" />
                 <span>{telephoneAffiche}</span>
               </a>
               <a
                 href={`mailto:${email}`}
-                className="hover:text-ink flex items-center gap-2 transition-colors"
+                className="hover:text-ink flex items-center gap-3 transition-colors"
               >
-                <Mail aria-hidden="true" className="text-blueprint h-4 w-4" />
+                <Mail aria-hidden="true" className="text-signal h-4 w-4" />
                 <span>{email}</span>
               </a>
             </div>
           </div>
 
-          {colonnes.map((colonne) => (
-            <nav key={colonne.titre} aria-label={`Pied de page — ${colonne.titre}`}>
-              <h3 className="text-mono-xs text-ink-mute font-mono uppercase">{colonne.titre}</h3>
-              <ul className="mt-4 space-y-3">
-                {colonne.liens.map((lien) => (
-                  <li key={`${lien.href}-${lien.label}`}>
-                    <Link
-                      href={lien.href}
-                      className="text-ink-soft hover:text-ink text-sm transition-colors"
-                    >
-                      {lien.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ))}
+          <nav
+            aria-label="Navigation du pied de page"
+            className="grid grid-cols-2 gap-8 md:col-span-7 md:grid-cols-4 md:gap-6"
+          >
+            {colonnes.map((colonne) => (
+              <div key={colonne.titre}>
+                <h3 className="text-mono-xs text-ink-mute font-mono uppercase">{colonne.titre}</h3>
+                <ul className="mt-4 space-y-3">
+                  {colonne.liens.map((lien) => (
+                    <li key={`${lien.href}-${lien.label}`}>
+                      <Link
+                        href={lien.href}
+                        className="st-lien text-ink-soft hover:text-ink text-sm transition-colors"
+                      >
+                        {lien.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
         </div>
 
         <div className="border-line mt-16 border-t pt-8">
-          <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
-            <p className="text-ink-mute text-sm">© {annee} STRUCTURA. Tous droits réservés.</p>
+          <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+            <p className="text-ink-mute text-sm">
+              © {annee} STRUCTURA. Tous droits réservés.
+            </p>
             <p className="text-mono-xs text-ink-mute font-mono uppercase">
-              Fait avec rigueur à Yaoundé
+              {MARQUE_ACTIVITES}
             </p>
           </div>
         </div>

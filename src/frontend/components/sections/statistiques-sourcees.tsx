@@ -18,7 +18,7 @@ export interface StatistiqueSourcee {
 }
 
 /** Lumières admises pour la preuve chiffrée : profonde ou ivoire second. */
-export type LumiereStatistiques = Extract<Lumiere, "sombre" | "pale">;
+export type LumiereStatistiques = Extract<Lumiere, "sombre" | "beton">;
 
 export interface StatistiquesSourceesProps {
   chiffres: StatistiqueSourcee[];
@@ -54,7 +54,7 @@ export function StatistiquesSourcees({
       role="region"
       aria-label="Chiffres clés"
       data-composition="C4"
-      data-surface={clair ? "pale" : "deep"}
+      data-surface={clair ? "beton" : "deep"}
       data-lumiere={lumiere}
       className={cn(
         "relative overflow-hidden py-24 md:py-32",

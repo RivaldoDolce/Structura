@@ -37,7 +37,7 @@ export function PriceTag({
         <Link
           href={href}
           className={cn(
-            "group rounded-control border-line-strong text-small hover:border-blueprint hover:text-blueprint focus-visible:ring-blueprint focus-visible:ring-offset-fond inline-flex h-11 w-fit items-center gap-2 border px-5 font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+            "group rounded-control border-line-strong text-small hover:border-signal hover:text-signal focus-visible:ring-signal focus-visible:ring-offset-fond inline-flex h-12 w-fit items-center gap-2 border px-6 font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
             texte
           )}
         >

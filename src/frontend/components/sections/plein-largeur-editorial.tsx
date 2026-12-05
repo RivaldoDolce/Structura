@@ -12,8 +12,8 @@ export interface LigneFiche {
   valeur: string;
 }
 
-/** Lumières admises : sombre (fond), warm (matière) ou pâle (éditorial). */
-export type LumiereEditorial = Extract<Lumiere, "sombre" | "warm" | "pale">;
+/** Lumières admises : sombre (bleu nuit), atelier (matière) ou béton (démonstration). */
+export type LumiereEditorial = Extract<Lumiere, "sombre" | "atelier" | "beton">;
 
 interface CommunsEditorial {
   kicker: { number: string; label: string };
@@ -23,7 +23,7 @@ interface CommunsEditorial {
   legende: string;
   /** Fiche technique optionnelle, en couples terme/valeur. */
   fiche?: LigneFiche[];
-  /** Lumière de la bande : sombre par défaut, chaude ou pâle selon l'acte. */
+  /** Lumière de la bande : sombre par défaut, atelier ou béton selon l'acte. */
   lumiere?: LumiereEditorial;
   className?: string;
 }
@@ -40,8 +40,8 @@ export type PleinLargeurEditorialProps = CommunsEditorial &
 /** Surface déclarée, pour la règle d'alternance lue sur le rendu. */
 const SURFACES: Record<LumiereEditorial, string> = {
   sombre: "fond",
-  warm: "warm",
-  pale: "pale",
+  atelier: "atelier",
+  beton: "beton",
 };
 
 /**
@@ -50,8 +50,8 @@ const SURFACES: Record<LumiereEditorial, string> = {
  * Bande immersive `21/9` révélée en `scaleReveal`, légende technique en mono
  * sous la photo (c'est une annotation de plan, pas une phrase) et fiche
  * technique optionnelle. Sert aux pièces signature (lit bubinga) et aux
- * chantiers marquants ; la lumière suit l'acte — chaude pour la matière,
- * pâle pour la démonstration.
+ * chantiers marquants ; la lumière suit l'acte — atelier pour la matière,
+ * béton pour la démonstration.
  */
 export function PleinLargeurEditorial(props: PleinLargeurEditorialProps) {
   const { kicker, titre, accroche, legende, fiche, lumiere = "sombre", className } = props;

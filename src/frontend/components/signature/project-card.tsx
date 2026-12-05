@@ -51,8 +51,8 @@ export function ProjectCard({
       whileHover={{ scale: 1.01 }}
       transition={{ duration: 0.4, ease: easings.outExpo }}
       className={cn(
-        "group rounded-card bg-surface relative overflow-hidden",
-        "transition-transform duration-reveal ease-out-expo hover:-translate-y-2 hover:shadow-glow",
+        "group st-card rounded-card relative overflow-hidden",
+        "transition-[transform,border-color] duration-reveal ease-out-expo hover:-translate-y-2 hover:border-signal",
         className
       )}
     >
@@ -79,7 +79,7 @@ export function ProjectCard({
             {donnees.map((entree) => (
               <div key={entree.terme}>
                 <dt className="text-ink-mute">{entree.terme}</dt>
-                <dd className="text-blueprint mt-1">{entree.valeur}</dd>
+                <dd className="text-signal mt-1">{entree.valeur}</dd>
               </div>
             ))}
           </dl>
@@ -91,7 +91,7 @@ export function ProjectCard({
               {donnees.map((entree) => (
                 <div key={entree.terme}>
                   <dt className="text-ink-mute">{entree.terme}</dt>
-                  <dd className="text-blueprint mt-1">{entree.valeur}</dd>
+                  <dd className="text-signal mt-1">{entree.valeur}</dd>
                 </div>
               ))}
             </dl>
@@ -106,7 +106,7 @@ export function ProjectCard({
   return (
     <Link
       href={href}
-      className="focus-visible:ring-steel block focus-visible:ring-2 focus-visible:outline-none"
+      className="focus-visible:ring-signal block focus-visible:ring-2 focus-visible:outline-none"
     >
       {contenu}
     </Link>

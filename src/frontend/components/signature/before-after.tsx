@@ -178,7 +178,7 @@ export function BeforeAfter({
         <div
           aria-hidden="true"
           style={{ left: `${position}%` }}
-          className="bg-steel pointer-events-none absolute top-0 h-full w-0.5"
+          className="bg-accent pointer-events-none absolute top-0 h-full w-0.5"
         />
 
         <div
@@ -196,7 +196,7 @@ export function BeforeAfter({
           aria-orientation="horizontal"
           onKeyDown={toucheClavier}
           style={{ left: `${position}%` }}
-          className="border-steel bg-surface focus-visible:ring-blueprint absolute top-1/2 z-10 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full border-2 shadow-lg transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:cursor-grabbing"
+          className="border-signal bg-surface focus-visible:ring-signal absolute top-1/2 z-10 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-vif border-2 transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:cursor-grabbing"
         >
           <svg
             width="20"

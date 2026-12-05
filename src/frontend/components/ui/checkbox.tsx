@@ -9,11 +9,11 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
   return (
     <CheckboxPrimitive.Root
       className={cn(
-        "peer border-line-strong bg-surface h-5 w-5 shrink-0 rounded-[4px] border",
+        "peer border-line-strong bg-surface rounded-control h-5 w-5 shrink-0 border",
         // Zone cliquable portée à 44 px minimum sans agrandir le visuel.
         "after:absolute after:-inset-x-3 after:-inset-y-2.5",
-        "focus-visible:ring-blueprint focus-visible:ring-offset-fond transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
-        "data-[state=checked]:border-blueprint data-[state=checked]:bg-blueprint data-[state=checked]:text-fond",
+        "focus-visible:ring-signal focus-visible:ring-offset-fond transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+        "data-[state=checked]:border-accent data-[state=checked]:bg-accent data-[state=checked]:text-accent-encre",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}

@@ -28,7 +28,7 @@ export default function PageErreur({
         La page n&apos;a pas pu s&apos;afficher. Réessayez, ou revenez à l&apos;accueil.
       </p>
       <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-        <ButtonTech type="button" variant="primary" size="lg" onClick={reset}>
+        <ButtonTech type="button" variant="conversion" size="lg" onClick={reset}>
           Réessayer
         </ButtonTech>
         <ButtonTech asChild variant="ghost" size="lg">

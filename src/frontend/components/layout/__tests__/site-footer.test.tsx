@@ -17,13 +17,17 @@ vi.mock("next/link", () => ({
 }));
 
 describe("SiteFooter", () => {
-  it("expose la marque, sa baseline et les contacts", () => {
+  it("expose la planche de marque, sa baseline et les contacts", () => {
     render(<SiteFooter />);
 
     expect(
       screen.getByRole("contentinfo", { name: /pied de page structura/i })
     ).toBeInTheDocument();
-    expect(screen.getByText(/l'ingénierie qui construit en confiance/i)).toBeInTheDocument();
+    // Le verrou est le bloc complet du kit : baseline et ligne d'activités sont
+    // portées par son texte alternatif, jamais recopiées en doublon.
+    expect(
+      screen.getByRole("img", { name: /penser juste\. bâtir solide\./i })
+    ).toHaveAttribute("src", "/brand/bloc.svg");
     expect(screen.getByText(/cameroun/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /690 000 000/ })).toHaveAttribute(
       "href",
@@ -47,7 +51,7 @@ describe("SiteFooter", () => {
     const annee = new Date().getFullYear();
 
     expect(screen.getByText(new RegExp(`© ${annee} STRUCTURA`))).toBeInTheDocument();
-    expect(container.querySelector(".grid")).toHaveClass("grid-cols-1", "md:grid-cols-5");
+    expect(container.querySelector(".grid")).toHaveClass("grid-cols-1", "md:grid-cols-12");
   });
 
   it("construit la colonne Services depuis les sections publiées", () => {

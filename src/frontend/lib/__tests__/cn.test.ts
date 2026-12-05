@@ -28,14 +28,14 @@ describe("cn", () => {
   });
 
   it("conserve une taille du thème et une couleur arbitraire sur variable CSS", () => {
-    expect(cn("text-mono-xs", "text-[var(--color-blueprint)]")).toBe(
-      "text-mono-xs text-[var(--color-blueprint)]"
+    expect(cn("text-mono-xs", "text-[var(--color-signal)]")).toBe(
+      "text-mono-xs text-[var(--color-signal)]"
     );
   });
 
   it("remplace un rayon puis une ombre du thème", () => {
     expect(cn("rounded-control", "rounded-card")).toBe("rounded-card");
-    expect(cn("shadow-card", "shadow-none")).toBe("shadow-none");
+    expect(cn("shadow-couche", "shadow-none")).toBe("shadow-none");
   });
 
   it("remplace une courbe d'animation du thème", () => {
@@ -66,8 +66,8 @@ describe("cn", () => {
     const taillesFusionnees = textSizes.map((taille) => cn(`text-${taille}`, "text-h3"));
     expect(taillesFusionnees.every((fusion) => fusion === "text-h3")).toBe(true);
 
-    const rayonsFusionnes = radiusNames.map((rayon) => cn(`rounded-${rayon}`, "rounded-pill"));
-    expect(rayonsFusionnes.every((fusion) => fusion === "rounded-pill")).toBe(true);
+    const rayonsFusionnes = radiusNames.map((rayon) => cn(`rounded-${rayon}`, "rounded-vif"));
+    expect(rayonsFusionnes.every((fusion) => fusion === "rounded-vif")).toBe(true);
 
     const ombresFusionnees = shadowNames.map((ombre) => cn(`shadow-${ombre}`, "shadow-none"));
     expect(ombresFusionnees.every((fusion) => fusion === "shadow-none")).toBe(true);

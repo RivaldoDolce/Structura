@@ -7,9 +7,9 @@ function Input({ className, type = "text", ...props }: React.ComponentProps<"inp
     <input
       type={type}
       className={cn(
-        "rounded-control border-line bg-surface text-small text-ink h-11 w-full border px-3",
+        "rounded-control border-line bg-surface text-small text-ink h-12 w-full border px-3",
         "placeholder:text-ink-mute",
-        "focus-visible:border-line-strong focus-visible:ring-blueprint transition-colors focus-visible:ring-2 focus-visible:outline-none",
+        "focus-visible:border-line-strong focus-visible:ring-signal transition-colors focus-visible:ring-2 focus-visible:outline-none",
         "aria-invalid:border-danger",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className

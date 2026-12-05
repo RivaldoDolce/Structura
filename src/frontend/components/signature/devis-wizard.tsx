@@ -177,7 +177,7 @@ export function DevisWizard({ onSubmit, className }: DevisWizardProps) {
         <div className="rounded-card border-ok bg-surface border p-8">
           <div
             aria-hidden="true"
-            className="bg-ok/20 mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full"
+            className="bg-ok/20 rounded-vif mx-auto mb-6 flex h-16 w-16 items-center justify-center"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-ok h-8 w-8">
               <path
@@ -191,7 +191,7 @@ export function DevisWizard({ onSubmit, className }: DevisWizardProps) {
           <h2 className="font-display text-ink text-2xl font-bold">Devis envoyé avec succès !</h2>
           <p className="text-ink-soft mt-4">
             Votre référence :{" "}
-            <span className="text-blueprint font-mono font-semibold">{reference}</span>
+            <span className="text-signal font-mono font-semibold">{reference}</span>
           </p>
           <p className="text-ink-soft mt-4">
             Nous vous répondrons <strong>sous 24 h ouvrées</strong> par WhatsApp ou téléphone.
@@ -212,7 +212,7 @@ export function DevisWizard({ onSubmit, className }: DevisWizardProps) {
           <span className="text-mono-xs text-ink-mute font-mono uppercase">
             Étape {etape + 1} sur 3
           </span>
-          <span className="text-blueprint font-mono text-xs uppercase">{nomEtape}</span>
+          <span className="text-signal font-mono text-xs uppercase">{nomEtape}</span>
         </div>
         <div
           role="progressbar"
@@ -220,12 +220,12 @@ export function DevisWizard({ onSubmit, className }: DevisWizardProps) {
           aria-valuenow={Math.round(((etape + 1) / 3) * 100)}
           aria-valuemin={0}
           aria-valuemax={100}
-          className="bg-elevated h-2 w-full overflow-hidden rounded-full"
+          className="bg-elevated h-2 w-full overflow-hidden"
         >
           <div
             aria-hidden="true"
             style={{ width: `${((etape + 1) / 3) * 100}%` }}
-            className="bg-blueprint h-full transition-[width] duration-standard ease-out-expo"
+            className="bg-accent h-full transition-[width] duration-standard ease-out-expo"
           />
         </div>
       </div>
@@ -277,13 +277,13 @@ export function DevisWizard({ onSubmit, className }: DevisWizardProps) {
                     data-selected={selectionne}
                     onClick={() => setValue("typeProjet", type.id, { shouldValidate: true })}
                     className={cn(
-                      "rounded-card focus-visible:ring-blueprint relative border-2 p-6 text-left transition-[background-color,border-color] duration-micro ease-out-expo focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+                      "rounded-card focus-visible:ring-signal relative border-2 p-6 text-left transition-[background-color,border-color] duration-micro ease-out-expo focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
                       selectionne
-                        ? "border-blueprint bg-blueprint/10"
-                        : "border-line bg-surface hover:border-steel"
+                        ? "border-signal bg-accent/10"
+                        : "border-line bg-surface hover:border-signal"
                     )}
                   >
-                    <Icone aria-hidden="true" className="text-blueprint h-8 w-8" />
+                    <Icone aria-hidden="true" className="text-signal h-8 w-8" />
                     <span className="font-display text-ink mt-3 block text-lg font-semibold">
                       {type.label}
                     </span>
@@ -324,7 +324,7 @@ export function DevisWizard({ onSubmit, className }: DevisWizardProps) {
                 placeholder="Ex : villa duplex de 200 m² à Odza, terrain déjà acquis."
                 {...register("description")}
                 className={cn(
-                  "rounded-control bg-surface text-ink placeholder:text-ink-mute focus-visible:ring-steel w-full border px-4 py-3 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+                  "rounded-control bg-surface text-ink placeholder:text-ink-mute focus-visible:ring-signal w-full border px-4 py-3 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
                   errors.description ? "border-danger" : "border-line-strong"
                 )}
               />
@@ -374,7 +374,7 @@ export function DevisWizard({ onSubmit, className }: DevisWizardProps) {
                 aria-describedby="devis-telephone-aide"
                 {...register("telephone")}
                 className={cn(
-                  "rounded-control bg-surface text-ink placeholder:text-ink-mute focus-visible:ring-steel w-full border px-4 py-3 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+                  "rounded-control bg-surface text-ink placeholder:text-ink-mute focus-visible:ring-signal w-full border px-4 py-3 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
                   errors.telephone ? "border-danger" : "border-line-strong"
                 )}
               />
@@ -400,7 +400,7 @@ export function DevisWizard({ onSubmit, className }: DevisWizardProps) {
                 aria-invalid={Boolean(errors.email)}
                 {...register("email")}
                 className={cn(
-                  "rounded-control bg-surface text-ink placeholder:text-ink-mute focus-visible:ring-steel w-full border px-4 py-3 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+                  "rounded-control bg-surface text-ink placeholder:text-ink-mute focus-visible:ring-signal w-full border px-4 py-3 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
                   errors.email ? "border-danger" : "border-line-strong"
                 )}
               />
@@ -415,7 +415,7 @@ export function DevisWizard({ onSubmit, className }: DevisWizardProps) {
                 id="devis-whatsapp"
                 type="checkbox"
                 {...register("whatsapp")}
-                className="border-line-strong accent-whatsapp mt-1 h-5 w-5 shrink-0 rounded"
+                className="border-line-strong accent-accent mt-1 h-5 w-5 shrink-0 rounded-vif border"
               />
               <div>
                 <label htmlFor="devis-whatsapp" className="text-ink text-sm font-medium">
@@ -434,7 +434,7 @@ export function DevisWizard({ onSubmit, className }: DevisWizardProps) {
             <button
               type="button"
               onClick={retour}
-              className="rounded-control border-line-strong text-ink hover:bg-elevated focus-visible:ring-blueprint inline-flex h-12 items-center border px-8 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+              className="rounded-control border-line-strong text-ink hover:bg-elevated focus-visible:ring-signal inline-flex h-12 items-center border px-8 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               Retour
             </button>
@@ -445,7 +445,7 @@ export function DevisWizard({ onSubmit, className }: DevisWizardProps) {
             <button
               type="button"
               onClick={suivant}
-              className="rounded-control bg-steel hover:bg-steel-deep focus-visible:ring-blueprint inline-flex h-12 items-center px-8 text-sm font-medium text-white transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+              className="rounded-control bg-accent text-accent-encre hover:bg-accent-survol focus-visible:ring-signal inline-flex h-12 items-center px-8 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               Suivant
             </button>
@@ -454,7 +454,7 @@ export function DevisWizard({ onSubmit, className }: DevisWizardProps) {
               type="submit"
               disabled={envoi}
               aria-busy={envoi}
-              className="rounded-control bg-safety text-fond hover:bg-safety-deep focus-visible:ring-blueprint inline-flex h-12 items-center px-8 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
+              className="rounded-control bg-accent text-accent-encre hover:bg-accent-survol focus-visible:ring-signal inline-flex h-12 items-center px-8 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-50"
             >
               {envoi ? "Envoi en cours…" : "Envoyer ma demande"}
             </button>
