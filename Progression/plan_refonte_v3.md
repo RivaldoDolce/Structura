@@ -12,8 +12,8 @@
 1. **Conserver le système existant, sublimer sa mise en scène** : aucun abandon de l'architecture (`globals.css`, `tokens.ts`, `lumieres.ts`, composants `signature`, `sections`).
 2. **Règle de retenue & autorité technique** : identité « Cabinet d'ingénierie contemporain + architecture éditoriale + matière africaine noble ». Ni SaaS bleuâtre, ni cyber/IA, ni fioritures superflues.
 3. **Deux grilles complémentaires** :
-   - *Grille éditoriale contrainte* (titres, paragraphes, CTA, formulaires).
-   - *Grille architecturale respirante* (plans blueprint, cotes, débordements photo, transitions asymétriques).
+   - _Grille éditoriale contrainte_ (titres, paragraphes, CTA, formulaires).
+   - _Grille architecturale respirante_ (plans blueprint, cotes, débordements photo, transitions asymétriques).
 4. **Un seul « vendeur » par scène** : hiérarchie univoque de conversion (cuivre/safety pour l'action principale, cyan pour la rigueur technique, bleu steel pour l'information, WhatsApp comme contact).
 5. **Développement TDD strict** : tests avant implémentation, zéro régression, respect de `prefers-reduced-motion` et AA.
 
@@ -22,6 +22,7 @@
 ## 2. Feuille de Route par Lots
 
 ### LOT 0 — Garde-fous et tests de non-régression
+
 Test livré : `src/frontend/app-tests/regles-v3.test.ts` (audit statique des sources de production).
 
 - [x] Interdiction de `transition-all` — chaque transition nomme ses propriétés.
@@ -42,16 +43,17 @@ perdre la granularité de l'échelle.
 
 **Cibles des remplacements de durées (mapping retenu)**
 
-| Littéral | Token | Raison |
-|---|---|---|
-| `duration-200` | `duration-micro` (150 ms) | survols : la réactivité prime, 50 ms de moins se ressent |
-| `duration-300` | `duration-standard` (300 ms) | barres de progression, panneaux, header |
-| `duration-500` | `duration-reveal` (400 ms) | élévations de carte et zooms photo (geste ample) |
+| Littéral       | Token                        | Raison                                                   |
+| -------------- | ---------------------------- | -------------------------------------------------------- |
+| `duration-200` | `duration-micro` (150 ms)    | survols : la réactivité prime, 50 ms de moins se ressent |
+| `duration-300` | `duration-standard` (300 ms) | barres de progression, panneaux, header                  |
+| `duration-500` | `duration-reveal` (400 ms)   | élévations de carte et zooms photo (geste ample)         |
 
 Fichiers concernés : `button-tech`, `devis-wizard`, `site-header`, `price-tag`,
 `project-card`, `scene-plans`, `atelier-essences`.
 
 ### LOT 1 — Le visage du produit (Header & Hero)
+
 - [x] **Header** :
   - Intégration du monogramme comme sceau institutionnel (asset à canal alpha, détouré par le script).
   - Soulignement actif `.st-lien` unifié (suppression de la définition locale).
@@ -84,13 +86,14 @@ Fichiers concernés : `button-tech`, `devis-wizard`, `site-header`, `price-tag`,
    qu'une annotation, factuelle et située : le chantier d'où vient la photo.
 
 ### LOT 2 — Coutures & Transitions entre Actes
+
 - [x] Évolution de `st-lisiere` pour prendre en compte `--st-voisin` (transition contextuelle selon la nature de l'acte suivant).
 - [x] Coutures claires nettes : `border-top: 1px solid var(--color-line-encre)` sans flou ni ombre sale.
 - [x] Continuité naturelle des séquences sombres.
 
 **Diagnostic appliqué (mesuré sur le rendu, pas supposé)**
 
-1. **Défaut de fond** — `.st-lisiere` fond *toujours* vers `--color-fond`, y compris
+1. **Défaut de fond** — `.st-lisiere` fond _toujours_ vers `--color-fond`, y compris
    entre deux bandes claires jointives. Sur l'accueil (acte 02 `pale` → acte 03
    `ivoire`), sur l'ébénisterie (bandeau ivoire → pièce `pale`) et sur le
    catalogue, cela dessinait une **tache noire en plein milieu du papier** : le
@@ -103,7 +106,7 @@ Fichiers concernés : `button-tech`, `devis-wizard`, `site-header`, `price-tag`,
    - l'acte 03 réutilisait la photo du hero (corrigé : portrait d'ingénieur) ;
    - le fondu de l'acte 08 réutilisait la même photo (corrigé : coulage de dalle) ;
    - le quatrième jalon, sans photo, empruntait celle du premier : le critère de
-     sélection est désormais la *présence d'un cliché*, pas le rang ;
+     sélection est désormais la _présence d'un cliché_, pas le rang ;
    - le catalogue de plans illustrait des **plans à vendre** par les photos des
      immeubles déjà vendus — la même preuve servait trois fois sur la même page.
      Remplacées par le tracé `IllustrationPlan`, qui rend le modèle lui-même.
@@ -119,8 +122,9 @@ Fichiers concernés : `button-tech`, `devis-wizard`, `site-header`, `price-tag`,
   étage de plus, qui le rendait indiscernable d'une villa.
 
 ### LOT 3 — Composition asymétrique & Scénarisation des Pages Métier
+
 - [x] **Ingénierie** (priorité absolue) — quatre scènes différenciées au lieu de quatre
-  `BandeauAlterne` 50/50 :
+      `BandeauAlterne` 50/50 :
   - 01 `SceneEtudePrealable` (ivoire, 40/60, tableau de preuves terme/valeur).
   - 02 `SceneNoteCalcul` (pâle, média dominant, panneau de cotes en chevauchement).
   - 03 `SceneFerraillage` (sombre, plan technique `PlanFerraillage` pleine largeur).
@@ -134,6 +138,7 @@ Fichiers concernés : `button-tech`, `devis-wizard`, `site-header`, `price-tag`,
 - [ ] Autres pages métier (Ébénisterie, Plans, Immobilier) : déclinaison de la logique scénique.
 
 ### LOT 4 — Motion narratif & Micro-interactions
+
 - [ ] Révélations éditoriales par masques discrets.
 - [ ] Transition fluide du wizard devis (slide 200–300 ms sans re-render sec).
   - Test : `src/frontend/components/signature/__tests__/devis-wizard-transition.test.tsx` — les trois étapes partagent un conteneur `data-transition-devis` avec `data-etape` + `data-direction` (avant/arrière), slide `translateX` + fondu sans démontage du formulaire (saisie préservée), coupé en mouvement réduit.
@@ -143,11 +148,13 @@ Fichiers concernés : `button-tech`, `devis-wizard`, `site-header`, `price-tag`,
   - Test : `src/frontend/components/signature/__tests__/cta-magnetique.test.tsx` — `CtaMagnetique` (nouveau, `hidden lg:block`, `pointer:fine` uniquement) : attraction ≤ 8 px vers le curseur en `transform` pur, retour spring, zéro effet au clavier/tactile/mouvement réduit, CTA enfant intact (href + nom accessible).
 
 ### LOT 5 — Matière, Finition & Footer
+
 - [ ] Placeholders images : matière / skeleton ton-sur-ton (zéro rectangle noir).
 - [ ] Footer institutionnel de prestige (grille architecturale, coordonnées dynamiques, mentions).
 - [ ] Cohérence `color-scheme` et focus-visible adapté à la clarté du fond hôte.
 
 ### LOT 6 — Progressive Enhancement
+
 - [ ] Support des `View Transitions` (catalogue plan → fiche plan).
 
 ---

@@ -91,7 +91,7 @@ describe("BandeauAlterne", () => {
         accroche="Quatre étapes, quatre livrables."
         kicker={{ number: "02", label: "MÉTHODE" }}
         lumiere="papier"
-      />,
+      />
     );
 
     const section = container.firstElementChild;

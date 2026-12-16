@@ -81,7 +81,9 @@ export function MosaiqueAsymetrique({
               <Kicker number={kicker.number} label={kicker.label} tone="clair" className="mb-4" />
             ) : null}
             <h2 className={cn("font-display text-h2 font-bold", ton.titre)}>{titre}</h2>
-            {accroche ? <p className={cn("text-body mt-4 max-w-2xl", ton.texte)}>{accroche}</p> : null}
+            {accroche ? (
+              <p className={cn("text-body mt-4 max-w-2xl", ton.texte)}>{accroche}</p>
+            ) : null}
           </div>
         ) : null}
 

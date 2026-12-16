@@ -101,9 +101,7 @@ describe("Fiche plan", () => {
         })) as React.ReactElement
       );
 
-      expect(
-        screen.getByRole("heading", { name: /un terrain particulier/i })
-      ).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: /un terrain particulier/i })).toBeInTheDocument();
       const whatsapp = screen.getByRole("link", { name: /question sur ce plan/i });
       expect(whatsapp.getAttribute("href")).toContain(plan.reference);
     } finally {

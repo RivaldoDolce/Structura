@@ -93,7 +93,9 @@ describe("Règles structurelles V3", () => {
   it("borne la lisière à la plus petite respiration du site", () => {
     // py-20 (5rem) est la plus faible respiration des bandes portant une
     // lisière ; au-delà, le dégradé mordrait sur le contenu.
-    const hauteur = CSS.match(/\.st-lisiere::before,\s*\.st-lisiere::after\s*\{[^}]*height:\s*([^;]+);/)?.[1];
+    const hauteur = CSS.match(
+      /\.st-lisiere::before,\s*\.st-lisiere::after\s*\{[^}]*height:\s*([^;]+);/
+    )?.[1];
     expect(hauteur, "hauteur de la lisière").toBeDefined();
 
     // Un clamp est borné par ses deux extrêmes : c'est le plus grand qui
@@ -102,7 +104,10 @@ describe("Règles structurelles V3", () => {
       Number(valeur.replace("rem", ""))
     );
     expect(bornes.length, "la hauteur de la lisière est un clamp en rem").toBeGreaterThanOrEqual(2);
-    expect(Math.max(...bornes), "la lisière doit rester sous la respiration minimale").toBeLessThanOrEqual(5);
+    expect(
+      Math.max(...bornes),
+      "la lisière doit rester sous la respiration minimale"
+    ).toBeLessThanOrEqual(5);
   });
 
   /*

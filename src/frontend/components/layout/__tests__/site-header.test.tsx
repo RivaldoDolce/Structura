@@ -26,10 +26,7 @@ describe("SiteHeader", () => {
   it("expose le logo vers l'accueil et la navigation desktop", () => {
     render(<SiteHeader />);
 
-    expect(screen.getByRole("link", { name: "STRUCTURA — Accueil" })).toHaveAttribute(
-      "href",
-      "/"
-    );
+    expect(screen.getByRole("link", { name: "STRUCTURA — Accueil" })).toHaveAttribute("href", "/");
     const nav = screen.getByRole("navigation", { name: /navigation principale/i });
     expect(nav).toHaveClass("hidden", "md:flex");
     expect(screen.getByRole("link", { name: /ingénierie/i })).toBeInTheDocument();
@@ -67,6 +64,19 @@ describe("SiteHeader", () => {
     // Zone 3 : le CTA devis, collé au bord droit.
     expect(enfants[2]).toContainElement(screen.getByRole("link", { name: /demander un devis/i }));
     expect(enfants[2]).toHaveClass("items-end");
+  });
+
+  /*
+   * Alignement avec le hero : l'en-tête partage le conteneur `max-w-content`
+   * (75 rem) du reste de la page, sinon le verrou de marque et l'appel à
+   * l'action dérivent de l'aplomb du contenu au-delà de 1200 px.
+   */
+  it("partage le conteneur du contenu de la page (aplomb avec le hero)", () => {
+    const { container } = render(<SiteHeader />);
+
+    const conteneur = container.querySelector("[data-barre]")?.parentElement;
+    expect(conteneur).toHaveClass("max-w-content");
+    expect(conteneur).not.toHaveClass("max-w-[112rem]");
   });
 
   /*

@@ -22,9 +22,10 @@ export class MagasinPublic {
   /** Plans publiés, triés par référence. */
   async listerPlansPublies(): Promise<PlanPublic[]> {
     const plans = await this.source.listerPlans();
-    return plans.filter((plan) => plan.publie).map(copierPlan).sort((a, b) =>
-      a.reference.localeCompare(b.reference, "fr")
-    );
+    return plans
+      .filter((plan) => plan.publie)
+      .map(copierPlan)
+      .sort((a, b) => a.reference.localeCompare(b.reference, "fr"));
   }
 
   /**
@@ -41,9 +42,7 @@ export class MagasinPublic {
     }
 
     const plans = await this.source.listerPlans();
-    const trouve = plans.find(
-      (plan) => plan.publie && plan.reference.toUpperCase() === normalisee
-    );
+    const trouve = plans.find((plan) => plan.publie && plan.reference.toUpperCase() === normalisee);
     return trouve ? copierPlan(trouve) : undefined;
   }
 
@@ -80,8 +79,7 @@ export class MagasinPublic {
     const categories = await this.source.listerCategories();
     return categories
       .filter(
-        (categorie) =>
-          categorie.publie && (cible === undefined || categorie.sectionId === cible)
+        (categorie) => categorie.publie && (cible === undefined || categorie.sectionId === cible)
       )
       .map((categorie) => ({ ...categorie }))
       .sort((a, b) => a.ordre - b.ordre || a.nom.localeCompare(b.nom, "fr"));

@@ -17,17 +17,17 @@ Le Sprint 3 a livré la démo interne et les tests d'intégration : 88 tests ver
 
 ## État réel à corriger (vérifié le 2026-09-19)
 
-| Constat | Preuve |
-|---|---|
-| `--color-ink-muted` utilisé 16 fois + 3 fois dans `shared/constants/statuts.ts` | `grep -rn ink-muted src/` |
-| `--font-heading` utilisé 20 fois et posé par `next/font` | `src/app/layout.tsx:7` |
-| `BlueprintGrid` sans croix de repérage et API `low/medium/high` hors doc | `blueprint-grid.tsx` vs guide §2.3.1 |
-| `tailwind.config.ts` inerte (Tailwind 4 CSS-first, aucun `@config`) | `postcss.config.js` |
-| `.st-grain` et `.st-bg-blueprint` déclarés mais jamais consommés | `globals.css:67-86` |
-| `--color-line` / `--color-line-strong` en aplat `#1E293B` / `#334155` au lieu de `rgba` | guide §2.2.1 |
-| `tokens.ts` et `animations.ts` : 0 import dans tout `src/` | `grep -rn "lib/tokens\|lib/animations"` |
-| `gsap` absent des dépendances alors que le guide §3.2 l'exige pour le hero | `package.json` |
-| README §Déviations affirme « aucune déviation » | `README.md:379` |
+| Constat                                                                                 | Preuve                                  |
+| --------------------------------------------------------------------------------------- | --------------------------------------- |
+| `--color-ink-muted` utilisé 16 fois + 3 fois dans `shared/constants/statuts.ts`         | `grep -rn ink-muted src/`               |
+| `--font-heading` utilisé 20 fois et posé par `next/font`                                | `src/app/layout.tsx:7`                  |
+| `BlueprintGrid` sans croix de repérage et API `low/medium/high` hors doc                | `blueprint-grid.tsx` vs guide §2.3.1    |
+| `tailwind.config.ts` inerte (Tailwind 4 CSS-first, aucun `@config`)                     | `postcss.config.js`                     |
+| `.st-grain` et `.st-bg-blueprint` déclarés mais jamais consommés                        | `globals.css:67-86`                     |
+| `--color-line` / `--color-line-strong` en aplat `#1E293B` / `#334155` au lieu de `rgba` | guide §2.2.1                            |
+| `tokens.ts` et `animations.ts` : 0 import dans tout `src/`                              | `grep -rn "lib/tokens\|lib/animations"` |
+| `gsap` absent des dépendances alors que le guide §3.2 l'exige pour le hero              | `package.json`                          |
+| README §Déviations affirme « aucune déviation »                                         | `README.md:379`                         |
 
 ## Décisions d'architecture (arbitrées en amont du code)
 
@@ -66,6 +66,7 @@ Chaque chantier est un commit autoportant : `typecheck`, `lint` et `vitest` doiv
 avant de passer au suivant, et `evolution_frontend.md` est mis à jour à la fin de chacun.
 
 ### Chantier A — Design fixes et hygiène des tokens
+
 1. `src/app/globals.css` : palette conforme au guide, échelle typo, conteneur, rayons, ombres,
    easings et durées, grain, focus cyan, `prefers-reduced-motion`.
 2. `src/frontend/lib/tokens.ts` : `var(--color-*)` + `THEME_COLOR`, easings, durées, rayons, breakpoints.
@@ -79,6 +80,7 @@ avant de passer au suivant, et `evolution_frontend.md` est mis à jour à la fin
 7. Tests : réécriture de `blueprint-grid.test.tsx`, nouveau `lib/__tests__/cn.test.ts`.
 
 ### Chantier B — Primitives UI et composants signature manquants
+
 1. `ui/` : 16 primitives re-thémées par tokens (button, input, textarea, label, card, badge,
    skeleton, separator, checkbox, radio-group, select, tabs, dialog, sheet, table, toaster).
 2. `signature/` : `PriceTag`, `StickyMobileCTA`, `SkeletonTech`, `LoaderCrane`.
@@ -166,6 +168,7 @@ les routes dynamiques ont un test 200/404 ; les données ont des tests de cohér
 page ne régresse sur `vitest run` (144 tests au départ).
 
 ### Chantier E — Hero GSAP et SEO
+
 Chorégraphie complète du guide §3.3.1 (fond photo du kit, grille fondu 400 ms, croix en cascade,
 titre par masque, isométrie `stroke-dashoffset` au scroll, annotations, parallax 3 couches
 désactivé sous 768 px), `sitemap.ts`, `robots.ts`, JSON-LD, OG.

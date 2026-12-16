@@ -82,6 +82,7 @@ démo est désormais un adaptateur interchangeable ; la Phase 6 remplacera une
 seule ligne de composition par l'adaptateur HTTP, sans toucher aux écrans.
 
 **Architecture livrée :**
+
 - `src/lib/data/types-publics.ts` — DTO normalisés (`PlanPublic`,
   `BienImmobilierPublic`, `ProjetPortfolioPublic`, `SectionPublique`,
   `CategoriePublique`) et `TypeBatiment` déplacé hors des données statiques.
@@ -111,6 +112,7 @@ portfolio, plans, métiers et sitemap adaptés à l'asynchronisme. Résultat :
 **363/363 tests**, `tsc --noEmit` propre, **ESLint 0 erreur** (6
 avertissements pré-existants des scripts d'audit), `next build` vert avec
 26/26 pages générées.
+
 ## 2026-11-16 — Projection publique : plans et portfolio lus depuis le magasin admin
 
 **Ce qui change.** Les pages `/plans`, `/plans/[reference]`, `/portfolio` et
@@ -119,6 +121,7 @@ avertissements pré-existants des scripts d'audit), `next build` vert avec
 `src/frontend/data/`. C'est la deuxième étape de la projection publique.
 
 **Fichiers modifiés :**
+
 - `src/lib/data/magasin-public.ts` — magasin en lecture seule : plans, biens
   immobiliers, projets portfolio, sections publiées.
 - `src/lib/data/__tests__/magasin-public.test.ts` — 6 tests TDD, tous verts.
@@ -135,6 +138,7 @@ avertissements pré-existants des scripts d'audit), `next build` vert avec
   depuis le magasin.
 
 **Reste à faire pour la projection publique :**
+
 - `/immobilier` : utilise encore `PROJETS_PORTFOLIO` (données statiques)
 - `/ebenisterie` : utilise encore des données statiques
 
@@ -150,7 +154,7 @@ Quatre défauts de relecture traités en une passe, avec le lot photographique
   (`w-full max-w-[112rem]`) au lieu de s'étirer sur toute la fenêtre large — le
   verrou de marque dérive de l'aplomb du contenu et le titre n'est plus à
   l'extrême gauche du cadre perçu. Grille `auto 1fr auto` conservée : c'est elle
-  qui garantit verrou à gauche et CTA à l'indroite du *contenu*, là où
+  qui garantit verrou à gauche et CTA à l'indroite du _contenu_, là où
   `justify-between` ne ferait que répartir l'espace restant. Le CTA repasse en
   `md:block` (le test d'accessibilité le vérifiait déjà) et le hamburger gagne
   `justify-self-end` : en dessous de `md`, il était seul dans la colonne
@@ -226,7 +230,7 @@ référençait, il n'existait pas).
 ## 2026-09-28 — Refonte accueil : actes 04, 05 et 09
 
 - Acte 09 « La méthode » (`Le chantier, étape par étape`) : le comparateur unique devenait
-  pauvre face aux 6 clichés du journal — `PleinLargeurEditorial` *média* porte désormais une
+  pauvre face aux 6 clichés du journal — `PleinLargeurEditorial` _média_ porte désormais une
   `MosaiqueAvantApres` (`signature/`, 3 duos fouilles → élévation `04-38`/`04-42`, ferraillage →
   coulage `04-39`/`04-40`, charpente → finitions `04-41`/`04-43`) puis le comparateur interactif
   Mokolo (`04-63`/`04-64`). La paire `04-64` disparaît de `PROJETS_PORTFOLIO` au profit d'une
@@ -334,6 +338,7 @@ et chaque composant touché a été couvert par un test de rendu et d'intention.
 ## 2026-09-27 — Achèvement des Lots 3 & 4 (Compositions métiers, Mouvement V3 & CtaMagnetique)
 
 ### Composants Signature & Mouvement V3 (Lot 4)
+
 - **CtaMagnetique (`src/frontend/components/signature/cta-magnetique.tsx`)** :
   - Conforme aux spécifications V3 (§12, Lot 4).
   - Déplacement fluide par micro-attraction vers le pointeur (`transform` pur, limité à 8px) avec rappel par spring physique.
@@ -344,14 +349,15 @@ et chaque composant touché a été couvert par un test de rendu et d'intention.
   - `devis-wizard.tsx` : navigation par glissement horizontal unifié avec mode instantané en cas de mouvement réduit.
 
 ### Scénarisation Métier & Compositions Asymétriques (Lot 3)
+
 - Consolidation des scènes d'ingénierie et d'ébénisterie (`SceneEtudePrealable`, `SceneFerraillage`, `SceneNoteCalcul`, `SceneSuiviReception`, `SceneGeste`).
 - Intégration et exportation du module `CtaMagnetique` dans l'index des composants signature.
 
 ### Validation Globale
+
 - **Vitest** : 100% vert sur l'ensemble de la suite (sections, signature, layout, app-tests, lib, hooks).
 - **TypeScript** : `npx tsc --noEmit` zéro erreur.
 - **Next.js Production Build** : `next build` validé avec succès (28 routes statiques/SSG générées, 103 kB First Load JS).
-
 
 ### Lot 1 — Header institutionnel
 
@@ -399,7 +405,6 @@ et chaque composant touché a été couvert par un test de rendu et d'intention.
 - **Mise à jour des documents de suivi** :
   - `Progression/etat_frontend.md` synchronisé sur la branche `feat/refonte-design` (268 tests verts, socle V2 validé, transition vers V3).
   - `Progression/plan_refonte_v3.md` initialisé pour séquencer l'implémentation par lots TDD.
-
 
 ## 2026-09-24 — Refonte V2 : socle lumière + contrastes + survols premium (V2-1c/V2-1d)
 

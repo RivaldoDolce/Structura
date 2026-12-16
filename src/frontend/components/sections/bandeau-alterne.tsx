@@ -110,7 +110,9 @@ export function BandeauAlterne({
               className="mb-4"
             />
           ) : null}
-          <h2 className={cn("font-display text-h2 max-w-3xl font-bold", tonSection.titre)}>{titre}</h2>
+          <h2 className={cn("font-display text-h2 max-w-3xl font-bold", tonSection.titre)}>
+            {titre}
+          </h2>
           {accroche ? (
             <p className={cn("text-body mt-4 max-w-2xl", tonSection.texte)}>{accroche}</p>
           ) : null}
@@ -135,7 +137,7 @@ export function BandeauAlterne({
             >
               <div
                 className={cn(
-                  "max-w-content mx-auto grid items-stretch gap-0 px-0 md:grid-cols-[45fr_55fr] md:px-6",
+                  "max-w-content mx-auto grid items-stretch gap-0 px-0 md:grid-cols-[45fr_55fr] md:px-6"
                 )}
               >
                 {/* Photo pleine hauteur, fusionnée à la surface hôte : sur
@@ -143,7 +145,7 @@ export function BandeauAlterne({
                 <div
                   className={cn(
                     "st-photo-fusion relative aspect-[4/3] md:aspect-auto md:min-h-[26rem]",
-                    imageAGauche ? "md:order-1" : "md:order-2",
+                    imageAGauche ? "md:order-1" : "md:order-2"
                   )}
                 >
                   <Image
@@ -158,7 +160,7 @@ export function BandeauAlterne({
                 <div
                   className={cn(
                     "flex flex-col justify-center px-4 py-12 md:px-12 md:py-16",
-                    imageAGauche ? "md:order-2" : "md:order-1",
+                    imageAGauche ? "md:order-2" : "md:order-1"
                   )}
                 >
                   <span className={cn("text-mono-xs font-mono uppercase", ton.accent)}>

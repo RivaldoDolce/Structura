@@ -6,7 +6,6 @@ import * as React from "react";
 import { cn } from "@/frontend/lib/cn";
 
 const Select = SelectPrimitive.Root;
-const SelectGroup = SelectPrimitive.Group;
 const SelectValue = SelectPrimitive.Value;
 
 function SelectTrigger({
@@ -74,15 +73,6 @@ function SelectContent({
   );
 }
 
-function SelectLabel({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Label>) {
-  return (
-    <SelectPrimitive.Label
-      className={cn("text-mono-xs text-ink-mute px-2 py-1.5 font-mono uppercase", className)}
-      {...props}
-    />
-  );
-}
-
 function SelectItem({
   className,
   children,
@@ -91,7 +81,7 @@ function SelectItem({
   return (
     <SelectPrimitive.Item
       className={cn(
-        "text-small relative flex w-full cursor-default items-center rounded-control py-2 pr-2 pl-8 outline-none select-none",
+        "text-small rounded-control relative flex w-full cursor-default items-center py-2 pr-2 pl-8 outline-none select-none",
         "focus-visible:bg-elevated data-[state=checked]:text-signal",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className
@@ -108,22 +98,4 @@ function SelectItem({
   );
 }
 
-function SelectSeparator({
-  className,
-  ...props
-}: React.ComponentProps<typeof SelectPrimitive.Separator>) {
-  return (
-    <SelectPrimitive.Separator className={cn("bg-line -mx-1 my-1 h-px", className)} {...props} />
-  );
-}
-
-export {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-};
+export { Select, SelectContent, SelectItem, SelectTrigger, SelectValue };

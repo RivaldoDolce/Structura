@@ -13,12 +13,12 @@
 La couche de données est séparée en quatre fichiers, du plus stable au plus
 remplaçable :
 
-| Fichier | Rôle |
-|---------|------|
-| `src/lib/data/types-publics.ts` | DTO publics normalisés : `PlanPublic`, `BienImmobilierPublic`, `ProjetPortfolioPublic`, `SectionPublique`, `CategoriePublique` |
-| `src/lib/data/source-publique.ts` | Contrat `SourcePublique` : lectures asynchrones, aucune écriture |
-| `src/lib/data/source-publique-demo.ts` | Adaptateur de démonstration, seule copie des données fictives |
-| `src/lib/data/magasin-public.ts` | `MagasinPublic` : filtrage, tri, copies défensives, singleton `magasinPublic` |
+| Fichier                                | Rôle                                                                                                                           |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `src/lib/data/types-publics.ts`        | DTO publics normalisés : `PlanPublic`, `BienImmobilierPublic`, `ProjetPortfolioPublic`, `SectionPublique`, `CategoriePublique` |
+| `src/lib/data/source-publique.ts`      | Contrat `SourcePublique` : lectures asynchrones, aucune écriture                                                               |
+| `src/lib/data/source-publique-demo.ts` | Adaptateur de démonstration, seule copie des données fictives                                                                  |
+| `src/lib/data/magasin-public.ts`       | `MagasinPublic` : filtrage, tri, copies défensives, singleton `magasinPublic`                                                  |
 
 Le singleton est le point de composition unique. En Phase 6, une seule ligne
 change : `new MagasinPublic(sourcePubliqueDemo)` devient
@@ -45,15 +45,15 @@ de l'API ; le magasin ne connaît ni `apps/admin` ni ses fixtures.
 
 ## 3. Périmètre de cette tranche
 
-| Bloc | Contenu |
-|------|---------|
-| Types et source | DTO publics, contrat asynchrone, adaptateur démo, catégories |
-| Magasin | Filtrage publication, tris, copies, recherche de plan, lectures sections/catégories |
-| Pages | `/`, `/plans`, `/plans/[reference]`, `/portfolio`, `/portfolio/[slug]`, `/immobilier` en asynchrone |
-| Sitemap | Plans et projets lus depuis le magasin |
-| Navigation de pied de page | Colonne « Services » alimentée par les sections publiées |
-| Nettoyage | Suppression de `src/frontend/data/plans.ts` et `src/frontend/data/portfolio.ts` |
-| Tests | Magasin, source démo, pages, sitemap, pied de page |
+| Bloc                       | Contenu                                                                                             |
+| -------------------------- | --------------------------------------------------------------------------------------------------- |
+| Types et source            | DTO publics, contrat asynchrone, adaptateur démo, catégories                                        |
+| Magasin                    | Filtrage publication, tris, copies, recherche de plan, lectures sections/catégories                 |
+| Pages                      | `/`, `/plans`, `/plans/[reference]`, `/portfolio`, `/portfolio/[slug]`, `/immobilier` en asynchrone |
+| Sitemap                    | Plans et projets lus depuis le magasin                                                              |
+| Navigation de pied de page | Colonne « Services » alimentée par les sections publiées                                            |
+| Nettoyage                  | Suppression de `src/frontend/data/plans.ts` et `src/frontend/data/portfolio.ts`                     |
+| Tests                      | Magasin, source démo, pages, sitemap, pied de page                                                  |
 
 ## 4. Hors périmètre
 

@@ -78,16 +78,16 @@ Le chef de projet ne voit ni les dépenses ni leurs justificatifs.
 
 ## 3. Découpage technique
 
-| Couche | Fichier | Contenu |
-| --- | --- | --- |
-| Domaine | `apps/admin/src/domaine/chantiers.ts` | Phases, avancement, transitions de tâches, validation, filtres, résumés |
-| Schémas | `apps/admin/src/schemas/chantier.ts` | `Chantier`, `Tache`, `EntreeJournal`, `DepenseChantier`, dossier et saisies strictes |
-| Fixtures | `apps/admin/src/fixtures/chantiers.ts` | 4 chantiers, tâches, journal, dépenses, équipes, rapports, appros, HSE, documents |
-| Dépôt | `apps/admin/src/repositories/chantiers-en-memoire.ts` | Dossier, phases, avancement, tâches, journal, dépenses |
-| Contrat | `apps/admin/src/repositories/admin-repository.ts` | Lecture et mutations explicites |
-| Interface | `apps/admin/src/features/chantiers/` | Liste, détail, tâches, journal, dépenses, panneaux de lecture |
-| Navigation | `apps/admin/src/navigation/table-navigation.ts` | Entrée `chantiers` livrée |
-| Routage | `apps/admin/src/app/router.tsx` | `/chantiers`, `/chantiers/:chantierId` |
+| Couche     | Fichier                                               | Contenu                                                                              |
+| ---------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Domaine    | `apps/admin/src/domaine/chantiers.ts`                 | Phases, avancement, transitions de tâches, validation, filtres, résumés              |
+| Schémas    | `apps/admin/src/schemas/chantier.ts`                  | `Chantier`, `Tache`, `EntreeJournal`, `DepenseChantier`, dossier et saisies strictes |
+| Fixtures   | `apps/admin/src/fixtures/chantiers.ts`                | 4 chantiers, tâches, journal, dépenses, équipes, rapports, appros, HSE, documents    |
+| Dépôt      | `apps/admin/src/repositories/chantiers-en-memoire.ts` | Dossier, phases, avancement, tâches, journal, dépenses                               |
+| Contrat    | `apps/admin/src/repositories/admin-repository.ts`     | Lecture et mutations explicites                                                      |
+| Interface  | `apps/admin/src/features/chantiers/`                  | Liste, détail, tâches, journal, dépenses, panneaux de lecture                        |
+| Navigation | `apps/admin/src/navigation/table-navigation.ts`       | Entrée `chantiers` livrée                                                            |
+| Routage    | `apps/admin/src/app/router.tsx`                       | `/chantiers`, `/chantiers/:chantierId`                                               |
 
 ## 4. Plan de tests (écrits avant l’implémentation)
 
@@ -121,16 +121,16 @@ Le lot n’est clos que si les suites restent vertes et si `etat_backoffice.md` 
 
 ## 6. Résultat du lot
 
-| Fichier | Contenu | Tests |
-|---------|---------|-------|
-| `domaine/chantiers.ts` | Phases, bornes d’avancement, ajustement, refus de saut de phase, machine à états des tâches, journal, dépenses, filtres, tri | 31 tests |
-| `schemas/chantier.ts` | DTO du dossier complet, saisies strictes (tâche, journal, dépense, avancement), URL HTTPS, dates cohérentes | (dans les 31) |
-| `fixtures/chantiers.ts` | 5 chantiers (toutes phases), 11 tâches, journal, 7 dépenses, équipes, rapports, appros, HSE, documents | intégrité via le dépôt |
-| `repositories/chantiers-en-memoire.ts` | Vérification des fixtures, orphelins et doublons refusés, phases, avancement clampé, journal automatique signé, tâches, dépenses | 22 tests |
-| `features/chantiers/*` | Capacités, filtres URL, liste, détail, fiche, tâches, journal, dépenses, sous-dossiers lecture | 27 tests |
-| `packages/contracts/permissions.ts` | 6 permissions `chantiers.*` et `taches.*` (63 au total) | contrats racine |
-| `repositories/admin-repository.ts` | 10 méthodes chantiers, magasin branché | contrat |
-| `navigation` + `router` | Entrée `Chantiers` activée, routes `/chantiers` et `/chantiers/:chantierId` | routeur (2 tests) |
+| Fichier                                | Contenu                                                                                                                          | Tests                  |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `domaine/chantiers.ts`                 | Phases, bornes d’avancement, ajustement, refus de saut de phase, machine à états des tâches, journal, dépenses, filtres, tri     | 31 tests               |
+| `schemas/chantier.ts`                  | DTO du dossier complet, saisies strictes (tâche, journal, dépense, avancement), URL HTTPS, dates cohérentes                      | (dans les 31)          |
+| `fixtures/chantiers.ts`                | 5 chantiers (toutes phases), 11 tâches, journal, 7 dépenses, équipes, rapports, appros, HSE, documents                           | intégrité via le dépôt |
+| `repositories/chantiers-en-memoire.ts` | Vérification des fixtures, orphelins et doublons refusés, phases, avancement clampé, journal automatique signé, tâches, dépenses | 22 tests               |
+| `features/chantiers/*`                 | Capacités, filtres URL, liste, détail, fiche, tâches, journal, dépenses, sous-dossiers lecture                                   | 27 tests               |
+| `packages/contracts/permissions.ts`    | 6 permissions `chantiers.*` et `taches.*` (63 au total)                                                                          | contrats racine        |
+| `repositories/admin-repository.ts`     | 10 méthodes chantiers, magasin branché                                                                                           | contrat                |
+| `navigation` + `router`                | Entrée `Chantiers` activée, routes `/chantiers` et `/chantiers/:chantierId`                                                      | routeur (2 tests)      |
 
 ### Vérifications rejouées
 

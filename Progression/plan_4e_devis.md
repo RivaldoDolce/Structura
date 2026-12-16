@@ -7,18 +7,18 @@
 
 Module Devis du back-office, route `/admin/devis`, basé sur `Devis`.
 
-| Bloc | Contenu | Statut |
-|------|---------|--------|
-| Contrats | `devis.read/create/update/publish` + libellés + `devis.read` pour `CHEF_DE_PROJET` | livré |
-| Domaine | `apps/admin/src/domaine/devis.ts` — machine à états, validation, historique, filtres, tri | livré (17 tests) |
-| Schémas | `apps/admin/src/schemas/devis.ts` — DTO avec invariant d'acceptation, saisies strictes | livré (9 tests) |
-| Dépôt | `apps/admin/src/repositories/devis-en-memoire.ts` — transitions, unicité, montant final | livré (11 tests) |
-| Fixtures | `apps/admin/src/fixtures/devis.ts` — 6 devis, tous les statuts | livré |
-| Écrans | `apps/admin/src/features/devis/` — liste, création, édition, fiche close | livré (38 tests) |
-| Navigation | Entrée « Devis » activée, `permission: devis.read`, `disponible: true` | livré |
-| Routeur | Routes montées : liste, nouveau, édition | livré |
-| Dépôt mock | `devis` câblé dans `MockAdminRepository` | livré |
-| Contrat repo | 9 méthodes ajoutées à `AdminRepository` | livré |
+| Bloc         | Contenu                                                                                   | Statut           |
+| ------------ | ----------------------------------------------------------------------------------------- | ---------------- |
+| Contrats     | `devis.read/create/update/publish` + libellés + `devis.read` pour `CHEF_DE_PROJET`        | livré            |
+| Domaine      | `apps/admin/src/domaine/devis.ts` — machine à états, validation, historique, filtres, tri | livré (17 tests) |
+| Schémas      | `apps/admin/src/schemas/devis.ts` — DTO avec invariant d'acceptation, saisies strictes    | livré (9 tests)  |
+| Dépôt        | `apps/admin/src/repositories/devis-en-memoire.ts` — transitions, unicité, montant final   | livré (11 tests) |
+| Fixtures     | `apps/admin/src/fixtures/devis.ts` — 6 devis, tous les statuts                            | livré            |
+| Écrans       | `apps/admin/src/features/devis/` — liste, création, édition, fiche close                  | livré (38 tests) |
+| Navigation   | Entrée « Devis » activée, `permission: devis.read`, `disponible: true`                    | livré            |
+| Routeur      | Routes montées : liste, nouveau, édition                                                  | livré            |
+| Dépôt mock   | `devis` câblé dans `MockAdminRepository`                                                  | livré            |
+| Contrat repo | 9 méthodes ajoutées à `AdminRepository`                                                   | livré            |
 
 ## 2. Modèle Devis (cahier §25)
 

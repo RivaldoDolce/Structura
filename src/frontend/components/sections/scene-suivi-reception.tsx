@@ -76,17 +76,17 @@ export function SceneSuiviReception({
           à gauche, et l'ouvrage reste intact en haut à droite. */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-r from-fond via-fond/55 to-fond/15"
+        className="from-fond via-fond/55 to-fond/15 absolute inset-0 bg-gradient-to-r"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-fond/80 via-transparent to-fond/40"
+        className="from-fond/80 to-fond/40 absolute inset-0 bg-gradient-to-t via-transparent"
       />
 
       <motion.div
         variants={staggerContainer}
         {...inViewOnce}
-        className="relative mx-auto flex min-h-[80vh] max-w-content flex-col justify-end px-4 py-24 md:px-6 md:py-32"
+        className="max-w-content relative mx-auto flex min-h-[80vh] flex-col justify-end px-4 py-24 md:px-6 md:py-32"
       >
         <motion.div variants={fadeUpItem} className="max-w-2xl">
           <Kicker number={numero} label="SUIVI" tone={ton.cartouche} className="mb-5" />

@@ -39,7 +39,8 @@ yarn-error.log*
 next-env.d.ts
 
 # Prisma
-prisma/migrations/
+# Les migrations sont versionnées : elles portent le schéma de production et
+# doivent être revues avec le code, jamais recréées à la volée.
 
 # Playwright
 playwright-report/
@@ -62,3 +63,5 @@ Thumbs.db
 docs/Guide
 .opencode/
 AGENTS.md
+# Stockage privé des pièces jointes (dépôt local de développement)
+.stockage-pieces/

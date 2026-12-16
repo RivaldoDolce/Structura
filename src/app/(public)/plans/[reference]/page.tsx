@@ -160,10 +160,7 @@ export default async function PageFichePlan({
             <ul aria-label="Réassurance" className="mt-8 space-y-3">
               {REASSURANCE.map((item) => (
                 <li key={item.texte} className="text-small text-ink-soft flex items-start gap-3">
-                  <item.icone
-                    aria-hidden="true"
-                    className="text-signal mt-0.5 h-4 w-4 shrink-0"
-                  />
+                  <item.icone aria-hidden="true" className="text-signal mt-0.5 h-4 w-4 shrink-0" />
                   {item.texte}
                 </li>
               ))}

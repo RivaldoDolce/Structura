@@ -32,7 +32,8 @@ const GESTE: [EtapeGeste, EtapeGeste, EtapeGeste] = [
     description:
       "Plans, élévations et vues 3D : vous validez la pièce avant la première coupe, cotes et essences comprises.",
     imageUrl: "/photos/mobilier/04-72_selection-materiaux-design-interieur.png",
-    imageAlt: "Échantillons d'essences et planche de matières présentés avant validation de la pièce",
+    imageAlt:
+      "Échantillons d'essences et planche de matières présentés avant validation de la pièce",
     livrables: ["Dessin technique", "Vues 3D cotées", "Validation en 5 jours"],
     href: "/devis",
     hrefLabel: "Valider mon plan",

@@ -31,16 +31,11 @@ describe("Page Ingénierie", () => {
   it("déroule quatre scènes distinctes, sans répétition mécanique", () => {
     const { container } = render(<PageIngenierie />);
 
-    const scenes = [...container.querySelectorAll("[data-scene]")].map(
-      (scene) => scene.getAttribute("data-scene")
+    const scenes = [...container.querySelectorAll("[data-scene]")].map((scene) =>
+      scene.getAttribute("data-scene")
     );
 
-    expect(scenes).toEqual([
-      "etude-prealable",
-      "note-calcul",
-      "ferraillage",
-      "suivi-reception",
-    ]);
+    expect(scenes).toEqual(["etude-prealable", "note-calcul", "ferraillage", "suivi-reception"]);
     // Aucun `BandeauAlterne` ne doit subsister : c'est le motif que la refonte
     // interdit comme solution automatique (V3 §8.2).
     expect(container.querySelectorAll("[data-composition='C2']")).toHaveLength(0);

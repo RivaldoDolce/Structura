@@ -58,18 +58,18 @@ revérifiera en Phase 6.
 
 ## 2. Découpage technique
 
-| Couche | Fichier | Contenu |
-| --- | --- | --- |
-| Domaine | `apps/admin/src/domaine/commerce.ts` | Énumérations, machines à états, invariants, filtres, tri, audit borné |
-| Schémas | `apps/admin/src/schemas/commerce.ts` | DTO `Commande`, `Paiement`, `LigneAuditCommerce`, filtres et saisie de motif |
-| Fixtures | `apps/admin/src/fixtures/commerce.ts` | 6 commandes couvrant tous les statuts, paiements cohérents |
-| Dépôt | `apps/admin/src/repositories/commerce-en-memoire.ts` | Transitions, recalcul du montant payé, audit, unicité |
-| Contrat | `apps/admin/src/repositories/admin-repository.ts` | Lecture, transitions commande, réconciliation, échec, remboursement |
-| Contrat partagé | `packages/contracts/permissions.ts` | 5 permissions et leurs libellés |
-| Interface | `apps/admin/src/features/commerce/` | Capacités, filtres URL, hook d’écran, listes, détail, preuve, actions |
-| Navigation | `apps/admin/src/navigation/table-navigation.ts` | Commandes et Paiements livrés |
-| Routage | `apps/admin/src/app/router.tsx` | `/commandes`, `/commandes/:commandeId`, `/paiements` |
-| Primitive | `apps/admin/src/components/ui/dialogue-motif.tsx` | Confirmation avec motif obligatoire |
+| Couche          | Fichier                                              | Contenu                                                                      |
+| --------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Domaine         | `apps/admin/src/domaine/commerce.ts`                 | Énumérations, machines à états, invariants, filtres, tri, audit borné        |
+| Schémas         | `apps/admin/src/schemas/commerce.ts`                 | DTO `Commande`, `Paiement`, `LigneAuditCommerce`, filtres et saisie de motif |
+| Fixtures        | `apps/admin/src/fixtures/commerce.ts`                | 6 commandes couvrant tous les statuts, paiements cohérents                   |
+| Dépôt           | `apps/admin/src/repositories/commerce-en-memoire.ts` | Transitions, recalcul du montant payé, audit, unicité                        |
+| Contrat         | `apps/admin/src/repositories/admin-repository.ts`    | Lecture, transitions commande, réconciliation, échec, remboursement          |
+| Contrat partagé | `packages/contracts/permissions.ts`                  | 5 permissions et leurs libellés                                              |
+| Interface       | `apps/admin/src/features/commerce/`                  | Capacités, filtres URL, hook d’écran, listes, détail, preuve, actions        |
+| Navigation      | `apps/admin/src/navigation/table-navigation.ts`      | Commandes et Paiements livrés                                                |
+| Routage         | `apps/admin/src/app/router.tsx`                      | `/commandes`, `/commandes/:commandeId`, `/paiements`                         |
+| Primitive       | `apps/admin/src/components/ui/dialogue-motif.tsx`    | Confirmation avec motif obligatoire                                          |
 
 ## 3. Plan de tests (écrits avant l’implémentation)
 

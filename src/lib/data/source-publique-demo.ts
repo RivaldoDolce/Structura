@@ -254,7 +254,7 @@ export const CATEGORIES_PUBLIQUES_DEMO: readonly CategoriePublique[] = [
   },
 ];
 
-export class SourcePubliqueDemo implements SourcePublique {
+class SourcePubliqueDemo implements SourcePublique {
   async listerPlans(): Promise<readonly PlanPublic[]> {
     return PLANS_PUBLICS_DEMO;
   }

@@ -62,8 +62,7 @@ const NOTE_CALCUL = {
 
 const FERRAILLAGE = {
   numero: "04",
-  phrase:
-    "Semelles de 40 × 40, nappe inférieure HA10 tous les 15 cm, enrobage 5 cm au gabarit.",
+  phrase: "Semelles de 40 × 40, nappe inférieure HA10 tous les 15 cm, enrobage 5 cm au gabarit.",
   titre: "Plans de ferraillage",
   accroche:
     "Section de béton, diamètres, espacements et recouvrements : les plans que l'équipe suit sur le terrain.",

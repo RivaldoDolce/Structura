@@ -65,7 +65,12 @@ export function PleinLargeurEditorial(props: PleinLargeurEditorialProps) {
       data-composition="C6"
       data-surface={SURFACES[lumiere]}
       data-lumiere={lumiere}
-      className={cn("relative py-24 md:py-32", ton.fond, clair && "st-lisiere overflow-hidden", className)}
+      className={cn(
+        "relative py-24 md:py-32",
+        ton.fond,
+        clair && "st-lisiere overflow-hidden",
+        className
+      )}
     >
       <motion.div variants={staggerContainer} {...inViewOnce} className={cn(clair && "relative")}>
         <div className="max-w-content mx-auto px-4 md:px-6">
@@ -77,7 +82,10 @@ export function PleinLargeurEditorial(props: PleinLargeurEditorialProps) {
               className="mb-4"
             />
           </motion.div>
-          <motion.h2 variants={fadeUpItem} className={cn("font-display text-h2 font-bold", ton.titre)}>
+          <motion.h2
+            variants={fadeUpItem}
+            className={cn("font-display text-h2 font-bold", ton.titre)}
+          >
             {titre}
           </motion.h2>
           {accroche ? (
@@ -89,10 +97,7 @@ export function PleinLargeurEditorial(props: PleinLargeurEditorialProps) {
 
         <motion.figure variants={scaleReveal} className="mt-12">
           {"image" in props ? (
-            <div
-              data-cadre
-              className="st-photo-fusion relative aspect-[21/9] overflow-hidden"
-            >
+            <div data-cadre className="st-photo-fusion relative aspect-[21/9] overflow-hidden">
               <Image
                 src={props.image}
                 alt={props.alt}

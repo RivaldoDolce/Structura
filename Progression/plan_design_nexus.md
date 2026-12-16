@@ -29,16 +29,16 @@ dépendance npm** (le lockfile ne doit pas bouger sous l'autre agent).
 
 ## 2. Décisions
 
-| #   | Décision                                                                     | Raison                                                                                                                        |
-| --- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| X1  | L'ambiance vit dans un composant `Ambiance`, pas dans `body`                  | Le fond de page reste un repli statique ; la couche animée est `aria-hidden`, `pointer-events: none` et confinée au shell.      |
-| X2  | Le halo suit le pointeur par variables CSS, écrites hors React                | Aucun re-rendu par frame ; une seule boucle rAF qui s'arrête quand le pointeur est immobile.                                    |
-| X3  | Projecteur de carte par un seul écouteur délégué                              | Pas un écouteur par carte ; le projecteur est une `background-image`, donc le contenu reste cliquable par construction.         |
-| X4  | Inclinaison des tuiles plafonnée à 3°                                         | L'effet se lit comme du relief, pas comme un jouet ; désactivé en mouvement réduit et sur pointeur grossier.                    |
-| X5  | Horloge locale réelle, `aria-hidden`                                          | Un HUD peut afficher l'heure ; il ne peut pas inventer un état système. L'horloge est masquée aux lecteurs d'écran (bruit).     |
-| X6  | View Transitions sur la scène uniquement, déclenchées par les liens latéraux  | Le chrome (sidebar/topbar) ne doit pas clignoter ; `view-transition-name: scene` isole le contenu. Repli silencieux sinon.      |
-| X7  | Aucun jeton de couleur nouveau exposé aux composants                          | Les effets dérivent des jetons existants par `color-mix` ; le test de contraste reste la seule vérité.                         |
-| X8  | Les squelettes restent en `animate-pulse` au balisage, requalifiés en CSS      | Une seule règle couvre tous les squelettes existants (balayage directionnel) sans toucher aux écrans, donc sans conflit 4B.    |
+| #   | Décision                                                                     | Raison                                                                                                                      |
+| --- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| X1  | L'ambiance vit dans un composant `Ambiance`, pas dans `body`                 | Le fond de page reste un repli statique ; la couche animée est `aria-hidden`, `pointer-events: none` et confinée au shell.  |
+| X2  | Le halo suit le pointeur par variables CSS, écrites hors React               | Aucun re-rendu par frame ; une seule boucle rAF qui s'arrête quand le pointeur est immobile.                                |
+| X3  | Projecteur de carte par un seul écouteur délégué                             | Pas un écouteur par carte ; le projecteur est une `background-image`, donc le contenu reste cliquable par construction.     |
+| X4  | Inclinaison des tuiles plafonnée à 3°                                        | L'effet se lit comme du relief, pas comme un jouet ; désactivé en mouvement réduit et sur pointeur grossier.                |
+| X5  | Horloge locale réelle, `aria-hidden`                                         | Un HUD peut afficher l'heure ; il ne peut pas inventer un état système. L'horloge est masquée aux lecteurs d'écran (bruit). |
+| X6  | View Transitions sur la scène uniquement, déclenchées par les liens latéraux | Le chrome (sidebar/topbar) ne doit pas clignoter ; `view-transition-name: scene` isole le contenu. Repli silencieux sinon.  |
+| X7  | Aucun jeton de couleur nouveau exposé aux composants                         | Les effets dérivent des jetons existants par `color-mix` ; le test de contraste reste la seule vérité.                      |
+| X8  | Les squelettes restent en `animate-pulse` au balisage, requalifiés en CSS    | Une seule règle couvre tous les squelettes existants (balayage directionnel) sans toucher aux écrans, donc sans conflit 4B. |
 
 ## 3. Tâches (TDD : test avant code quand la logique est testable)
 

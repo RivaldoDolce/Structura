@@ -102,15 +102,12 @@ export function SceneEbenisterie({
         */}
         <div
           data-panneau-texte
-          className="border-line bg-surface-deep relative z-10 min-w-[18rem] flex-1 rounded-card border p-8 lg:-mr-10 lg:-ml-16 lg:mt-8 lg:p-10"
+          className="border-line bg-surface-deep rounded-card relative z-10 min-w-[18rem] flex-1 border p-8 lg:mt-8 lg:-mr-10 lg:-ml-16 lg:p-10"
         >
           <motion.div variants={fadeUpItem}>
             <Kicker number={kicker.number} label={kicker.label} className="mb-4" />
           </motion.div>
-          <motion.p
-            variants={fadeUpItem}
-            className="font-display text-h1 text-ink font-semibold"
-          >
+          <motion.p variants={fadeUpItem} className="font-display text-h1 text-ink font-semibold">
             {essence}
           </motion.p>
           <motion.p variants={fadeUpItem} className="text-body text-ink-soft mt-4 max-w-xl">

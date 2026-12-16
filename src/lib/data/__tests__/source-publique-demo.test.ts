@@ -15,9 +15,7 @@ describe("Source publique de démonstration", () => {
     const identifiantsProjets = PROJETS_PORTFOLIO_PUBLICS_DEMO.map((projet) => projet.id);
     const slugsProjets = PROJETS_PORTFOLIO_PUBLICS_DEMO.map((projet) => projet.slug);
     const identifiantsSections = SECTIONS_PUBLIQUES_DEMO.map((section) => section.id);
-    const identifiantsCategories = CATEGORIES_PUBLIQUES_DEMO.map(
-      (categorie) => categorie.id
-    );
+    const identifiantsCategories = CATEGORIES_PUBLIQUES_DEMO.map((categorie) => categorie.id);
 
     expect(new Set(referencesPlans).size).toBe(referencesPlans.length);
     expect(new Set(referencesBiens).size).toBe(referencesBiens.length);

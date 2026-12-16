@@ -33,4 +33,4 @@ function Badge({ className, variant, ...props }: BadgeProps) {
   return <span className={cn(badgeVariantes({ variant }), className)} {...props} />;
 }
 
-export { Badge, badgeVariantes };
+export { Badge };

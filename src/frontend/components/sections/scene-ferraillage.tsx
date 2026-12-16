@@ -57,7 +57,7 @@ export function SceneFerraillage({
       <motion.div
         variants={staggerContainer}
         {...inViewOnce}
-        className="relative mx-auto max-w-content px-4 text-center md:px-6"
+        className="max-w-content relative mx-auto px-4 text-center md:px-6"
       >
         <motion.p
           data-sequence="phrase"
@@ -69,7 +69,10 @@ export function SceneFerraillage({
         <motion.div data-sequence="titre" variants={fadeUpItem}>
           <h2 className={cn("font-display text-h2 mt-6 font-bold", ton.titre)}>{titre}</h2>
         </motion.div>
-        <motion.p variants={fadeUpItem} className={cn("text-small mt-4 max-w-2xl mx-auto", ton.texte)}>
+        <motion.p
+          variants={fadeUpItem}
+          className={cn("text-small mx-auto mt-4 max-w-2xl", ton.texte)}
+        >
           {accroche}
         </motion.p>
         <motion.div variants={fadeUpItem}>

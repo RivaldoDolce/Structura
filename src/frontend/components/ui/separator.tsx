@@ -2,14 +2,14 @@ import * as SeparatorPrimitive from "@radix-ui/react-separator";
 import * as React from "react";
 import { cn } from "@/frontend/lib/cn";
 
-export interface SeparatorProps extends React.ComponentProps<typeof SeparatorPrimitive.Root> {}
+export type SeparatorProps = React.ComponentProps<typeof SeparatorPrimitive.Root>;
 
 /**
  * Filet de séparation du thème.
  *
- * Décoratif par défaut : il ne structure pas l'information pour les lecteurs
- * d'écran. Le composant signature `TechDivider` reste la version « ligne de
- * cote » avec croix d'extrémité et cote en mono.
+ * Décoratif par défaut : il ne structure pas l information pour les lecteurs
+ * d écran. Le composant signature `TechDivider` reste la version « ligne de
+ * cote » avec croix d extrémité et cote en mono.
  */
 function Separator({
   className,

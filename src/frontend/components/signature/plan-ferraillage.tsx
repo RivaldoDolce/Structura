@@ -39,7 +39,15 @@ export function PlanFerraillage({ className }: PlanFerraillageProps) {
         className="h-auto w-full"
       >
         {/* Enrobage : le périmètre du béton, tracé en pointillé */}
-        <rect data-trace x="70" y="40" width="340" height="280" stroke={TRAIT_FIN} strokeDasharray="6 6" />
+        <rect
+          data-trace
+          x="70"
+          y="40"
+          width="340"
+          height="280"
+          stroke={TRAIT_FIN}
+          strokeDasharray="6 6"
+        />
 
         {/* Fondations : les deux semelles, avec leur armature en nappe */}
         {BARRES.map((barre, index) => (
@@ -86,10 +94,22 @@ export function PlanFerraillage({ className }: PlanFerraillageProps) {
           {[70, 225, 410].map((x) => (
             <line key={x} data-trace x1={x} y1="339" x2={x} y2="351" stroke={TRAIT_COTE} />
           ))}
-          <text x="140" y="358" fill="var(--color-signal)" fontSize="11" fontFamily="var(--font-mono)">
+          <text
+            x="140"
+            y="358"
+            fill="var(--color-signal)"
+            fontSize="11"
+            fontFamily="var(--font-mono)"
+          >
             4,20 m
           </text>
-          <text x="300" y="358" fill="var(--color-signal)" fontSize="11" fontFamily="var(--font-mono)">
+          <text
+            x="300"
+            y="358"
+            fill="var(--color-signal)"
+            fontSize="11"
+            fontFamily="var(--font-mono)"
+          >
             5,10 m
           </text>
         </g>
@@ -98,10 +118,22 @@ export function PlanFerraillage({ className }: PlanFerraillageProps) {
           {[40, 180, 320].map((y) => (
             <line key={y} data-trace x1="424" y1={y} x2="436" y2={y} stroke={TRAIT_COTE} />
           ))}
-          <text x="440" y="114" fill="var(--color-signal)" fontSize="11" fontFamily="var(--font-mono)">
+          <text
+            x="440"
+            y="114"
+            fill="var(--color-signal)"
+            fontSize="11"
+            fontFamily="var(--font-mono)"
+          >
             +3,20
           </text>
-          <text x="440" y="254" fill="var(--color-signal)" fontSize="11" fontFamily="var(--font-mono)">
+          <text
+            x="440"
+            y="254"
+            fill="var(--color-signal)"
+            fontSize="11"
+            fontFamily="var(--font-mono)"
+          >
             +0,00
           </text>
         </g>

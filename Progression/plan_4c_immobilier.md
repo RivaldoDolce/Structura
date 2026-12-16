@@ -6,18 +6,18 @@
 
 ## 1. Statut : TERMINÉ
 
-| Bloc | Statut |
-|------|--------|
-| Contrats | `immobilier.read/create/update/publish` dans `packages/contracts/permissions.ts` |
-| Domaine | `apps/admin/src/domaine/immobilier.ts` — 18 tests verts |
-| Schémas | `apps/admin/src/schemas/immobilier.ts` — 11 tests verts |
-| Dépôt | `apps/admin/src/repositories/biens-immobilier-en-memoire.ts` — 11 tests verts |
-| Fixtures | `apps/admin/src/fixtures/biens-immobilier.ts` — 6 biens |
-| Écrans | `apps/admin/src/features/immobilier/*` — 12 fichiers |
-| Navigation | Entrée activée, `permission: immobilier.read`, `disponible: true` |
-| Routeur | 3 routes montées |
-| Dépôt mock | `biens-immobilier` câblé dans `MockAdminRepository` |
-| Contrat repo | 6 méthodes ajoutées à `AdminRepository` |
+| Bloc         | Statut                                                                           |
+| ------------ | -------------------------------------------------------------------------------- |
+| Contrats     | `immobilier.read/create/update/publish` dans `packages/contracts/permissions.ts` |
+| Domaine      | `apps/admin/src/domaine/immobilier.ts` — 18 tests verts                          |
+| Schémas      | `apps/admin/src/schemas/immobilier.ts` — 11 tests verts                          |
+| Dépôt        | `apps/admin/src/repositories/biens-immobilier-en-memoire.ts` — 11 tests verts    |
+| Fixtures     | `apps/admin/src/fixtures/biens-immobilier.ts` — 6 biens                          |
+| Écrans       | `apps/admin/src/features/immobilier/*` — 12 fichiers                             |
+| Navigation   | Entrée activée, `permission: immobilier.read`, `disponible: true`                |
+| Routeur      | 3 routes montées                                                                 |
+| Dépôt mock   | `biens-immobilier` câblé dans `MockAdminRepository`                              |
+| Contrat repo | 6 méthodes ajoutées à `AdminRepository`                                          |
 
 Total : 40 tests (3 fichiers), tous verts.
 

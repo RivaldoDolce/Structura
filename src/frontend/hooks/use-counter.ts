@@ -20,15 +20,9 @@ export function useCounter({
   const animationsReduites = useReducedMotion();
 
   useEffect(() => {
-    if (end === 0) {
-      setCompte(0);
-      return;
-    }
+    if (end === 0) return;
 
-    if (animationsReduites) {
-      setCompte(end);
-      return;
-    }
+    if (animationsReduites) return;
 
     let origine: number | null = null;
     let cadre = 0;
@@ -61,5 +55,6 @@ export function useCounter({
     return () => annule(cadre);
   }, [end, duration, delay, decimals, animationsReduites]);
 
-  return compte;
+  if (animationsReduites) return end;
+  return end === 0 ? 0 : compte;
 }

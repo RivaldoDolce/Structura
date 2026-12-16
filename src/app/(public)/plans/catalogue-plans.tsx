@@ -44,12 +44,19 @@ export function CataloguePlans({ plans }: CataloguePlansProps) {
       className="st-beton st-lisiere relative overflow-hidden py-20 md:py-28"
     >
       <div data-maille aria-hidden="true">
-        <BlueprintGrid density="fine" fade="both" teinte="beton" className="absolute inset-0 opacity-60" />
+        <BlueprintGrid
+          density="fine"
+          fade="both"
+          teinte="beton"
+          className="absolute inset-0 opacity-60"
+        />
       </div>
 
       <div className="max-w-content relative mx-auto px-4 md:px-6">
         <Kicker number="02" label="CATALOGUE" tone={ton.cartouche} className="mb-4" />
-        <h2 className={cn("font-display text-h2 font-bold", ton.titre)}>Plans prêts à construire</h2>
+        <h2 className={cn("font-display text-h2 font-bold", ton.titre)}>
+          Plans prêts à construire
+        </h2>
         <p className={cn("text-body mt-4 max-w-2xl", ton.texte)}>
           Dossier complet, adaptable à votre terrain. Aperçu filigrané avant achat.
         </p>

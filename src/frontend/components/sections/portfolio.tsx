@@ -58,7 +58,9 @@ export function Portfolio({ projects, lumiere = "sombre", className }: Portfolio
         <div className="mb-16 flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <div>
             <Kicker number="03" label="PORTFOLIO" tone={ton.cartouche} className="mb-4" />
-            <h2 className={cn("font-display text-h2 font-bold", clair ? ton.titre : "text-ink-soft")}>
+            <h2
+              className={cn("font-display text-h2 font-bold", clair ? ton.titre : "text-ink-soft")}
+            >
               Nos <span className={ton.titre}>réalisations</span>
             </h2>
             <p className={cn("text-body mt-4 max-w-2xl", ton.texte)}>

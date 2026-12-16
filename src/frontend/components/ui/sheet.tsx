@@ -25,7 +25,6 @@ export interface SheetContentProps
 
 const Sheet = SheetPrimitive.Root;
 const SheetTrigger = SheetPrimitive.Trigger;
-const SheetClose = SheetPrimitive.Close;
 
 function SheetContent({ className, children, side = "right", ...props }: SheetContentProps) {
   return (
@@ -43,10 +42,6 @@ function SheetContent({ className, children, side = "right", ...props }: SheetCo
       </SheetPrimitive.Content>
     </SheetPrimitive.Portal>
   );
-}
-
-function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("flex flex-col gap-2 p-6", className)} {...props} />;
 }
 
 function SheetTitle({ className, ...props }: React.ComponentProps<typeof SheetPrimitive.Title>) {
@@ -67,4 +62,4 @@ function SheetDescription({
   );
 }
 
-export { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger };
+export { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger };

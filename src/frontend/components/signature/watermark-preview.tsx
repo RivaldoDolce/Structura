@@ -102,7 +102,9 @@ export function WatermarkPreview({
         />
       </div>
 
-      <div className={cn("mt-3 flex items-center gap-2", clair ? "text-encre-soft" : "text-ink-soft")}>
+      <div
+        className={cn("mt-3 flex items-center gap-2", clair ? "text-encre-soft" : "text-ink-soft")}
+      >
         <svg
           aria-hidden="true"
           fill="none"

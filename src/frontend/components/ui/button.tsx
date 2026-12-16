@@ -16,7 +16,9 @@ const boutonVariantes = cva(
     variants: {
       variant: {
         default: "bg-accent text-accent-encre hover:bg-accent-survol",
-        secondary: "border border-line bg-surface text-ink hover:border-line-strong hover:bg-elevated",        outline: "border border-line-strong bg-transparent text-ink hover:bg-elevated",
+        secondary:
+          "border border-line bg-surface text-ink hover:border-line-strong hover:bg-elevated",
+        outline: "border border-line-strong bg-transparent text-ink hover:bg-elevated",
         ghost: "text-ink-soft hover:bg-elevated hover:text-ink",
         destructive: "bg-danger-matiere text-blanc hover:bg-danger-matiere/90",
         link: "text-signal underline-offset-4 hover:underline",
@@ -50,4 +52,4 @@ function Button({ className, variant, size, asChild = false, ...props }: ButtonP
   return <button type="button" className={classes} {...props} />;
 }
 
-export { Button, boutonVariantes };
+export { Button };

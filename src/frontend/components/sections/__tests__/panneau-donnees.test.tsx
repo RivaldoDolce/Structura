@@ -12,7 +12,7 @@ describe("PanneauDonnees", () => {
           { label: "Superficie", valeur: "180 m²" },
           { label: "Niveaux", valeur: "2" },
         ]}
-      />,
+      />
     );
 
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(/Villa F4/);
@@ -26,7 +26,7 @@ describe("PanneauDonnees", () => {
         kicker={{ number: "03", label: "FICHE TECHNIQUE" }}
         titre="Villa F4"
         lignes={[{ label: "Superficie", valeur: "180 m²" }]}
-      />,
+      />
     );
 
     expect(container.firstElementChild).toHaveClass("bg-surface-planche");
@@ -41,7 +41,7 @@ describe("PanneauDonnees", () => {
         lignes={[{ label: "Superficie", valeur: "180 m²" }]}
       >
         <p>Dossier de permis inclus.</p>
-      </PanneauDonnees>,
+      </PanneauDonnees>
     );
 
     expect(screen.getByText("Dossier de permis inclus.")).toBeInTheDocument();
@@ -54,7 +54,7 @@ describe("PanneauDonnees", () => {
         titre="Six contrôles"
         lignes={[{ label: "Titre foncier", valeur: "Vérifié au cadastre" }]}
         lumiere="beton"
-      />,
+      />
     );
 
     const panneau = container.firstElementChild;

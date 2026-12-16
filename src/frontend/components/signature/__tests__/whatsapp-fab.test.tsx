@@ -56,9 +56,7 @@ describe("WhatsAppFab", () => {
     Object.defineProperty(window, "scrollY", { value: 500, writable: true, configurable: true });
     fireEvent.scroll(window);
 
-    expect(screen.getByRole("link", { name: /whatsapp/i })).toHaveClass(
-      "bg-whatsapp-contraste",
-    );
+    expect(screen.getByRole("link", { name: /whatsapp/i })).toHaveClass("bg-whatsapp-contraste");
     expect(screen.getByRole("link", { name: /whatsapp/i })).not.toHaveClass("bg-whatsapp");
   });
 });

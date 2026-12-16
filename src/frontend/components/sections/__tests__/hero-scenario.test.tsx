@@ -36,11 +36,7 @@ const DECOR = (
 
 function rendAvecDecor() {
   const racine = createRef<HTMLDivElement>();
-  const decor = (
-    <div ref={racine}>
-      {DECOR}
-    </div>
-  );
+  const decor = <div ref={racine}>{DECOR}</div>;
 
   render(decor);
   const trace = racine.current!.querySelector("[data-trace]") as SVGPolygonElement;

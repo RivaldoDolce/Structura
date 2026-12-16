@@ -15,16 +15,16 @@ Les trois éléments hors kit ajoutés dans `.charte-tmp` (`charte.txt`, `cherch
 
 Points vérifiés dans le PDF (10 pages) :
 
-| Exigence | État de départ | Décision |
-| --- | --- | --- |
-| Palette 60/30/10, latérite comme seul accent | cyan `#22d3ee`, bleu `#3b82f6`, ambre `#f59e0f`, ivoire `#f1ece2` | tokens ramenés à bleu nuit / blanc / béton / latérite |
-| Trois polices (Space Grotesk, Inter, IBM Plex Mono) | Space Grotesk, Inter, **JetBrains Mono**, **Fraunces** (serif éditoriale) | JetBrains Mono → IBM Plex Mono ; Fraunces retirée |
-| Hiérarchie 48/52 · 32/38 · 16/25 · 12 caps | display fluide jusqu'à 96 px, corps 16/27 | échelle bornée à 48 px, interlignes 1,08 / 1,19 / 1,56 |
-| Angles vifs, 4 px max, filets 1 px plutôt qu'ombres | rayons 10–20 px + pilules, `shadow-card`, `shadow-glow` | rampe de rayons née à 4 px, ombres réservées aux couches posées |
-| Logo officiel (kit vectoriel) | monogramme cyan détouré (`monogramme-sceau.png`) | blocs du kit dans `public/brand`, `VerrouMarque` |
-| Favicon = signature-icône | favicon hérité du monogramme | `public/brand/.../structura-signature-icone.svg` + PNG 192/512/180 + `.ico` |
-| Images réelles | photos de chantier déjà en place | rien à générer, suite du lot V3 |
-| « strutura.netlify.app » | aucune occurrence dans le code ; `SITE_URL` = `structura-cm.com` | à arbitrer avec le client (domaine réservé) |
+| Exigence                                            | État de départ                                                            | Décision                                                                    |
+| --------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Palette 60/30/10, latérite comme seul accent        | cyan `#22d3ee`, bleu `#3b82f6`, ambre `#f59e0f`, ivoire `#f1ece2`         | tokens ramenés à bleu nuit / blanc / béton / latérite                       |
+| Trois polices (Space Grotesk, Inter, IBM Plex Mono) | Space Grotesk, Inter, **JetBrains Mono**, **Fraunces** (serif éditoriale) | JetBrains Mono → IBM Plex Mono ; Fraunces retirée                           |
+| Hiérarchie 48/52 · 32/38 · 16/25 · 12 caps          | display fluide jusqu'à 96 px, corps 16/27                                 | échelle bornée à 48 px, interlignes 1,08 / 1,19 / 1,56                      |
+| Angles vifs, 4 px max, filets 1 px plutôt qu'ombres | rayons 10–20 px + pilules, `shadow-card`, `shadow-glow`                   | rampe de rayons née à 4 px, ombres réservées aux couches posées             |
+| Logo officiel (kit vectoriel)                       | monogramme cyan détouré (`monogramme-sceau.png`)                          | blocs du kit dans `public/brand`, `VerrouMarque`                            |
+| Favicon = signature-icône                           | favicon hérité du monogramme                                              | `public/brand/.../structura-signature-icone.svg` + PNG 192/512/180 + `.ico` |
+| Images réelles                                      | photos de chantier déjà en place                                          | rien à générer, suite du lot V3                                             |
+| « strutura.netlify.app »                            | aucune occurrence dans le code ; `SITE_URL` = `structura-cm.com`          | à arbitrer avec le client (domaine réservé)                                 |
 
 ## 1. Lot A — Assets de marque ✅ livré
 
@@ -53,7 +53,7 @@ perd son étape « sceau » devenue morte.
   (+ survol `#eea87e`, 7,42:1), signal sur clair `#a64d1c` (+ survol `#8a3f12`, 5,68:1).
 - Couleurs du logo exposées (`#5e656c`, `#3e4a56`, `#e3925f`, `#7a3812`) pour les tracés SVG
   (grue, poutre, plan dessiné) ; sémantiques reprises du back-office (succès/attention/danger
-  + matière danger).
+  - matière danger).
 - Suppression de `blueprint` (cyan), `steel*`, `safety*`, `cuivre/terre/sable/bois-nuit`,
   `shadow-card`, `shadow-glow`, `--font-editorial`, et du rayon pilule.
 - Échelles : rayons 2 / 3 / 4 px ; typographie 48-52, 32-38, 16-25, 12 caps ;
@@ -93,7 +93,7 @@ conservé : couleur d'un tiers, pas un accent de marque).
 ## 6. Lot F — Pages et scènes ✅ livré
 
 - Titres ramenés à l'échelle de la charte, accents latérite, chiffres clés en Space Grotesk
-  + `tabular-nums`, cartouches mono 12 px capitales ;
+  - `tabular-nums`, cartouches mono 12 px capitales ;
 - hero d'accueil : l'italique serif « confiance » devient un accent latérite (règle
   « latérite textuelle seulement à partir de 24 px sur bleu nuit ») ;
 - respirations alignées sur la grille 8 px des bandes (8/16/24/32/48/64), quadruple
@@ -107,7 +107,7 @@ conservé : couleur d'un tiers, pas un accent de marque).
   et à la liste des couleurs de charte, verrou des chemins d'assets de marque, sizes
   minimales du verrou, correspondance tokens CSS ↔ `tokens.ts`.
 - `scripts/contrastes-marque.mjs` : contrat AA des deux lumières (texte, signal, matière
-  + encre blanche, filets), exécuté dans les tests ; remplace `contrastes-v2.mjs`.
+  - encre blanche, filets), exécuté dans les tests ; remplace `contrastes-v2.mjs`.
 - Mise à jour des gardes V3 existantes (`regles-v3.test.ts`) et des tests de composants
   touchés par le changement de rôle couleur.
 
@@ -127,8 +127,8 @@ La charte est écrite pour un imprimeur ; trois de ses règles ne se transposent
    occurrence de `text-accent`). Le petit texte d'accent (libellé mono 12 px, cotes, valeurs)
    prend `signal` `#e3925f`, la face claire de la signature — 7,42:1 sur bleu nuit, donc lisible
    là où `#b9561f` ne l'est pas (3,14:1). L'intention de la règle est tenue, pas sa lettre.
-2. **« Un seul accent par page. »** Phrase lue page 9 dans la colonne « Documents » : *un seul
-   élément latérite par page — le total TTC d'un devis, ou rien sur un courrier*. Sur une page
+2. **« Un seul accent par page. »** Phrase lue page 9 dans la colonne « Documents » : _un seul
+   élément latérite par page — le total TTC d'un devis, ou rien sur un courrier_. Sur une page
    web, l'appliquer au mot près supprimerait les appels à l'action secondaires et les états de
    survol, donc la conversion. Retenu : **un seul accent dominant par écran** (l'appel à l'action
    principal), les autres emplois restant de surface petite (filet, libellé, progress bar). La

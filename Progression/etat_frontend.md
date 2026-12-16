@@ -98,6 +98,7 @@ marque, `sections/` compose les pages et les scènes métier. La projection publ
 ## Référence stratégique : Cahier de refonte V3 (`docs/Guide/refonte_structura_v3.md`)
 
 Le projet entre dans la mise en œuvre de la V3 structurée en 7 lots (Lots 0 à 6) :
+
 - **Lot 0** : Garde-fous TDD (non-régression composition, surfaces, kickers, CTA, tabulaires).
 - **Lot 1** : Visage du site (Header institutionnel avec monogramme + underline + transitions ciblées ; Hero avec un seul porteur de plan, H1 équilibré sans veuve, lisibilité photo).
 - **Lot 2** : Coutures entre actes (`st-lisiere` contextuelle au voisin, séparation clair→clair nette).
@@ -107,6 +108,7 @@ Le projet entre dans la mise en œuvre de la V3 structurée en 7 lots (Lots 0 à
 - **Lot 6** : Progressive enhancement (View Transitions facultatives).
 
   Le tunnel `/devis` reste public : le réserver aux connectés tuerait la conversion.
+
 - **Pages** : accueil, `/plans` + `/plans/[reference]` (lus depuis le magasin
   public `@/lib/data/magasin-public`), `/portfolio` + `/portfolio/[slug]` (lus
   depuis le magasin public), `/ingenierie`, `/ebenisterie`, `/immobilier`,
@@ -153,3 +155,25 @@ Le projet entre dans la mise en œuvre de la V3 structurée en 7 lots (Lots 0 à
 - Journal chantier : `docs/ui-maquettes/mobile/02-15_journal-chantier-diaspora.png`.
 - Tunnel devis : `docs/ui-maquettes/mobile/02-05_tunnel-devis-4-ecrans.png`.
 - Détail : `Progression/plan_sprint4.md`, `Progression/evolution_frontend.md`.
+
+---
+
+## 2026-12-16 — Tunnel de devis à 4 étapes (pièces jointes + frais)
+
+- `devis-wizard.tsx` : nouvelle étape **« Pièces jointes »** entre « Besoin » et
+  « Coordonnées » (dépôt multiple, retrait local, progression dynamique
+  `TOTAL_ETAPES`, aria-label sur l'input fichier) et encart transparent
+  **« Frais de dossier 25 000 FCFA »**, explicitement non bloquants.
+- `api-devis.ts` : `deposerPiece` (corps binaire vers `/api/devis/fichiers`,
+  contrôles d'ergonomie côté client — le serveur reste l'autorité), validation
+  stricte de la réponse serveur (UUID, bornes) ; la demande transmise embarque
+  `details.pieces` (ids serveur) et `details.fraisDemande: 25_000`.
+- `site-header.tsx` : conteneur `max-w-content` — le verrou de marque et le CTA
+  devis s'alignent désormais sur le hero (test de géométrie ajouté).
+- Espace client réel : `/compte/chantier` (liste) et `/compte/chantier/[id]`
+  (détail avec prochaine échéance de paiement mise en évidence), RSC avec
+  session vérifiée ; `/compte` redirige vers la liste.
+- **98 tests** sur signature/wizard (dont dépôt de pièces et frais transmis),
+  608 au total racine ; `tsc` et `eslint` sans erreur.
+- Restes : validations `next build` et parcours mobile réel (consigne de
+  restriction mémoire sur cette session).

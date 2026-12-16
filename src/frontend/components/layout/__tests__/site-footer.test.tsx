@@ -25,9 +25,10 @@ describe("SiteFooter", () => {
     ).toBeInTheDocument();
     // Le verrou est le bloc complet du kit : baseline et ligne d'activités sont
     // portées par son texte alternatif, jamais recopiées en doublon.
-    expect(
-      screen.getByRole("img", { name: /penser juste\. bâtir solide\./i })
-    ).toHaveAttribute("src", "/brand/bloc.svg");
+    expect(screen.getByRole("img", { name: /penser juste\. bâtir solide\./i })).toHaveAttribute(
+      "src",
+      "/brand/bloc.svg"
+    );
     expect(screen.getByText(/cameroun/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /690 000 000/ })).toHaveAttribute(
       "href",

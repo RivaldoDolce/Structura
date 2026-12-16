@@ -72,10 +72,18 @@ export function PanneauDonnees({
         className="max-w-content relative mx-auto px-4 md:px-6"
       >
         <motion.div variants={fadeUpItem}>
-          <Kicker number={kicker.number} label={kicker.label} tone={ton.cartouche} className="mb-4" />
+          <Kicker
+            number={kicker.number}
+            label={kicker.label}
+            tone={ton.cartouche}
+            className="mb-4"
+          />
         </motion.div>
 
-        <motion.h2 variants={fadeUpItem} className={cn("font-display text-h2 font-bold", ton.titre)}>
+        <motion.h2
+          variants={fadeUpItem}
+          className={cn("font-display text-h2 font-bold", ton.titre)}
+        >
           {titre}
         </motion.h2>
 
@@ -85,7 +93,10 @@ export function PanneauDonnees({
           </motion.p>
         ) : null}
 
-        <motion.dl variants={fadeUpItem} className="mt-12 grid grid-cols-1 gap-x-12 gap-y-0 sm:grid-cols-2">
+        <motion.dl
+          variants={fadeUpItem}
+          className="mt-12 grid grid-cols-1 gap-x-12 gap-y-0 sm:grid-cols-2"
+        >
           {lignes.map((ligne) => (
             <div
               key={ligne.label}

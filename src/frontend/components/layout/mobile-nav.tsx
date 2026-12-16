@@ -153,7 +153,7 @@ export function MobileNav({ isOpen, onClose, navLinks }: MobileNavProps) {
                     <Link
                       href={lien.href}
                       onClick={onClose}
-                      className="font-display text-ink hover:text-signal block text-h2 font-semibold transition-colors"
+                      className="font-display text-ink hover:text-signal text-h2 block font-semibold transition-colors"
                     >
                       {lien.label}
                     </Link>
@@ -168,7 +168,9 @@ export function MobileNav({ isOpen, onClose, navLinks }: MobileNavProps) {
               exit={{ opacity: 0, y: 12 }}
               transition={{
                 duration: animationsReduites ? 0 : durations.reveal,
-                delay: animationsReduites ? 0 : navLinks.length * durations.stagger + durations.stagger,
+                delay: animationsReduites
+                  ? 0
+                  : navLinks.length * durations.stagger + durations.stagger,
               }}
               className="px-4 pb-8"
             >

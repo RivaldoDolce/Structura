@@ -24,7 +24,7 @@ describe("CtaChaud", () => {
         accroche="Décrivez votre projet, nous revenons vers vous sous 24 h."
         actionPrincipale={{ label: "Demander un devis", href: "/devis" }}
         actionSecondaire={{ label: "Écrire sur WhatsApp", href: "https://wa.me/237690000000" }}
-      />,
+      />
     );
 
     expect(screen.getByRole("region", { name: /démarrer/i })).toBeInTheDocument();
@@ -44,7 +44,7 @@ describe("CtaChaud", () => {
         kicker={{ number: "07", label: "DÉMARRER" }}
         titre="Le devis en deux minutes"
         actionPrincipale={{ label: "Demander un devis", href: "/devis" }}
-      />,
+      />
     );
 
     expect(container.firstElementChild).toHaveClass("st-atelier");
@@ -57,7 +57,7 @@ describe("CtaChaud", () => {
         kicker={{ number: "07", label: "DÉMARRER" }}
         titre="Le devis en deux minutes"
         actionPrincipale={{ label: "Demander un devis", href: "/devis" }}
-      />,
+      />
     );
 
     expect(screen.getAllByRole("link")).toHaveLength(1);

@@ -58,10 +58,7 @@ const GESTE = {
       hrefLabel: "Commander la pièce",
     },
   ],
-} satisfies Pick<
-  Parameters<typeof SceneGeste>[0],
-  "etapes"
->;
+} satisfies Pick<Parameters<typeof SceneGeste>[0], "etapes">;
 
 /**
  * LOT 3B — Scénarisation du geste ébéniste (V3 §8 « une page = une séquence
@@ -146,9 +143,7 @@ describe("SceneGeste", () => {
     expect(titre.className).toContain("text-ink");
     expect(titre.className).not.toContain("text-encre");
 
-    const description = within(carte as HTMLElement).getByText(
-      GESTE.etapes[1].description
-    );
+    const description = within(carte as HTMLElement).getByText(GESTE.etapes[1].description);
     expect(description.className).toContain("text-ink-soft");
     expect(description.className).not.toContain("text-encre");
   });

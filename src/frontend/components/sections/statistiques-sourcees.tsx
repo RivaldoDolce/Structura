@@ -83,7 +83,10 @@ export function StatistiquesSourcees({
             {titre}
           </motion.h2>
           {accroche ? (
-            <motion.p variants={fadeUpItem} className={cn("text-body mx-auto mt-4 max-w-2xl", ton.texte)}>
+            <motion.p
+              variants={fadeUpItem}
+              className={cn("text-body mx-auto mt-4 max-w-2xl", ton.texte)}
+            >
               {accroche}
             </motion.p>
           ) : null}

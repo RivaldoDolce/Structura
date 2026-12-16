@@ -75,7 +75,7 @@ const PRESENTATIONS: Record<StatutJalon, PresentationStatut> = {
 };
 
 export const LIBELLES_STATUT: Record<StatutJalon, string> = Object.fromEntries(
-  STATUTS_JALON.map((statut) => [statut, PRESENTATIONS[statut].libelle]),
+  STATUTS_JALON.map((statut) => [statut, PRESENTATIONS[statut].libelle])
 ) as Record<StatutJalon, string>;
 
 export function presentationStatut(statut: StatutJalon): PresentationStatut {

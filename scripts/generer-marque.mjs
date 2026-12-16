@@ -241,9 +241,23 @@ const og =
   `<svg xmlns="http://www.w3.org/2000/svg" width="${LARGEUR_OG}" height="${HAUTEUR_OG}" viewBox="0 0 ${LARGEUR_OG} ${HAUTEUR_OG}">` +
   `<rect width="${LARGEUR_OG}" height="${HAUTEUR_OG}" fill="${ico.fond}"/>` +
   maille.join("") +
-  filet(MARGE_OG, HAUTEUR_OG - MARGE_OG, LARGEUR_OG - MARGE_OG, HAUTEUR_OG - MARGE_OG, ico.filet, 1) +
+  filet(
+    MARGE_OG,
+    HAUTEUR_OG - MARGE_OG,
+    LARGEUR_OG - MARGE_OG,
+    HAUTEUR_OG - MARGE_OG,
+    ico.filet,
+    1
+  ) +
   filet(MARGE_OG, HAUTEUR_OG - MARGE_OG, MARGE_OG + 160, HAUTEUR_OG - MARGE_OG, ico.accent, 1) +
-  filet(LARGEUR_OG - MARGE_OG, MARGE_OG - 48, LARGEUR_OG - MARGE_OG, HAUTEUR_OG - MARGE_OG, ico.filet, 1) +
+  filet(
+    LARGEUR_OG - MARGE_OG,
+    MARGE_OG - 48,
+    LARGEUR_OG - MARGE_OG,
+    HAUTEUR_OG - MARGE_OG,
+    ico.filet,
+    1
+  ) +
   croix(MARGE_OG, MARGE_OG - 48, 12, ico.encre) +
   croix(LARGEUR_OG - MARGE_OG, MARGE_OG - 48, 12, ico.encre) +
   `<image x="${MARGE_OG}" y="${Math.round((HAUTEUR_OG - hauteurLogoOg) / 2) - 24}" width="${LARGEUR_LOGO_OG}" height="${hauteurLogoOg}" href="data:image/svg+xml;base64,${Buffer.from(blocSansFond).toString("base64")}"/>` +

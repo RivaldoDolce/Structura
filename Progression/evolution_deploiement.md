@@ -9,8 +9,8 @@ Plan associé : `Progression/plan_deploiement_netlify.md`
 - **`netlify.toml`** (nouveau) : build `npm run db:generate && npm run build`, publish `.next`,
   `NODE_VERSION = 22`. Aucun pin de l'adaptateur Next.js (recommandation officielle : Netlify
   installe et met à jour automatiquement l'adaptateur OpenNext, qui provisionne le middleware en
-  edge function et les pages en functions). Les en-têtes de sécurité et la redirection `/compte`
-  restent déclarés **une seule fois** dans `next.config.ts` — pas de duplication ici.
+  edge function et les pages en functions). Les en-têtes de sécurité restent déclarés **une seule fois**
+  dans `next.config.ts` — pas de duplication ici.
 - **`README.md` §Déploiement** : section « Netlify (prévisualisation du frontend) » ajoutée
   au-dessus du plan Vercel restant, pour que la doc reflète le canal de publication réel.
 - **Périmètre du projet racine** (le monorepo `apps/` et `packages/` arrivait de l'extérieur) :
@@ -53,6 +53,8 @@ Plan associé : `Progression/plan_deploiement_netlify.md`
 - Conséquence : la migration back-office doit être **verte en typecheck avant d'être poussée**,
   sinon le build Netlify échouera — l'ancien site restera en ligne (Netlify conserve le dernier
   déploiement valide), aucun risque pour le client.
-- Aucune variable secrète posée : backend non déployé (`DATABASE_URL`, `AUTH_SECRET`,
-  `CINETPAY_*`, `R2_*`, `UPSTASH_*`, `RESEND_*` hors périmètre pour l'instant).
+- Aucune variable secrète posée : le socle backend est développé mais non déployé
+  (`DATABASE_URL`, Supabase, `JOURNAL_IP_PEPPER`, `CINETPAY_*`, `R2_*`, `UPSTASH_*`,
+  `RESEND_*` hors périmètre de la preview Netlify). Voir `.env.example` et
+  `Progression/evolution_backend.md`.
 - `.env` reste gitignoré : rien ne part vers GitHub ni vers Netlify.

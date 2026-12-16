@@ -114,15 +114,6 @@ export const durations = {
   stagger: 0.06,
 } as const;
 
-/**
- * Noms de l'échelle de durées, dans l'ordre croissant.
- *
- * Exposé pour qu'un test puisse composer un nom d'utilitaire Tailwind
- * (`duration-cinematic`) à partir de l'échelle, plutôt que de recopier une
- * durée littérale qui divergerait dès le prochain réglage.
- */
-export const durationNames: readonly string[] = Object.keys(durations).map(versKebab);
-
 /** Durée d’un geste ample et décoratif : survol de carte, révélation d’image. */
 export const DUREE_REVELATION = "reveal" as const;
 

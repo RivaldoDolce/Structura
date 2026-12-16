@@ -43,7 +43,7 @@ describe("Page d'accueil", () => {
     const methode = screen.getByRole("region", { name: /le chantier, étape par étape/i });
     expect(methode.querySelectorAll('[role="img"]')).toHaveLength(0);
     expect(
-      within(methode).getByRole("slider", { name: /comparaison avant\/après/i }),
+      within(methode).getByRole("slider", { name: /comparaison avant\/après/i })
     ).toBeInTheDocument();
     expect(screen.getByRole("region", { name: /démarrer/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /demander un devis gratuit/i })).toHaveAttribute(

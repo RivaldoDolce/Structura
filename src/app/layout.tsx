@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Inter, Space_Grotesk } from "next/font/google";
 import { MotionProvider } from "@/frontend/components/providers";
+import { serialiserJsonLd } from "@/shared/lib/json-ld";
 import { THEME_COLOR } from "@/frontend/lib/tokens";
 import {
   MARQUE_BASELINE,
@@ -139,7 +140,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="bg-fond text-ink min-h-screen font-sans antialiased">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(donneesStructurees) }}
+          dangerouslySetInnerHTML={{ __html: serialiserJsonLd(donneesStructurees) }}
         />
         <MotionProvider>{children}</MotionProvider>
       </body>

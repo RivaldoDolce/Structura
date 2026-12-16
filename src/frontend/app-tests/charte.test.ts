@@ -104,7 +104,9 @@ describe("Charte — palette et contrastes", () => {
 
   it("garde `tokens.ts` miroir exact du thème et de la couleur d'en-tête mobile", () => {
     const depuisJs = new Set(
-      Object.keys(colors).map((nom) => nom.replace(/[A-Z]/g, (lettre) => `-${lettre.toLowerCase()}`))
+      Object.keys(colors).map((nom) =>
+        nom.replace(/[A-Z]/g, (lettre) => `-${lettre.toLowerCase()}`)
+      )
     );
     const depuisCss = new Set(
       [...BLOC_THEME.matchAll(/--color-([a-z0-9-]+):/g)].map(([, nom]) => nom)
@@ -158,8 +160,8 @@ describe("Charte — polices et formes", () => {
     expect(titres.length).toBe(6);
 
     for (const [, nom, valeur] of titres) {
-      const maximums = [...valeur.matchAll(/(\d+(?:\.\d+)?)rem/g)].map(([, taille]) =>
-        Number(taille) * 16
+      const maximums = [...valeur.matchAll(/(\d+(?:\.\d+)?)rem/g)].map(
+        ([, taille]) => Number(taille) * 16
       );
       expect(Math.max(...maximums), `--text-${nom} dépasse 48 px`).toBeLessThanOrEqual(48);
     }
@@ -196,7 +198,9 @@ describe("Charte — verrou de marque et kit fourni", () => {
     for (const nom of readdirSync(DOSSIER_MARQUE)) {
       if (!nom.endsWith(".svg")) continue;
       const contenu = readFileSync(path.join(DOSSIER_MARQUE, nom), "utf8");
-      expect(contenu, `${nom} contient un exécutable`).not.toMatch(/<script|onload\s*=|javascript:/i);
+      expect(contenu, `${nom} contient un exécutable`).not.toMatch(
+        /<script|onload\s*=|javascript:/i
+      );
     }
   });
 

@@ -73,24 +73,23 @@ export function SiteHeader() {
         data-compact={compact ? "true" : "false"}
         className={cn(
           "fixed top-0 right-0 left-0 z-40 border-b",
-          compact ? "h-[var(--hauteur-en-tete)]" : "h-[var(--hauteur-en-tete)] md:h-[var(--hauteur-en-tete-bandeau)]",
+          compact
+            ? "h-[var(--hauteur-en-tete)]"
+            : "h-[var(--hauteur-en-tete)] md:h-[var(--hauteur-en-tete-bandeau)]",
           defile ? "border-line bg-fond/92 backdrop-blur-md" : "border-transparent",
           // Propriétés nommées, jamais `all` : la hauteur est animable sans
           // reflow du document, l'en-tête étant hors du flux.
           !animationsReduites &&
-            "transition-[background-color,border-color,backdrop-filter,height] duration-standard ease-out-expo"
+            "duration-standard ease-out-expo transition-[background-color,border-color,backdrop-filter,height]"
         )}
       >
-        <div className="mx-auto h-full w-full max-w-[112rem] px-4 md:px-6">
+        <div className="max-w-content mx-auto h-full w-full px-4 md:px-6">
           {/* Grille 3 zones : verrou à l'extrême gauche, navigation centrée,
               appel à l'action à l'extrême droite. Le conteneur est borné
               (`max-w-*`) et rempli (`w-full`) : sans cela, la grille s'étire sur
               toute la fenêtre large et le verrou dérive de l'aplomb du contenu
               au lieu d'en être le point d'ancrage. */}
-          <div
-            data-barre
-            className="grid h-full grid-cols-[auto_1fr_auto] items-center gap-4"
-          >
+          <div data-barre className="grid h-full grid-cols-[auto_1fr_auto] items-center gap-4">
             <Link
               href="/"
               aria-label="STRUCTURA — Accueil"
@@ -104,7 +103,10 @@ export function SiteHeader() {
               </span>
             </Link>
 
-            <nav aria-label="Navigation principale" className="hidden items-center justify-center gap-8 md:flex">
+            <nav
+              aria-label="Navigation principale"
+              className="hidden items-center justify-center gap-8 md:flex"
+            >
               {LIENS_NAVIGATION.map((lien) => (
                 <Link
                   key={lien.href}

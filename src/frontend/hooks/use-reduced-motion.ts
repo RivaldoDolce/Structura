@@ -1,44 +1,32 @@
-import { useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
-// Préférence lue côté client uniquement : le rendu serveur reste déterministe.
-function litPreference(): boolean {
+// Préférences lues côté client uniquement : le rendu serveur reste déterministe.
+function litRequete(requete: string): boolean {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return window.matchMedia(requete).matches;
+}
+
+function abonneRequete(requete: string, rappel: () => void): () => void {
+  const media = window.matchMedia(requete);
+  media.addEventListener("change", rappel);
+  return () => media.removeEventListener("change", rappel);
+}
+
+function useRequeteMedia(requete: string): boolean {
+  const abonnement = useCallback((rappel: () => void) => abonneRequete(requete, rappel), [requete]);
+  const instantane = useCallback(() => litRequete(requete), [requete]);
+  return useSyncExternalStore(abonnement, instantane, () => false);
 }
 
 export function useReducedMotion(): boolean {
-  const [reduite, setReduite] = useState(litPreference);
-
-  useEffect(() => {
-    const requete = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const actualise = (evenement: MediaQueryListEvent) => setReduite(evenement.matches);
-    setReduite(requete.matches);
-    requete.addEventListener("change", actualise);
-    return () => requete.removeEventListener("change", actualise);
-  }, []);
-
-  return reduite;
+  return useRequeteMedia("(prefers-reduced-motion: reduce)");
 }
 
 /**
- * Pointeur fin (souris, pavé tactile) : seul capable d'un survol magnétique
+ * Pointeur fin (souris, pavé tactile) : seul capable d un survol magnétique
  * précis. Tactile et clavier restent inertes — le magnétisme est un bonus,
  * jamais une condition de la conversion.
  */
 export function usePointeurFin(): boolean {
-  const [fin, setFin] = useState<boolean>(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
-    return window.matchMedia("(pointer: fine)").matches;
-  });
-
-  useEffect(() => {
-    const requete = window.matchMedia("(pointer: fine)");
-    const actualise = (evenement: MediaQueryListEvent) => setFin(evenement.matches);
-    setFin(requete.matches);
-    requete.addEventListener("change", actualise);
-    return () => requete.removeEventListener("change", actualise);
-  }, []);
-
-  return fin;
+  return useRequeteMedia("(pointer: fine)");
 }
-

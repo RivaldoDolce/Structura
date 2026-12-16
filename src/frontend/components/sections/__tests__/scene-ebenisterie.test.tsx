@@ -41,7 +41,7 @@ describe("SceneEbenisterie", () => {
     expect(scene).toHaveAttribute("data-scene", "ebenisterie");
     expect(scene).toHaveAttribute("data-lumiere", "atelier");
     expect(
-      screen.getByAltText("Ébéniste d'atelier rabotant une pièce de padouk"),
+      screen.getByAltText("Ébéniste d'atelier rabotant une pièce de padouk")
     ).toBeInTheDocument();
     expect(container.querySelector(".font-display")).toHaveTextContent("Padouk");
     expect(container.querySelector(".st-atelier")).not.toBeNull();

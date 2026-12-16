@@ -38,12 +38,12 @@ l'action lisible, le dépôt revérifie le rôle et la hiérarchie avant d'écri
 
 Un acteur ne peut agir que sur un compte de rang strictement inférieur :
 
-| Acteur | Comptes gérables |
-| --- | --- |
-| `SUPER_ADMIN` | `ADMIN`, `CHEF_DE_PROJET`, `CLIENT` |
-| `ADMIN` | `CHEF_DE_PROJET`, `CLIENT` |
-| `CHEF_DE_PROJET` | aucun |
-| `CLIENT` | aucun |
+| Acteur           | Comptes gérables                    |
+| ---------------- | ----------------------------------- |
+| `SUPER_ADMIN`    | `ADMIN`, `CHEF_DE_PROJET`, `CLIENT` |
+| `ADMIN`          | `CHEF_DE_PROJET`, `CLIENT`          |
+| `CHEF_DE_PROJET` | aucun                               |
+| `CLIENT`         | aucun                               |
 
 Conséquences :
 

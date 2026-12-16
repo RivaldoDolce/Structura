@@ -96,10 +96,10 @@ export const ButtonTech = React.forwardRef<HTMLButtonElement, ButtonTechProps>(
           aria-hidden="true"
           className="rounded-control pointer-events-none absolute inset-0 overflow-hidden"
         >
-          <span className="absolute top-0 left-0 h-3 w-3 border-t-2 border-l-2 border-current opacity-0 transition-[opacity,transform] duration-standard group-hover:-translate-x-1 group-hover:-translate-y-1 group-hover:opacity-100" />
-          <span className="absolute top-0 right-0 h-3 w-3 border-t-2 border-r-2 border-current opacity-0 transition-[opacity,transform] duration-standard group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:opacity-100" />
-          <span className="absolute bottom-0 left-0 h-3 w-3 border-b-2 border-l-2 border-current opacity-0 transition-[opacity,transform] duration-standard group-hover:-translate-x-1 group-hover:translate-y-1 group-hover:opacity-100" />
-          <span className="absolute right-0 bottom-0 h-3 w-3 border-r-2 border-b-2 border-current opacity-0 transition-[opacity,transform] duration-standard group-hover:translate-x-1 group-hover:translate-y-1 group-hover:opacity-100" />
+          <span className="duration-standard absolute top-0 left-0 h-3 w-3 border-t-2 border-l-2 border-current opacity-0 transition-[opacity,transform] group-hover:-translate-x-1 group-hover:-translate-y-1 group-hover:opacity-100" />
+          <span className="duration-standard absolute top-0 right-0 h-3 w-3 border-t-2 border-r-2 border-current opacity-0 transition-[opacity,transform] group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:opacity-100" />
+          <span className="duration-standard absolute bottom-0 left-0 h-3 w-3 border-b-2 border-l-2 border-current opacity-0 transition-[opacity,transform] group-hover:-translate-x-1 group-hover:translate-y-1 group-hover:opacity-100" />
+          <span className="duration-standard absolute right-0 bottom-0 h-3 w-3 border-r-2 border-b-2 border-current opacity-0 transition-[opacity,transform] group-hover:translate-x-1 group-hover:translate-y-1 group-hover:opacity-100" />
         </span>
 
         {isLoading ? (
@@ -133,7 +133,7 @@ export const ButtonTech = React.forwardRef<HTMLButtonElement, ButtonTechProps>(
             {icon ? (
               <span
                 aria-hidden="true"
-                className="transition-transform duration-micro ease-out-expo group-hover:translate-x-1"
+                className="duration-micro ease-out-expo transition-transform group-hover:translate-x-1"
               >
                 {icon}
               </span>

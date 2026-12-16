@@ -85,7 +85,10 @@ export function ScenePlans({
           />
         </motion.div>
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
-          <motion.h2 variants={fadeUpItem} className={cn("font-display text-h2 max-w-2xl font-bold", ton.titre)}>
+          <motion.h2
+            variants={fadeUpItem}
+            className={cn("font-display text-h2 max-w-2xl font-bold", ton.titre)}
+          >
             {titre}
           </motion.h2>
           <motion.div variants={fadeUpItem}>
@@ -108,7 +111,7 @@ export function ScenePlans({
               // La charte pose des filets, pas des halos : c'est le bord qui
               // prévient, et le visuel qui zoome (le tracé de fond se retire).
               className={cn(
-                "group rounded-card bg-paper overflow-hidden border transition-[transform,border-color] duration-reveal ease-out-expo hover:-translate-y-2 hover:border-signal-encre",
+                "group rounded-card bg-paper duration-reveal ease-out-expo hover:border-signal-encre overflow-hidden border transition-[transform,border-color] hover:-translate-y-2",
                 ton.filet,
                 // Les cartes sortent légèrement de l'axe, en quinconce.
                 index === 1 && "md:translate-y-8"
@@ -133,7 +136,7 @@ export function ScenePlans({
                     alt={plan.imageAlt}
                     fill
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    className="object-cover transition-transform duration-reveal ease-out-expo group-hover:scale-[1.04]"
+                    className="duration-reveal ease-out-expo object-cover transition-transform group-hover:scale-[1.04]"
                   />
                   <span
                     aria-hidden="true"
@@ -141,7 +144,7 @@ export function ScenePlans({
                   />
                   <IllustrationPlan
                     type={plan.typeBatiment}
-                    className="pointer-events-none absolute inset-0 h-full w-full p-6 opacity-20 transition-opacity duration-reveal ease-out-expo group-hover:opacity-0"
+                    className="duration-reveal ease-out-expo pointer-events-none absolute inset-0 h-full w-full p-6 opacity-20 transition-opacity group-hover:opacity-0"
                   />
                 </span>
                 <span className="block p-5">

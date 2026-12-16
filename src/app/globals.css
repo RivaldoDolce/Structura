@@ -1,4 +1,9 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+
+/* Le site ne compile que ses propres composants. Sans source explicite,
+   Tailwind balaie aussi la documentation de progression, où des exemples
+   `var(--color-*)` produisent une règle CSS invalide. */
+@source "../";
 
 /* Design tokens — charte graphique STRUCTURA v1.0 (novembre 2026).
    Source unique de vérité : aucun composant ne porte de valeur brute. La palette,

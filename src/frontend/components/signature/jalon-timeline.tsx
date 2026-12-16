@@ -55,7 +55,7 @@ export interface JalonTimelineProps {
 const SEUIL_COLONNE = "(min-width: 768px)";
 
 /** Phrase l'écart entre le prévu et le réel, en langage de chantier. */
-export function formuleEcart(jours: number): string {
+function formuleEcart(jours: number): string {
   if (jours > 0) return `${jours} jour${jours > 1 ? "s" : ""} de retard`;
   if (jours < 0) {
     const avance = Math.abs(jours);
@@ -124,17 +124,11 @@ export function JalonTimeline({ jalons, className }: JalonTimelineProps) {
       </div>
 
       {jalons.map((jalon, index) => (
-        <CarteJalon
-          key={jalon.id}
-          jalon={jalon}
-          index={index}
-          total={jalons.length}
-        />
+        <CarteJalon key={jalon.id} jalon={jalon} index={index} total={jalons.length} />
       ))}
     </ol>
   );
 }
-
 
 interface CarteJalonProps {
   jalon: Jalon;
@@ -161,7 +155,7 @@ function CarteJalon({ jalon, index, total }: CarteJalonProps) {
       <span
         aria-hidden="true"
         className={cn(
-          "font-mono mt-6 flex h-12 w-12 items-center justify-center rounded-vif border-2 text-base md:h-14 md:w-14",
+          "rounded-vif mt-6 flex h-12 w-12 items-center justify-center border-2 font-mono text-base md:h-14 md:w-14",
           presentation.classesPoint
         )}
       >
@@ -206,7 +200,9 @@ function CarteJalon({ jalon, index, total }: CarteJalonProps) {
             {jalon.ecartJours !== undefined ? ` — ${formuleEcart(jalon.ecartJours)}` : null}
           </p>
         ) : jalon.ecartJours !== undefined ? (
-          <p className="text-small text-signal mt-3 font-medium">{formuleEcart(jalon.ecartJours)}</p>
+          <p className="text-small text-signal mt-3 font-medium">
+            {formuleEcart(jalon.ecartJours)}
+          </p>
         ) : null}
 
         {photo ? (

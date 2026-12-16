@@ -9,11 +9,6 @@ export const metadata: Metadata = {
     "Tunnel en 3 écrans : type de projet, besoin, coordonnées. Réponse garantie sous 24 h ouvrées.",
 };
 
-async function deposerDevis(donnees: { reference: string }) {
-  "use server";
-  return { ok: true, reference: donnees.reference };
-}
-
 export default function PageDevis() {
   return (
     <div className="max-w-content mx-auto px-4 py-24 md:px-6">
@@ -25,7 +20,7 @@ export default function PageDevis() {
         jusqu&apos;à l&apos;envoi.
       </p>
       <div className="mt-10">
-        <DevisWizard onSubmit={deposerDevis} />
+        <DevisWizard />
       </div>
     </div>
   );

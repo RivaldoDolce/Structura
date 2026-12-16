@@ -81,7 +81,10 @@ export function SceneEtudePrealable({
             {numero}
           </motion.p>
 
-          <motion.h2 variants={fadeUpItem} className={cn("font-display text-h2b font-bold", ton.titre)}>
+          <motion.h2
+            variants={fadeUpItem}
+            className={cn("font-display text-h2b font-bold", ton.titre)}
+          >
             {titre}
           </motion.h2>
           <motion.p variants={fadeUpItem} className={cn("text-body mt-5", ton.texte)}>
@@ -91,16 +94,24 @@ export function SceneEtudePrealable({
           {/* Relevés d'étude : un tableau, pas une galerie de cartes. */}
           <motion.dl variants={fadeUpItem} className={cn("mt-10 border-y", ton.filet)}>
             {preuves.map((preuve) => (
-              <div key={preuve.label} data-preuve className="flex items-baseline justify-between gap-6 py-3">
-                <dt className={cn("text-mono-xs font-mono uppercase", ton.texte)}>{preuve.label}</dt>
-                <dd className={cn("text-small text-right font-medium", ton.accent)}>{preuve.valeur}</dd>
+              <div
+                key={preuve.label}
+                data-preuve
+                className="flex items-baseline justify-between gap-6 py-3"
+              >
+                <dt className={cn("text-mono-xs font-mono uppercase", ton.texte)}>
+                  {preuve.label}
+                </dt>
+                <dd className={cn("text-small text-right font-medium", ton.accent)}>
+                  {preuve.valeur}
+                </dd>
               </div>
             ))}
           </motion.dl>
 
           <motion.ul variants={fadeUpItem} className="mt-8 space-y-2">
             {livrables.map((livrable) => (
-              <li key={livrable} className={cn("flex items-start gap-3 text-small", ton.texte)}>
+              <li key={livrable} className={cn("text-small flex items-start gap-3", ton.texte)}>
                 <Check aria-hidden="true" className={cn("mt-0.5 h-4 w-4 shrink-0", ton.puce)} />
                 {livrable}
               </li>
@@ -120,7 +131,7 @@ export function SceneEtudePrealable({
           variants={fadeUpItem}
           className="relative lg:-mr-[8vw] lg:pl-4"
         >
-          <div className="bg-surface-raised relative aspect-[4/5] overflow-hidden rounded-card md:aspect-[3/4]">
+          <div className="bg-surface-raised rounded-card relative aspect-[4/5] overflow-hidden md:aspect-[3/4]">
             <Image
               src={imageUrl}
               alt={imageAlt}

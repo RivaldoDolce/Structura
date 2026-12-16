@@ -59,7 +59,7 @@ async function main() {
   if (!existsSync(dossierRapports)) mkdirSync(dossierRapports, { recursive: true });
 
   const pngs = listerFichiers(dossierPublic).filter(
-    (chemin) => chemin.toLowerCase().endsWith(".png") && recettePour(chemin),
+    (chemin) => chemin.toLowerCase().endsWith(".png") && recettePour(chemin)
   );
 
   const lignesRapport = [
@@ -86,8 +86,7 @@ async function main() {
     for (const format of recette.formats) {
       const cible = png.replace(/\.png$/i, `.${format}`);
       const dejaPresent = existsSync(cible);
-      const plusRecentSource =
-        !dejaPresent || statSync(png).mtimeMs > statSync(cible).mtimeMs;
+      const plusRecentSource = !dejaPresent || statSync(png).mtimeMs > statSync(cible).mtimeMs;
 
       if (secDryRun) {
         conversions.push(`${path.basename(cible)} (simulation)`);
@@ -112,7 +111,7 @@ async function main() {
         ? `${Math.max(0, Math.round((1 - tailleConvertie / tailleSource) * 100))} %`
         : "—";
     lignesRapport.push(
-      `| \`${relatif}\` | ${formaterPoids(tailleSource)} | ${conversions.join(", ")} | ${formaterPoids(tailleConvertie)} | ${gain} |`,
+      `| \`${relatif}\` | ${formaterPoids(tailleSource)} | ${conversions.join(", ")} | ${formaterPoids(tailleConvertie)} | ${gain} |`
     );
   }
 
@@ -123,9 +122,8 @@ async function main() {
     poidsAvant > 0
       ? `Réduction globale : ${Math.round((1 - poidsApres / poidsAvant) * 100)} %`
       : "Aucun fichier converti.",
-    "",
+    ""
   );
-
 
   writeFileSync(fichierRapport, lignesRapport.join("\n"), "utf8");
   // Journal d'exécution : un script de build a le droit de parler, mais via

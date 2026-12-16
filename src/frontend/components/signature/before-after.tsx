@@ -41,19 +41,20 @@ export function BeforeAfter({
   afterLabel = "APRÈS",
   className,
 }: BeforeAfterProps) {
-  const [position, setPosition] = useState(POSITION_REPOS);
+  const mouvementReduit = useReducedMotion();
+  // L amorce est l etat initial, pas une ecriture differee dans un effet :
+  // le premier rendu montre deja le geste, y compris sous timers simules.
+  const [position, setPosition] = useState(() => (mouvementReduit ? POSITION_REPOS : DEMO_AMORCE));
   const [glisse, setGlisse] = useState(false);
   const [demonstration, setDemonstration] = useState(true);
   const cadreRef = useRef<HTMLDivElement>(null);
   const aideId = useId();
-  const mouvementReduit = useReducedMotion();
 
   // Chorégraphie d'ouverture : chaque étape est une minuterie, toutes
   // annulées dès que l'utilisateur agit ou que le composant est démonté.
   useEffect(() => {
     if (mouvementReduit || !demonstration) return;
 
-    setPosition(DEMO_AMORCE);
     const minuteries = [
       window.setTimeout(() => setPosition(DEMO_POUSSEE), DEMO_DELAI_POUSSEE),
       window.setTimeout(() => setPosition(DEMO_EQUILIBRE), DEMO_DELAI_EQUILIBRE),
@@ -196,7 +197,7 @@ export function BeforeAfter({
           aria-orientation="horizontal"
           onKeyDown={toucheClavier}
           style={{ left: `${position}%` }}
-          className="border-signal bg-surface focus-visible:ring-signal absolute top-1/2 z-10 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-vif border-2 transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:cursor-grabbing"
+          className="border-signal bg-surface focus-visible:ring-signal rounded-vif absolute top-1/2 z-10 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center border-2 transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:cursor-grabbing"
         >
           <svg
             width="20"

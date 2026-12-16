@@ -172,12 +172,8 @@ export function SiteFooter({
 
         <div className="border-line mt-16 border-t pt-8">
           <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-            <p className="text-ink-mute text-sm">
-              © {annee} STRUCTURA. Tous droits réservés.
-            </p>
-            <p className="text-mono-xs text-ink-mute font-mono uppercase">
-              {MARQUE_ACTIVITES}
-            </p>
+            <p className="text-ink-mute text-sm">© {annee} STRUCTURA. Tous droits réservés.</p>
+            <p className="text-mono-xs text-ink-mute font-mono uppercase">{MARQUE_ACTIVITES}</p>
           </div>
         </div>
       </div>

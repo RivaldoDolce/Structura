@@ -124,6 +124,7 @@ cd apps/admin && npm run build
 cd ../.. && npx vitest run
 npm run typecheck
 ```
+
 ## Résultat
 
 - Suite admin : **1729 tests verts (189 fichiers)**, dont **69 tests** pour ce

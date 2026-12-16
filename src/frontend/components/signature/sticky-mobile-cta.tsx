@@ -60,7 +60,7 @@ export function StickyMobileCta({ label, href, className }: StickyMobileCtaProps
       <Link
         href={href}
         replace={pathname === href ? true : undefined}
-        className="rounded-control text-small bg-accent text-accent-encre focus-visible:ring-signal focus-visible:ring-offset-surface flex h-12 items-center justify-center gap-2 font-semibold transition-opacity hover:bg-accent-survol focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+        className="rounded-control text-small bg-accent text-accent-encre focus-visible:ring-signal focus-visible:ring-offset-surface hover:bg-accent-survol flex h-12 items-center justify-center gap-2 font-semibold transition-opacity focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
       >
         {label}
         <ArrowRight className="h-4 w-4" aria-hidden="true" />

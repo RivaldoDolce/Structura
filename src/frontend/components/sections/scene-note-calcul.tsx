@@ -64,13 +64,18 @@ export function SceneNoteCalcul({
       className={cn("st-beton relative overflow-hidden py-24 md:py-32", className)}
     >
       <div data-blueprint-grid aria-hidden="true">
-        <BlueprintGrid density="major" fade="both" teinte="beton" className="absolute inset-0 opacity-50" />
+        <BlueprintGrid
+          density="major"
+          fade="both"
+          teinte="beton"
+          className="absolute inset-0 opacity-50"
+        />
       </div>
 
       <motion.div
         variants={staggerContainer}
         {...inViewOnce}
-        className="relative mx-auto grid max-w-content items-center px-4 md:px-6 lg:grid-cols-[7fr_5fr]"
+        className="max-w-content relative mx-auto grid items-center px-4 md:px-6 lg:grid-cols-[7fr_5fr]"
       >
         {/* Porteur dominant : le rendu structurel. */}
         <motion.div
@@ -78,7 +83,7 @@ export function SceneNoteCalcul({
           variants={fadeUpItem}
           className="relative lg:-ml-[8vw] lg:pr-6"
         >
-          <div className="bg-surface relative aspect-[16/11] overflow-hidden rounded-card">
+          <div className="bg-surface rounded-card relative aspect-[16/11] overflow-hidden">
             <Image
               src={imageUrl}
               alt={imageAlt}
@@ -95,7 +100,7 @@ export function SceneNoteCalcul({
           data-chevauchement="oui"
           variants={fadeUpItem}
           className={cn(
-            "bg-elevated rounded-card relative z-10 border p-6 shadow-xl lg:-ml-16 lg:mb-10",
+            "bg-elevated rounded-card relative z-10 border p-6 shadow-xl lg:mb-10 lg:-ml-16",
             ton.filet
           )}
         >
@@ -105,7 +110,14 @@ export function SceneNoteCalcul({
 
           <dl className="mt-7 space-y-0">
             {cotes.map((cote) => (
-              <div key={cote.terme} data-cote className={cn("flex items-baseline justify-between gap-4 border-b py-2.5", ton.filet)}>
+              <div
+                key={cote.terme}
+                data-cote
+                className={cn(
+                  "flex items-baseline justify-between gap-4 border-b py-2.5",
+                  ton.filet
+                )}
+              >
                 <dt className={cn("text-mono-xs font-mono uppercase", ton.texte)}>{cote.terme}</dt>
                 <dd className={cn("text-mono-xs font-mono", ton.accent)}>{cote.valeur}</dd>
               </div>

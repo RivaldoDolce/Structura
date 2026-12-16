@@ -14,7 +14,7 @@
  * serveur de production, défini par BASE_URL, http://localhost:3000 par défaut).
  */
 
-import { chromium } from "playwright";
+import { chromium } from "@playwright/test";
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:3000";
 
@@ -76,9 +76,21 @@ const TOKENS = [
 
 const EXIGENCES = [
   { label: "fond → surface-deep", min: 1.02, tokens: ["--color-fond", "--color-surface-deep"] },
-  { label: "surface-deep → surface", min: 1.08, tokens: ["--color-surface-deep", "--color-surface"] },
-  { label: "surface → surface-raised", min: 1.12, tokens: ["--color-surface", "--color-surface-raised"] },
-  { label: "surface-raised → elevated", min: 1.08, tokens: ["--color-surface-raised", "--color-elevated"] },
+  {
+    label: "surface-deep → surface",
+    min: 1.08,
+    tokens: ["--color-surface-deep", "--color-surface"],
+  },
+  {
+    label: "surface → surface-raised",
+    min: 1.12,
+    tokens: ["--color-surface", "--color-surface-raised"],
+  },
+  {
+    label: "surface-raised → elevated",
+    min: 1.08,
+    tokens: ["--color-surface-raised", "--color-elevated"],
+  },
 ];
 
 /* Lumière V2 : les actes clairs doivent tenir le même niveau d'exigence que
@@ -90,8 +102,16 @@ const EXIGENCES_CLAIR = [
   { label: "encre → paper (AA large)", min: 12, tokens: ["--color-encre", "--color-paper"] },
   { label: "encre-soft → paper (AA)", min: 7, tokens: ["--color-encre-soft", "--color-paper"] },
   { label: "encre → paper-soft", min: 12, tokens: ["--color-encre", "--color-paper-soft"] },
-  { label: "encre-soft → paper-soft", min: 7, tokens: ["--color-encre-soft", "--color-paper-soft"] },
-  { label: "steel-encre → paper (accent)", min: 7, tokens: ["--color-steel-encre", "--color-paper"] },
+  {
+    label: "encre-soft → paper-soft",
+    min: 7,
+    tokens: ["--color-encre-soft", "--color-paper-soft"],
+  },
+  {
+    label: "steel-encre → paper (accent)",
+    min: 7,
+    tokens: ["--color-steel-encre", "--color-paper"],
+  },
 ];
 
 const navigateur = await chromium.launch();
@@ -102,7 +122,7 @@ const valeurs = {};
 for (const token of TOKENS) {
   valeurs[token] = await page.evaluate(
     (nom) => getComputedStyle(document.documentElement).getPropertyValue(nom).trim(),
-    token,
+    token
   );
   if (!valeurs[token]) {
     console.error(`ÉCHEC — token non servi : ${token}`);
@@ -122,7 +142,7 @@ for (const exigence of [...EXIGENCES, ...EXIGENCES_CLAIR]) {
 const whatsapp = ratioContraste("#04150b", versHex(valeurs["--color-whatsapp-contraste"]));
 if (whatsapp < 4.5) echecs += 1;
 console.log(
-  `${whatsapp >= 4.5 ? "OK" : "ÉCHEC"} — icône WhatsApp sur fond sombre : ${whatsapp.toFixed(2)} (min 4.5)`,
+  `${whatsapp >= 4.5 ? "OK" : "ÉCHEC"} — icône WhatsApp sur fond sombre : ${whatsapp.toFixed(2)} (min 4.5)`
 );
 
 await navigateur.close();

@@ -92,8 +92,10 @@ describe("ScenePlans", () => {
     // Une image par carte, dans l'ordre des plans. `next/image` sert une URL
     // d'optimiseur : c'est le chemin source, encodé dans `url`, qui identifie
     // le visuel — le lire via l'attribut src demanderait de décoder l'optimiseur.
-    const sources = [...container.querySelectorAll("[data-vue-modele]")].map(
-      (image) => decodeURIComponent(new URL(image.getAttribute("src")!, "http://x").searchParams.get("url") ?? "")
+    const sources = [...container.querySelectorAll("[data-vue-modele]")].map((image) =>
+      decodeURIComponent(
+        new URL(image.getAttribute("src")!, "http://x").searchParams.get("url") ?? ""
+      )
     );
     expect(sources).toEqual([
       "/photos/immobilier/04-79_villa-patio-padouk-facade.png",
@@ -102,8 +104,8 @@ describe("ScenePlans", () => {
     ]);
     // Le tracé reste présent : il porte la lecture « plan », pas la preuve.
     expect(
-      [...container.querySelectorAll("[data-illustration]")].map(
-        (illustration) => illustration.getAttribute("data-illustration")
+      [...container.querySelectorAll("[data-illustration]")].map((illustration) =>
+        illustration.getAttribute("data-illustration")
       )
     ).toEqual(["villa", "duplex", "immeuble"]);
   });
@@ -112,7 +114,7 @@ describe("ScenePlans", () => {
     render(<ScenePlans {...props} />);
 
     expect(
-      screen.getByRole("img", { name: "Villa R+1 patio padouk — façade sur patio padouk" }),
+      screen.getByRole("img", { name: "Villa R+1 patio padouk — façade sur patio padouk" })
     ).toBeInTheDocument();
   });
 

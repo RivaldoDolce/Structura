@@ -15,7 +15,10 @@ export function TechDivider({ label, tone = "sombre", className }: TechDividerPr
 
   return (
     <div role="separator" aria-label={label} className={cn("flex items-center gap-4", className)}>
-      <span aria-hidden="true" className={cn("h-px flex-1", clair ? "bg-line-encre-strong" : "bg-line")} />
+      <span
+        aria-hidden="true"
+        className={cn("h-px flex-1", clair ? "bg-line-encre-strong" : "bg-line")}
+      />
       {label ? (
         <span
           className={cn(
@@ -26,7 +29,10 @@ export function TechDivider({ label, tone = "sombre", className }: TechDividerPr
           {label}
         </span>
       ) : null}
-      <span aria-hidden="true" className={cn("h-px flex-1", clair ? "bg-line-encre-strong" : "bg-line")} />
+      <span
+        aria-hidden="true"
+        className={cn("h-px flex-1", clair ? "bg-line-encre-strong" : "bg-line")}
+      />
     </div>
   );
 }

@@ -5,18 +5,18 @@
 
 ## 1. Contenu livré
 
-| Bloc | Fichiers | Statut |
-|------|----------|--------|
-| Domaine | `apps/admin/src/domaine/leads.ts` | 16 tests verts |
-| Schémas | `apps/admin/src/schemas/leads.ts` | 8 tests verts |
-| Dépôt | `apps/admin/src/repositories/leads-en-memoire.ts` | 9 tests verts |
-| Fixtures | `apps/admin/src/fixtures/leads.ts` | 6 leads |
-| Écrans | `apps/admin/src/features/leads/*` | 10 fichiers |
-| Contrats | `packages/contracts/permissions.ts` | `leads.read/create/update` existants |
-| Contrats | `repositories/admin-repository.ts` | 8 méthodes ajoutées |
-| Navigation | `navigation/table-navigation.ts` | Entrée activée, `permission: leads.read` |
-| Routeur | `app/router.tsx` | 3 routes montées |
-| Dépôt mock | `repositories/mock-admin-repository.ts` | `leads` magasin câblé |
+| Bloc       | Fichiers                                          | Statut                                   |
+| ---------- | ------------------------------------------------- | ---------------------------------------- |
+| Domaine    | `apps/admin/src/domaine/leads.ts`                 | 16 tests verts                           |
+| Schémas    | `apps/admin/src/schemas/leads.ts`                 | 8 tests verts                            |
+| Dépôt      | `apps/admin/src/repositories/leads-en-memoire.ts` | 9 tests verts                            |
+| Fixtures   | `apps/admin/src/fixtures/leads.ts`                | 6 leads                                  |
+| Écrans     | `apps/admin/src/features/leads/*`                 | 10 fichiers                              |
+| Contrats   | `packages/contracts/permissions.ts`               | `leads.read/create/update` existants     |
+| Contrats   | `repositories/admin-repository.ts`                | 8 méthodes ajoutées                      |
+| Navigation | `navigation/table-navigation.ts`                  | Entrée activée, `permission: leads.read` |
+| Routeur    | `app/router.tsx`                                  | 3 routes montées                         |
+| Dépôt mock | `repositories/mock-admin-repository.ts`           | `leads` magasin câblé                    |
 
 Total : 33 tests (3 fichiers), tous verts.
 

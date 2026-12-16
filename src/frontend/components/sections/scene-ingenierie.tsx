@@ -78,7 +78,10 @@ export function SceneIngenierie({
               className="mb-4"
             />
           </motion.div>
-          <motion.h2 variants={fadeUpItem} className={cn("font-display text-h2 max-w-xl font-bold", ton.titre)}>
+          <motion.h2
+            variants={fadeUpItem}
+            className={cn("font-display text-h2 max-w-xl font-bold", ton.titre)}
+          >
             {titre}
           </motion.h2>
           <motion.p variants={fadeUpItem} className={cn("text-body mt-4 max-w-xl", ton.texte)}>

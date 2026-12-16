@@ -11,11 +11,7 @@ describe("Sitemap public", () => {
 
     expect(plan).toBeDefined();
     expect(projet).toBeDefined();
-    expect(entrees.some((entree) => entree.url.endsWith(`/plans/${plan!.reference}`))).toBe(
-      true
-    );
-    expect(entrees.some((entree) => entree.url.endsWith(`/portfolio/${projet!.slug}`))).toBe(
-      true
-    );
+    expect(entrees.some((entree) => entree.url.endsWith(`/plans/${plan!.reference}`))).toBe(true);
+    expect(entrees.some((entree) => entree.url.endsWith(`/portfolio/${projet!.slug}`))).toBe(true);
   });
 });

@@ -71,7 +71,7 @@ export function Hero() {
 
             <motion.h1
               variants={fadeItem}
-              className="font-display text-hero text-ink text-balance font-bold"
+              className="font-display text-hero text-ink font-bold text-balance"
             >
               {LIGNES_TITRE.map((ligne) => (
                 <span key={ligne} data-ligne className="st-masque-titre overflow-hidden">
@@ -90,10 +90,7 @@ export function Hero() {
               </span>
             </motion.h1>
 
-            <motion.p
-              variants={fadeUpItem}
-              className="text-body text-ink-soft mt-8 max-w-2xl"
-            >
+            <motion.p variants={fadeUpItem} className="text-body text-ink-soft mt-8 max-w-2xl">
               De la rigueur du calcul de structure à la noblesse de la finition sur-mesure. Votre
               projet immobilier de A à Z au Cameroun.
             </motion.p>

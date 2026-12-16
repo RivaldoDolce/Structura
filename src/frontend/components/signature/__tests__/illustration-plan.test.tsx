@@ -13,8 +13,8 @@ import type { TypeBatiment } from "@/lib/data/types-publics";
  */
 describe("IllustrationPlan", () => {
   it("dessine un tracé distinct pour chaque type de bâtiment", () => {
-    const tracés = (["villa", "immeuble", "duplex", "terrain"] as TypeBatiment[]).map((type) =>
-      render(<IllustrationPlan type={type} />).container.querySelector("svg")?.innerHTML
+    const tracés = (["villa", "immeuble", "duplex", "terrain"] as TypeBatiment[]).map(
+      (type) => render(<IllustrationPlan type={type} />).container.querySelector("svg")?.innerHTML
     );
 
     expect(new Set(tracés).size).toBe(tracés.length);

@@ -55,7 +55,7 @@ Conséquence : le cahier décrit une cible, pas un état. Rien n'est « déjà l
 | Écran de connexion / logout                                                                | `§29` auth réelle = Phase 6. Un bouton « Se déconnecter » sans session serveur mentirait sur l'état du produit.            |
 | Sections / Catégories / Contenus / Médias / Catalogue / CRM                                | Phases 2 à 5 du cahier. Le contrat grandit **par lot**, méthode écrite avec son écran et ses tests.                        |
 | E2E (mockés et réels)                                                                      | Suites séparées prévues par le cahier §49 ; elles supposent un shell stable et une API de test.                            |
-| Tauri                                                                                      | Phases 8/9 ; cible **desktop uniquement**, jamais déployée sur le web.                                                                                                                |
+| Tauri                                                                                      | Phases 8/9 ; cible **desktop uniquement**, jamais déployée sur le web.                                                     |
 | Migration Prisma (`SectionMetier`, `Categorie` hiérarchique, `MediaAsset`, `ContentEntry`) | Phase 2+. Aucune modification de schéma dans ce lot.                                                                       |
 
 ---
@@ -70,22 +70,22 @@ public (`§63.2`).
 
 ### Arbitrages de session (validés avec le porteur)
 
-| #   | Décision           | Choix                                                                                                                                                     | Raison                                                                                                                                                                                                                  |
-| --- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A1  | Périmètre          | Phase 0 + Phase 1                                                                                                                                         | DoD « fondations » complet en un lot cohérent.                                                                                                                                                                          |
-| A2  | Thème              | **Clair par défaut + bascule sombre**, `data-theme` sur `<html>`, persistance `localStorage`, premier passage sur `prefers-color-scheme`                  | Demandé par le porteur. AA vérifié dans les deux sens.                                                                                                                                                                  |
-| A3  | Implantation       | **App npm indépendante** dans `apps/admin` (dépendances installées localement)                                                                            | `cd apps/admin && npm run dev` seul, CI séparée, aucun risque pour le lockfile Next.                                                                                                                                    |
-| A4  | Contrat            | `AdminRepository` **incrémental** : `getSession` / `getDashboard` / `listActivity` dans ce lot                                                            | Une méthode dont aucun écran ne sert est de la surface morte ; le contrat s'étend lot par lot avec ses tests.                                                                                                           |
-| A5  | Partage inter-apps | `packages/contracts/` créé dès maintenant, mais **uniquement** pour ce qui est réellement partagé (rôles + permissions)                                   | Le cahier §43 impose une extraction progressive : deux constantes partagées, pas toute la base TypeScript.                                                                                                              |
-| A6  | Rôles du site      | `src/shared/constants/roles.ts` **déplacé** vers `packages/contracts/roles.ts` (aucun import existant) et `src/shared/types/index.ts` dérivé de `RoleKey` | Supprime la définition en double des 4 rôles (déjà en divergence : fichier orphelin vs union en dur).                                                                                                                   |
-| A7  | Accent unique      | **`steel-encre` `#1a3fa0` en clair, `blueprint` `#22d3ee` en sombre**                                                                                     | Ce ne sont pas des bleus par défaut : ce sont les accents techniques déjà mesurés AA de la marque (`steel-encre` 7,88:1 sur papier). Le cuivre reste la matière de marque (sceau de la sidebar), pas l'accent d'action. |
-| A8  | Rayons             | Tokens admin dédiés : champ 8 px, carte 10 px, modale 14 px                                                                                               | Écart assumé au §44 (« réutiliser les rayons ») : la famille reste variée et tokenisée, mais resserrée pour la densité Track A.                                                                                         |
-| A9  | Navigation         | Table `navigation.ts` unique, chaque entrée porte `permission` + `disponible`                                                                             | Les modules non livrés s'affichent **désactivés et étiquetés** (jamais un lien mort, jamais un 404).                                                                                                                    |
-| A10 | Canvas clair       | **Neutre `#f6f7f9` / surface `#ffffff`**, et non le `paper #f1ece2` du site                                                                               | Le thème ivoire « atelier vivant » est éditorial : sur une grille dense de tableaux, il délave les filets et réduit la hiérarchie perçue. Accent, rayons, typo, focus et surfaces restent repris du site (§44).         |
-| A11 | Typographie admin  | **Inter** en corps (déjà la police de corps du site) + **JetBrains Mono** pour la signature « cartouche technique ». Pas de Space Grotesk en display      | Un écran dense n'a pas besoin d'une display ; en revanche la signature exige une mono, déjà présente dans le système du site (`--font-mono`). Deux familles à rôle nommé, pas trois.                                    |
-| A12 | Contrat repository | `getSession` et `getDashboard` **seulement**                                                                                                              | `listActivity` était prévu au cadrage : le journal d'activité est déjà un bloc du DTO tableau de bord. Une méthode sans écran serait de la surface morte.                                                               |
-| A13 | Distribution | **Application desktop Tauri uniquement**, jamais hébergée par le site public ; le binaire appelle l'API en HTTPS | L'admin n'est pas une route du site Next et son bundle n'est jamais publié par Netlify. Le futur serveur API reste le seul composant exposé ; il refuse toute origine non autorisée et vérifie le RBAC côté serveur. Le client Tauri utilisera un jeton, pas le cookie de session web. |
-| A37 | Mobile | **UX native, pas un desktop plié** : barre d'onglets fixe (quatre destinations les plus fréquentes + « Plus » ouvrant le tiroir complet), bandeau d'application avec titre de l'écran, cibles tactiles 44 px, fil d'Ariane réservé au desktop, respiration basse pour que rien ne recouvre la dernière ligne, et listes en **cartes** là où le desktop a des tableaux. |
+| #   | Décision           | Choix                                                                                                                                                                                                                                                                                                                                                                  | Raison                                                                                                                                                                                                                                                                                 |
+| --- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A1  | Périmètre          | Phase 0 + Phase 1                                                                                                                                                                                                                                                                                                                                                      | DoD « fondations » complet en un lot cohérent.                                                                                                                                                                                                                                         |
+| A2  | Thème              | **Clair par défaut + bascule sombre**, `data-theme` sur `<html>`, persistance `localStorage`, premier passage sur `prefers-color-scheme`                                                                                                                                                                                                                               | Demandé par le porteur. AA vérifié dans les deux sens.                                                                                                                                                                                                                                 |
+| A3  | Implantation       | **App npm indépendante** dans `apps/admin` (dépendances installées localement)                                                                                                                                                                                                                                                                                         | `cd apps/admin && npm run dev` seul, CI séparée, aucun risque pour le lockfile Next.                                                                                                                                                                                                   |
+| A4  | Contrat            | `AdminRepository` **incrémental** : `getSession` / `getDashboard` / `listActivity` dans ce lot                                                                                                                                                                                                                                                                         | Une méthode dont aucun écran ne sert est de la surface morte ; le contrat s'étend lot par lot avec ses tests.                                                                                                                                                                          |
+| A5  | Partage inter-apps | `packages/contracts/` créé dès maintenant, mais **uniquement** pour ce qui est réellement partagé (rôles + permissions)                                                                                                                                                                                                                                                | Le cahier §43 impose une extraction progressive : deux constantes partagées, pas toute la base TypeScript.                                                                                                                                                                             |
+| A6  | Rôles du site      | `src/shared/constants/roles.ts` **déplacé** vers `packages/contracts/roles.ts` (aucun import existant) et `src/shared/types/index.ts` dérivé de `RoleKey`                                                                                                                                                                                                              | Supprime la définition en double des 4 rôles (déjà en divergence : fichier orphelin vs union en dur).                                                                                                                                                                                  |
+| A7  | Accent unique      | **`steel-encre` `#1a3fa0` en clair, `blueprint` `#22d3ee` en sombre**                                                                                                                                                                                                                                                                                                  | Ce ne sont pas des bleus par défaut : ce sont les accents techniques déjà mesurés AA de la marque (`steel-encre` 7,88:1 sur papier). Le cuivre reste la matière de marque (sceau de la sidebar), pas l'accent d'action.                                                                |
+| A8  | Rayons             | Tokens admin dédiés : champ 8 px, carte 10 px, modale 14 px                                                                                                                                                                                                                                                                                                            | Écart assumé au §44 (« réutiliser les rayons ») : la famille reste variée et tokenisée, mais resserrée pour la densité Track A.                                                                                                                                                        |
+| A9  | Navigation         | Table `navigation.ts` unique, chaque entrée porte `permission` + `disponible`                                                                                                                                                                                                                                                                                          | Les modules non livrés s'affichent **désactivés et étiquetés** (jamais un lien mort, jamais un 404).                                                                                                                                                                                   |
+| A10 | Canvas clair       | **Neutre `#f6f7f9` / surface `#ffffff`**, et non le `paper #f1ece2` du site                                                                                                                                                                                                                                                                                            | Le thème ivoire « atelier vivant » est éditorial : sur une grille dense de tableaux, il délave les filets et réduit la hiérarchie perçue. Accent, rayons, typo, focus et surfaces restent repris du site (§44).                                                                        |
+| A11 | Typographie admin  | **Inter** en corps (déjà la police de corps du site) + **JetBrains Mono** pour la signature « cartouche technique ». Pas de Space Grotesk en display                                                                                                                                                                                                                   | Un écran dense n'a pas besoin d'une display ; en revanche la signature exige une mono, déjà présente dans le système du site (`--font-mono`). Deux familles à rôle nommé, pas trois.                                                                                                   |
+| A12 | Contrat repository | `getSession` et `getDashboard` **seulement**                                                                                                                                                                                                                                                                                                                           | `listActivity` était prévu au cadrage : le journal d'activité est déjà un bloc du DTO tableau de bord. Une méthode sans écran serait de la surface morte.                                                                                                                              |
+| A13 | Distribution       | **Application desktop Tauri uniquement**, jamais hébergée par le site public ; le binaire appelle l'API en HTTPS                                                                                                                                                                                                                                                       | L'admin n'est pas une route du site Next et son bundle n'est jamais publié par Netlify. Le futur serveur API reste le seul composant exposé ; il refuse toute origine non autorisée et vérifie le RBAC côté serveur. Le client Tauri utilisera un jeton, pas le cookie de session web. |
+| A37 | Mobile             | **UX native, pas un desktop plié** : barre d'onglets fixe (quatre destinations les plus fréquentes + « Plus » ouvrant le tiroir complet), bandeau d'application avec titre de l'écran, cibles tactiles 44 px, fil d'Ariane réservé au desktop, respiration basse pour que rien ne recouvre la dernière ligne, et listes en **cartes** là où le desktop a des tableaux. |
 
 ### Distribution desktop (Tauri) — contrainte planifiée, non implémentée
 
@@ -614,17 +614,17 @@ cahier §16 — route `/structure/sections/:sectionId/categories`, sélecteur
 de section en tête d'écran, entrée « Catégories » de la navigation globale
 redirigée vers la première section lue.
 
-| Tâche                                            | Statut                | Fichiers/Notes                                                             |
-| ------------------------------------------------ | --------------------- | -------------------------------------------------------------------------- |
-| Mise à jour du plan                              | **En cours**          | `plan_backoffice.md` § présent                                             |
-| Schémas : `schemas/categorie.ts`                 | À faire (d'abord)     | `Categorie`, `SaisieCategorie`, `SaisieCreationCategorie`, tests Zod        |
-| Domaine : `domaine/categories.ts`                | À faire               | Arbre pur, cycle interdit, profondeur max 2, `erreursSaisie` par champ      |
-| Magasin : `repositories/categories-en-memoire.ts` | À faire              | Unicités slug/position par parent, REFUSE archivée, tests                   |
-| Contrat : `admin-repository.ts`                  | À étendre             | `listCategories`, `create/move/publish…`, avec l'écran qui les consomme     |
-| Fixtures : `fixtures/categories.ts`              | À faire               | Arbre de démo par section (3 + 2 + 0), lues par le mock uniquement          |
-| Écran : `features/categories/`                   | À faire               | Arbre premium, création, déplacement, publication, garde `categories.read`  |
-| Navigation + routeur                             | À faire               | Route `:sectionId/categories`, entrée globale redirigée                    |
-| Vérifications lot 2C                             | À faire               | Tests verts, tsc 0, eslint 0, build vert, docs à jour                       |
+| Tâche                                             | Statut            | Fichiers/Notes                                                             |
+| ------------------------------------------------- | ----------------- | -------------------------------------------------------------------------- |
+| Mise à jour du plan                               | **En cours**      | `plan_backoffice.md` § présent                                             |
+| Schémas : `schemas/categorie.ts`                  | À faire (d'abord) | `Categorie`, `SaisieCategorie`, `SaisieCreationCategorie`, tests Zod       |
+| Domaine : `domaine/categories.ts`                 | À faire           | Arbre pur, cycle interdit, profondeur max 2, `erreursSaisie` par champ     |
+| Magasin : `repositories/categories-en-memoire.ts` | À faire           | Unicités slug/position par parent, REFUSE archivée, tests                  |
+| Contrat : `admin-repository.ts`                   | À étendre         | `listCategories`, `create/move/publish…`, avec l'écran qui les consomme    |
+| Fixtures : `fixtures/categories.ts`               | À faire           | Arbre de démo par section (3 + 2 + 0), lues par le mock uniquement         |
+| Écran : `features/categories/`                    | À faire           | Arbre premium, création, déplacement, publication, garde `categories.read` |
+| Navigation + routeur                              | À faire           | Route `:sectionId/categories`, entrée globale redirigée                    |
+| Vérifications lot 2C                              | À faire           | Tests verts, tsc 0, eslint 0, build vert, docs à jour                      |
 
 | Tâche                                     | Statut              | Fichiers/Notes                                                            |
 | ----------------------------------------- | ------------------- | ------------------------------------------------------------------------- |
@@ -709,7 +709,6 @@ dépôt    : création -> brouillon, ordre max + 1, code et slug uniques (CONFLI
            confirmation avant de quitter un formulaire modifié
 ```
 
-
 ---
 
 # Phase 3 — Media & Content Engine
@@ -754,28 +753,28 @@ dépendance directe du lot 3B (couverture d'un contenu) comme du lot 2B
 
 ### Ce que le lot livre, et ce qu'il ne prétend pas
 
-| Livré                                                                                   | Non livré, et pourquoi                                                                                                                    |
-| --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| DTO `MediaAsset`, schémas Zod d'import et d'édition                                     | Upload signé R2, `PENDING → READY` par le serveur : c'est la Phase 6 (§19), il n'existe aucun stockage à qui parler.                       |
-| Règles métier pures : types MIME, limites de taille, formatage, point focal, alt requis | Suppression physique : réservée à `SUPER_ADMIN` après vérification d'usage (§38) ; ici la suppression est douce.                           |
-| Magasin en mémoire + contrat `AdminRepository` étendu                                   | Variantes optimisées, `blurDataUrl`, checksum : produits par le pipeline média serveur.                                                   |
+| Livré                                                                                    | Non livré, et pourquoi                                                                                                                     |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| DTO `MediaAsset`, schémas Zod d'import et d'édition                                      | Upload signé R2, `PENDING → READY` par le serveur : c'est la Phase 6 (§19), il n'existe aucun stockage à qui parler.                       |
+| Règles métier pures : types MIME, limites de taille, formatage, point focal, alt requis  | Suppression physique : réservée à `SUPER_ADMIN` après vérification d'usage (§38) ; ici la suppression est douce.                           |
+| Magasin en mémoire + contrat `AdminRepository` étendu                                    | Variantes optimisées, `blurDataUrl`, checksum : produits par le pipeline média serveur.                                                    |
 | Écran dense : cartouche, filtres profonds, grille, tiroir d'import, édition, suppression | Sélecteur de média réutilisable (« media-picker ») : il arrive avec l'écran qui l'ouvre (3B), pas avec une décoration d'avance.            |
-| Aperçu réel des images de démonstration                                                 | Aperçu d'un fichier fraîchement importé : le fichier n'existe que dans la session ; la carte le dit par sa planche technique, sans mentir. |
+| Aperçu réel des images de démonstration                                                  | Aperçu d'un fichier fraîchement importé : le fichier n'existe que dans la session ; la carte le dit par sa planche technique, sans mentir. |
 
 ### Décisions verrouillées
 
-| #   | Décision                                                                                                   | Raison                                                                                                                                                                                             |
-| --- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M1  | Import **par lot atomique** : un fichier refusé refuse le lot entier, en le nommant                             | Un import à moitié réussi laisse l'opérateur devant une grille qui ne correspond pas à ce qu'il a déposé. Même logique que `reorderSections` (B2).                                                  |
-| M2  | Texte alternatif **obligatoire pour une image**, facultatif pour un document                                 | RGAA : une image informative sans alternative est un défaut, pas une préférence. Le champ est pré-rempli depuis le nom du fichier et reste éditable — une proposition n'est pas une invention.      |
-| M3  | Les dimensions sont **lues réellement** (décodage de l'image), `null` pour un document                       | Une dimension inventée se propagerait jusqu'au site public. Le document n'a pas de dimension intrinsèque : `null` est un état, pas un trou.                                                          |
-| M4  | Filtres **dans l'URL** (recherche, type, dossier)                                                            | Un filtre non partageable oblige à rejouer un tri à la main à chaque visite (deep link, §Track A).                                                                                                   |
-| M5  | Vide filtré **distinct** du vide global                                                                      | « Aucun média » et « aucun média ne correspond à ce filtre » n'appellent pas la même action : importer contre réinitialiser.                                                                        |
-| M6  | La suppression est un **archivage doux**, refusé tant que le média est utilisé, avec le compte               | Le back-office doit savoir où un fichier est utilisé avant de le retirer (§38) ; un refus sec sans nombre ne se vérifie pas.                                                                        |
-| M7  | Le **cartouche technique** est construit ici et devient la signature des écrans de données                  | Le plan §9 l'annonce depuis le premier lot et il n'existait pas. Il est extrait en `components/ui/cartouche.tsx` : une seule signature, réutilisable, jamais dupliquée.                              |
-| M8  | Aucune action destructive sans confirmation, aucune confirmation sur une action réversible                   | §20 du pack : la conséquence est énoncée, la portée chiffrée. Archiver un média se confirme ; enregistrer une légende ne se confirme pas.                                                           |
-| M9  | Les jeux de démonstration sont des **photos réelles du site**, copiées dans `apps/admin/public/demo-medias`  | Une grille de rectangles gris ne dit rien de la densité, du cadrage ni du point focal. Ce sont des actifs de démonstration (README dédié), remplacés par le stockage réel en Phase 6.                 |
-| M10 | Ordre d'affichage fixe : import le plus récent d'abord, nom en départage                                      | Une grille qui se réordonne à chaque visite oblige l'opérateur à relire toute la page (même règle que la file du tableau de bord).                                                                  |
+| #   | Décision                                                                                                    | Raison                                                                                                                                                                                         |
+| --- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M1  | Import **par lot atomique** : un fichier refusé refuse le lot entier, en le nommant                         | Un import à moitié réussi laisse l'opérateur devant une grille qui ne correspond pas à ce qu'il a déposé. Même logique que `reorderSections` (B2).                                             |
+| M2  | Texte alternatif **obligatoire pour une image**, facultatif pour un document                                | RGAA : une image informative sans alternative est un défaut, pas une préférence. Le champ est pré-rempli depuis le nom du fichier et reste éditable — une proposition n'est pas une invention. |
+| M3  | Les dimensions sont **lues réellement** (décodage de l'image), `null` pour un document                      | Une dimension inventée se propagerait jusqu'au site public. Le document n'a pas de dimension intrinsèque : `null` est un état, pas un trou.                                                    |
+| M4  | Filtres **dans l'URL** (recherche, type, dossier)                                                           | Un filtre non partageable oblige à rejouer un tri à la main à chaque visite (deep link, §Track A).                                                                                             |
+| M5  | Vide filtré **distinct** du vide global                                                                     | « Aucun média » et « aucun média ne correspond à ce filtre » n'appellent pas la même action : importer contre réinitialiser.                                                                   |
+| M6  | La suppression est un **archivage doux**, refusé tant que le média est utilisé, avec le compte              | Le back-office doit savoir où un fichier est utilisé avant de le retirer (§38) ; un refus sec sans nombre ne se vérifie pas.                                                                   |
+| M7  | Le **cartouche technique** est construit ici et devient la signature des écrans de données                  | Le plan §9 l'annonce depuis le premier lot et il n'existait pas. Il est extrait en `components/ui/cartouche.tsx` : une seule signature, réutilisable, jamais dupliquée.                        |
+| M8  | Aucune action destructive sans confirmation, aucune confirmation sur une action réversible                  | §20 du pack : la conséquence est énoncée, la portée chiffrée. Archiver un média se confirme ; enregistrer une légende ne se confirme pas.                                                      |
+| M9  | Les jeux de démonstration sont des **photos réelles du site**, copiées dans `apps/admin/public/demo-medias` | Une grille de rectangles gris ne dit rien de la densité, du cadrage ni du point focal. Ce sont des actifs de démonstration (README dédié), remplacés par le stockage réel en Phase 6.          |
+| M10 | Ordre d'affichage fixe : import le plus récent d'abord, nom en départage                                    | Une grille qui se réordonne à chaque visite oblige l'opérateur à relire toute la page (même règle que la file du tableau de bord).                                                             |
 
 ### Architecture des fichiers
 
@@ -814,16 +813,16 @@ archiveMedia(id)              : MediaAsset
 
 ### Matrice d'états de l'écran
 
-| État         | Rendu                                                                       |
-| ------------ | --------------------------------------------------------------------------- |
-| chargement   | squelettes de cartes calés sur la grille finale                             |
-| succès       | cartouche + filtres + grille                                                |
-| vide global  | « Aucun média » + raison + action « Importer des fichiers » (si permise)    |
-| vide filtré  | « Aucun média ne correspond » + « Réinitialiser les filtres »                |
-| erreur       | cause + « Réessayer »                                                       |
-| interdit     | page de permissions motivée, sans bouton Réessayer                          |
-| import       | tiroir accessible : dépôt, contrôle fichier par fichier, refus nommés        |
-| confirmation | archivage : conséquence, nombre d'utilisations, sortie possible              |
+| État         | Rendu                                                                    |
+| ------------ | ------------------------------------------------------------------------ |
+| chargement   | squelettes de cartes calés sur la grille finale                          |
+| succès       | cartouche + filtres + grille                                             |
+| vide global  | « Aucun média » + raison + action « Importer des fichiers » (si permise) |
+| vide filtré  | « Aucun média ne correspond » + « Réinitialiser les filtres »            |
+| erreur       | cause + « Réessayer »                                                    |
+| interdit     | page de permissions motivée, sans bouton Réessayer                       |
+| import       | tiroir accessible : dépôt, contrôle fichier par fichier, refus nommés    |
+| confirmation | archivage : conséquence, nombre d'utilisations, sortie possible          |
 
 ### Plan de tests (écrits d'abord)
 
@@ -868,35 +867,35 @@ premier consommateur du sélecteur de média — et rend **réels** les compteur
 
 ### Ce que le lot livre, et ce qu'il ne prétend pas
 
-| Livré                                                                                          | Non livré, et pourquoi                                                                                                                                                                            |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Livré                                                                                            | Non livré, et pourquoi                                                                                                                                                                                                                                                            |
+| ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | DTO `ContentEntry` conforme au cahier §8 (champs scalaires), schémas Zod de saisie et de filtres | `metadata` et `creeParId` : aucun écran ne les lit ni ne les écrit ; le cahier exige un schéma Zod **par type** avant tout usage de `metadata`, et l'auteur n'est affichable qu'avec le module Utilisateurs. Un champ JSON libre serait exactement le page-builder interdit (§8). |
-| Typologie fermée des sept types, libellés et descriptions                                       | Champs propres à un type (galerie ordonnée, paires question/réponse) : ils arriveront avec le schéma de `metadata` du type, pas avant.                                                             |
-| Table dense : recherche, section, catégorie, type, statut — filtres dans l'URL                    | Pagination : le mock rend tout ; le service la recevra avec la Phase 6.                                                                                                                           |
-| Formulaire deux colonnes avec aperçu vivant (carte publique + référencement)                     | Éditeur WYSIWYG : le HTML libre n'est pas proposé ; `contenu` reste une zone de texte, l'assainissement est serveur (§ « contenus riches »).                                                     |
-| Sélecteur de couverture relié à la médiathèque (images prêtes uniquement)                        | Galerie multi-médias (`ContentEntryMedia`, §7) : elle demande la jointure serveur et un ordonnancement, hors de ce lot.                                                                            |
-| Publication, dépublication et archivage explicites, avec confirmation et annonces                 | Restauration d'archive, historique et journal d'audit : constantes des lots précédents (Phase 6).                                                                                                 |
-| Compteurs `nbContenus` des sections et catégories recalculés à la lecture                         | Autres compteurs du tableau de bord : ils restent des valeurs de démonstration tant que le service ne les calcule pas.                                                                            |
+| Typologie fermée des sept types, libellés et descriptions                                        | Champs propres à un type (galerie ordonnée, paires question/réponse) : ils arriveront avec le schéma de `metadata` du type, pas avant.                                                                                                                                            |
+| Table dense : recherche, section, catégorie, type, statut — filtres dans l'URL                   | Pagination : le mock rend tout ; le service la recevra avec la Phase 6.                                                                                                                                                                                                           |
+| Formulaire deux colonnes avec aperçu vivant (carte publique + référencement)                     | Éditeur WYSIWYG : le HTML libre n'est pas proposé ; `contenu` reste une zone de texte, l'assainissement est serveur (§ « contenus riches »).                                                                                                                                      |
+| Sélecteur de couverture relié à la médiathèque (images prêtes uniquement)                        | Galerie multi-médias (`ContentEntryMedia`, §7) : elle demande la jointure serveur et un ordonnancement, hors de ce lot.                                                                                                                                                           |
+| Publication, dépublication et archivage explicites, avec confirmation et annonces                | Restauration d'archive, historique et journal d'audit : constantes des lots précédents (Phase 6).                                                                                                                                                                                 |
+| Compteurs `nbContenus` des sections et catégories recalculés à la lecture                        | Autres compteurs du tableau de bord : ils restent des valeurs de démonstration tant que le service ne les calcule pas.                                                                                                                                                            |
 
 ### Décisions verrouillées
 
-| #   | Décision                                                                                                                                     | Raison                                                                                                                                                                                                                                     |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| N1  | Typologie **fermée** dans le domaine (sept types), refusée à la frontière Zod                                                                  | Un type libre rendrait impossible tout rendu public prévisible ; la liste est une donnée du domaine, pas une décoration de sélecteur.                                                                                                        |
-| N2  | `metadata` et `creeParId` **absents du DTO admin**                                                                                            | Le contrat s'étend avec l'écran qui le consomme : un conteneur JSON que personne ne lit serait de la dette, et le cahier interdit de l'ouvrir sans schéma par type.                                                                          |
-| N3  | Statut tri-valué `BROUILLON` / `PUBLIE` / `ARCHIVE` avec invariants portés par le schéma                                                       | `PUBLIE ⇔ publieLe` et `ARCHIVE ⇔ supprimeLe` : un statut sans sa date, ou une date sans son statut, est un état que l'écran ne saurait pas décrire. La création naît toujours brouillon.                                                   |
-| N4  | Le **type est figé après création** ; section et catégorie restent modifiables                                                                | Le type décide de la forme publique (et, demain, du schéma de `metadata`) ; le rangement éditorial, lui, se corrige sans casser le contenu.                                                                                                  |
-| N5  | Unicité **`(sectionId, slug)`** : deux sections peuvent porter la même adresse                                                                 | C'est la contrainte du cahier (§8). Le refus nomme le contenu occupant, sinon l'opérateur cherche à l'aveugle.                                                                                                                              |
-| N6  | Couverture **facultative**, et seulement une **image non archivée**                                                                           | Un PDF ne s'affiche pas comme une couverture ; un média archivé n'est plus publiable. Le sélecteur n'offre donc que des images prêtes.                                                                                                       |
-| N7  | Toute pose/retrait de couverture **ajuste `nbUtilisations`** (+1 / −1) via le dépôt                                                            | §7 : le back-office doit savoir où un fichier est utilisé. Archiver un contenu ne libère pas sa couverture (la référence subsiste, la ligne reste consultable) ; l'archivage d'un média utilisé devient réellement refusé avec son compte. |
-| N8  | Filtres **profonds** : recherche, section, catégorie, type, statut dans l'URL                                                                  | Un filtre non partageable oblige à rejouer une sélection à chaque visite (même règle que M4). La catégorie est **en cascade** : une catégorie sans section est ignorée à la lecture, elle appartient à une section.                           |
-| N9  | **Publication depuis la liste uniquement**                                                                                                     | On ne publie que ce qui est enregistré : un formulaire modifié publierait une version que l'aperçu ne montre pas. Le formulaire affiche le statut et renvoie à la liste.                                                                     |
-| N10 | Tri : **dernière modification d'abord**, titre en départage                                                                                    | `ContentEntry` n'a pas de champ `ordre` (cahier §8) : pas de réordonnancement. La file se lit comme une file de travail.                                                                                                                     |
-| N11 | Le **sélecteur de média** est un dialogue de la médiathèque, réutilisable, remonté à la demande                                                | Premier consommateur du « media-picker » annoncé en 3A ; il ne charge rien tant qu'il est fermé, et reçoit les médias lus une fois par l'écran.                                                                                              |
-| N12 | Création → liste **complète** ; édition → liste avec les **filtres d'origine**                                                                 | Un brouillon invisible derrière un filtre ferait croire à un échec ; à l'inverse, revenir d'une édition doit retrouver la file qu'on venait de quitter (les liens d'édition transportent la requête).                                        |
-| N13 | Le **référentiel** sections + catégories est chargé une fois par écran, hors des DTO                                                          | Le DTO reste celui du cahier (pas de `sectionNom` inventé) ; la cascade catégorie est instantanée. Le chargeur partagé changera seul quand le service exposera un arbre unique.                                                               |
-| N14 | Les compteurs **`nbContenus`** des sections et catégories sont **recalculés à la lecture**                                                     | Un compteur figé mentirait dès la première création. Les fixtures sont écrites pour que l'état initial soit identique (6 / 4 / 2 ; 3 / 2 / 1 / 0 ; 4 / 0).                                                                                    |
-| N15 | L'aperçu affiche une **carte publique** et un bloc de référencement, sans URL inventée                                                         | Aucune route publique ne sert encore ces contenus : afficher `/section/slug` serait une promesse que le site ne tient pas. Le cartouche le dit.                                                                                                |
+| #   | Décision                                                                                        | Raison                                                                                                                                                                                                                                     |
+| --- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| N1  | Typologie **fermée** dans le domaine (sept types), refusée à la frontière Zod                   | Un type libre rendrait impossible tout rendu public prévisible ; la liste est une donnée du domaine, pas une décoration de sélecteur.                                                                                                      |
+| N2  | `metadata` et `creeParId` **absents du DTO admin**                                              | Le contrat s'étend avec l'écran qui le consomme : un conteneur JSON que personne ne lit serait de la dette, et le cahier interdit de l'ouvrir sans schéma par type.                                                                        |
+| N3  | Statut tri-valué `BROUILLON` / `PUBLIE` / `ARCHIVE` avec invariants portés par le schéma        | `PUBLIE ⇔ publieLe` et `ARCHIVE ⇔ supprimeLe` : un statut sans sa date, ou une date sans son statut, est un état que l'écran ne saurait pas décrire. La création naît toujours brouillon.                                                  |
+| N4  | Le **type est figé après création** ; section et catégorie restent modifiables                  | Le type décide de la forme publique (et, demain, du schéma de `metadata`) ; le rangement éditorial, lui, se corrige sans casser le contenu.                                                                                                |
+| N5  | Unicité **`(sectionId, slug)`** : deux sections peuvent porter la même adresse                  | C'est la contrainte du cahier (§8). Le refus nomme le contenu occupant, sinon l'opérateur cherche à l'aveugle.                                                                                                                             |
+| N6  | Couverture **facultative**, et seulement une **image non archivée**                             | Un PDF ne s'affiche pas comme une couverture ; un média archivé n'est plus publiable. Le sélecteur n'offre donc que des images prêtes.                                                                                                     |
+| N7  | Toute pose/retrait de couverture **ajuste `nbUtilisations`** (+1 / −1) via le dépôt             | §7 : le back-office doit savoir où un fichier est utilisé. Archiver un contenu ne libère pas sa couverture (la référence subsiste, la ligne reste consultable) ; l'archivage d'un média utilisé devient réellement refusé avec son compte. |
+| N8  | Filtres **profonds** : recherche, section, catégorie, type, statut dans l'URL                   | Un filtre non partageable oblige à rejouer une sélection à chaque visite (même règle que M4). La catégorie est **en cascade** : une catégorie sans section est ignorée à la lecture, elle appartient à une section.                        |
+| N9  | **Publication depuis la liste uniquement**                                                      | On ne publie que ce qui est enregistré : un formulaire modifié publierait une version que l'aperçu ne montre pas. Le formulaire affiche le statut et renvoie à la liste.                                                                   |
+| N10 | Tri : **dernière modification d'abord**, titre en départage                                     | `ContentEntry` n'a pas de champ `ordre` (cahier §8) : pas de réordonnancement. La file se lit comme une file de travail.                                                                                                                   |
+| N11 | Le **sélecteur de média** est un dialogue de la médiathèque, réutilisable, remonté à la demande | Premier consommateur du « media-picker » annoncé en 3A ; il ne charge rien tant qu'il est fermé, et reçoit les médias lus une fois par l'écran.                                                                                            |
+| N12 | Création → liste **complète** ; édition → liste avec les **filtres d'origine**                  | Un brouillon invisible derrière un filtre ferait croire à un échec ; à l'inverse, revenir d'une édition doit retrouver la file qu'on venait de quitter (les liens d'édition transportent la requête).                                      |
+| N13 | Le **référentiel** sections + catégories est chargé une fois par écran, hors des DTO            | Le DTO reste celui du cahier (pas de `sectionNom` inventé) ; la cascade catégorie est instantanée. Le chargeur partagé changera seul quand le service exposera un arbre unique.                                                            |
+| N14 | Les compteurs **`nbContenus`** des sections et catégories sont **recalculés à la lecture**      | Un compteur figé mentirait dès la première création. Les fixtures sont écrites pour que l'état initial soit identique (6 / 4 / 2 ; 3 / 2 / 1 / 0 ; 4 / 0).                                                                                 |
+| N15 | L'aperçu affiche une **carte publique** et un bloc de référencement, sans URL inventée          | Aucune route publique ne sert encore ces contenus : afficher `/section/slug` serait une promesse que le site ne tient pas. Le cartouche le dit.                                                                                            |
 
 ### Architecture des fichiers
 
@@ -957,16 +956,16 @@ de dépendances injectées, pour rester testable seul.
 
 ### Matrice d'états de l'écran
 
-| État         | Rendu                                                                          |
-| ------------ | ------------------------------------------------------------------------------ |
-| chargement   | squelettes de lignes calés sur la table finale                                 |
-| succès       | cartouche + filtres + table                                                    |
-| vide global  | « Aucun contenu » + raison + action « Créer un contenu » (si permise)          |
-| vide filtré  | « Aucun contenu ne correspond » + « Réinitialiser les filtres »                 |
-| erreur       | cause + « Réessayer »                                                          |
-| interdit     | page de permissions motivée, sans bouton Réessayer                             |
-| confirmation | archivage : conséquence (sort du site, reste consultable, plus modifiable)     |
-| annonces     | région `role="status"` unique ; un refus de service s'y dit, sans optimisme    |
+| État         | Rendu                                                                       |
+| ------------ | --------------------------------------------------------------------------- |
+| chargement   | squelettes de lignes calés sur la table finale                              |
+| succès       | cartouche + filtres + table                                                 |
+| vide global  | « Aucun contenu » + raison + action « Créer un contenu » (si permise)       |
+| vide filtré  | « Aucun contenu ne correspond » + « Réinitialiser les filtres »             |
+| erreur       | cause + « Réessayer »                                                       |
+| interdit     | page de permissions motivée, sans bouton Réessayer                          |
+| confirmation | archivage : conséquence (sort du site, reste consultable, plus modifiable)  |
+| annonces     | région `role="status"` unique ; un refus de service s'y dit, sans optimisme |
 
 ### Plan de tests (écrits d'abord)
 
@@ -1200,16 +1199,16 @@ magasins réels.
 
 ### 23.7 Matrice d'états de l'écran
 
-| État         | Rendu                                                                                   |
-| ------------ | --------------------------------------------------------------------------------------- |
-| chargement   | squelettes calés sur le cartouche, les filtres et les lignes réelles                    |
-| succès       | cartouche + filtres + table                                                             |
-| vide global  | « Aucun projet pour l'instant » + raison + « Créer un projet » si permis                |
-| vide filtré  | « Aucun projet ne correspond à ces filtres » + « Réinitialiser les filtres »            |
-| erreur       | cause + « Réessayer »                                                                   |
-| interdit     | page de permissions motivée, sans bouton Réessayer                                      |
-| confirmation | dépublication et archivage : conséquence vraie, sans restauration promise               |
-| annonces     | région `role="status"` unique ; un refus du service s'y dit, sans optimisme             |
+| État         | Rendu                                                                        |
+| ------------ | ---------------------------------------------------------------------------- |
+| chargement   | squelettes calés sur le cartouche, les filtres et les lignes réelles         |
+| succès       | cartouche + filtres + table                                                  |
+| vide global  | « Aucun projet pour l'instant » + raison + « Créer un projet » si permis     |
+| vide filtré  | « Aucun projet ne correspond à ces filtres » + « Réinitialiser les filtres » |
+| erreur       | cause + « Réessayer »                                                        |
+| interdit     | page de permissions motivée, sans bouton Réessayer                           |
+| confirmation | dépublication et archivage : conséquence vraie, sans restauration promise    |
+| annonces     | région `role="status"` unique ; un refus du service s'y dit, sans optimisme  |
 
 ### 23.8 Plan de tests (écrits d'abord)
 
@@ -1295,26 +1294,26 @@ FCFA et un document complet livrable.
 
 ### Ce que le lot livre, et ce qu'il ne prétend pas
 
-| Livré                                                                                     | Non livré, et pourquoi                                                                                                     |
-| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| DTO `Plan` (référence, type, mesures, prix, caractéristiques, couverture, fichier, galerie) | Vente, paiement, `nbVentes` modifiable : le domaine commerce arrive en Phase 5, le compteur reste une lecture               |
-| Règles métier pures : référence, prix, mesures, caractéristiques, publication, filtres, tri | Projection publique : le cartouche et l'aperçu rappellent que le site n'est pas branché (2E)                               |
-| Magasin en mémoire : unicité de référence, refus d'éditer un archivé, usages médias        | Stockage réel du fichier complet : le PDF de démonstration est un média READY de la médiathèque                            |
-| Écran dense : cartouche, filtres URL, table, création/édition 2 colonnes, fiche archivée   | Réordonnancement manuel : la liste se trie par dernière modification, puis titre (même règle que le portfolio)              |
+| Livré                                                                                       | Non livré, et pourquoi                                                                                         |
+| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| DTO `Plan` (référence, type, mesures, prix, caractéristiques, couverture, fichier, galerie) | Vente, paiement, `nbVentes` modifiable : le domaine commerce arrive en Phase 5, le compteur reste une lecture  |
+| Règles métier pures : référence, prix, mesures, caractéristiques, publication, filtres, tri | Projection publique : le cartouche et l'aperçu rappellent que le site n'est pas branché (2E)                   |
+| Magasin en mémoire : unicité de référence, refus d'éditer un archivé, usages médias         | Stockage réel du fichier complet : le PDF de démonstration est un média READY de la médiathèque                |
+| Écran dense : cartouche, filtres URL, table, création/édition 2 colonnes, fiche archivée    | Réordonnancement manuel : la liste se trie par dernière modification, puis titre (même règle que le portfolio) |
 
 ### Décisions verrouillées
 
-| #    | Décision                                                                                                             | Raison                                                                                                                              |
-| ---- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| P1   | La **référence** est l'identité technique : proposée depuis le titre à la création, **figée ensuite**                 | Le modèle Prisma la déclare `unique` ; la route publique est `/plans/[reference]`, renommer casserait les liens (même règle que le code des sections, B4) |
-| P2   | Format de référence : majuscules, chiffres et tirets simples (`^[A-Z0-9]+(-[A-Z0-9]+)*$`, 2 à 40)                     | Les références réelles du site suivent déjà ce format (`ST-VILLA-R1-PAD`) ; une convention lisible par une machine et dictable à voix haute |
-| P3   | `prixFcfa` requis, entier 0 à 10^12 ; superficie et compteurs entiers ≥ 0                                             | `Decimal(12,0)` côté Prisma ; un prix négatif ou fractionnaire n'existe pas dans le domaine commerce                                  |
-| P4   | `typeBatiment` en liste fermée (villa, immeuble, duplex, terrain) + libellés                                          | Liste déjà fermée côté site ; un `string` libre produirait un modèle sans tracé                                                       |
-| P5   | La **couverture** est une image de la médiathèque, requise pour publier (§20 « image/illustration valide »)           | La médiathèque est la source canonique depuis le lot 3A ; un champ URL libre contournerait les usages et l'alternative                 |
-| P6   | Le **fichier complet** est un **document** de la médiathèque, facultatif                                              | Le produit livré est un PDF ; le magasin refuse une image à cet emplacement, comme il refuse un document en couverture                 |
-| P7   | `nbVentes` porté par le DTO, jamais présent dans une saisie                                                           | §20 : alimenté par le domaine commerce, jamais éditable dans un écran de contenu normal                                                |
-| P8   | Caractéristiques : liste bornée de 12 lignes de 80 caractères, sans doublon                                           | `Json?` côté Prisma est borné et typé côté admin, jamais un conteneur libre (§8)                                                       |
-| P9   | Statut BROUILLON/PUBLIE/ARCHIVE, mêmes invariants que le portfolio                                                    | Convention admin établie ; le service mappera `publie` + `supprimeLe` en Phase 6                                                       |
+| #   | Décision                                                                                                    | Raison                                                                                                                                                    |
+| --- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1  | La **référence** est l'identité technique : proposée depuis le titre à la création, **figée ensuite**       | Le modèle Prisma la déclare `unique` ; la route publique est `/plans/[reference]`, renommer casserait les liens (même règle que le code des sections, B4) |
+| P2  | Format de référence : majuscules, chiffres et tirets simples (`^[A-Z0-9]+(-[A-Z0-9]+)*$`, 2 à 40)           | Les références réelles du site suivent déjà ce format (`ST-VILLA-R1-PAD`) ; une convention lisible par une machine et dictable à voix haute               |
+| P3  | `prixFcfa` requis, entier 0 à 10^12 ; superficie et compteurs entiers ≥ 0                                   | `Decimal(12,0)` côté Prisma ; un prix négatif ou fractionnaire n'existe pas dans le domaine commerce                                                      |
+| P4  | `typeBatiment` en liste fermée (villa, immeuble, duplex, terrain) + libellés                                | Liste déjà fermée côté site ; un `string` libre produirait un modèle sans tracé                                                                           |
+| P5  | La **couverture** est une image de la médiathèque, requise pour publier (§20 « image/illustration valide ») | La médiathèque est la source canonique depuis le lot 3A ; un champ URL libre contournerait les usages et l'alternative                                    |
+| P6  | Le **fichier complet** est un **document** de la médiathèque, facultatif                                    | Le produit livré est un PDF ; le magasin refuse une image à cet emplacement, comme il refuse un document en couverture                                    |
+| P7  | `nbVentes` porté par le DTO, jamais présent dans une saisie                                                 | §20 : alimenté par le domaine commerce, jamais éditable dans un écran de contenu normal                                                                   |
+| P8  | Caractéristiques : liste bornée de 12 lignes de 80 caractères, sans doublon                                 | `Json?` côté Prisma est borné et typé côté admin, jamais un conteneur libre (§8)                                                                          |
+| P9  | Statut BROUILLON/PUBLIE/ARCHIVE, mêmes invariants que le portfolio                                          | Convention admin établie ; le service mappera `publie` + `supprimeLe` en Phase 6                                                                          |
 
 ### Architecture des fichiers
 
@@ -1397,3 +1396,90 @@ Navigation : entrée « Plans » livrée, routes montées, fil d'Ariane, palette
 - [ ] Navigation, palette et fil d'Ariane à jour ; chef de projet en lecture.
 - [ ] Captures clair/sombre contrôlées, aucune erreur console.
 - [ ] `etat_backoffice.md` et `evolution_backoffice.md` mis à jour.
+
+---
+
+## Tranche 30 — Socle Tauri Desktop (backend natif)
+
+> Ouverte avant implémentation. Le frontend React reste sur ses dépôts
+> en mémoire ; cette tranche ne supprime aucun mock et n'invente aucun
+> endpoint métier.
+
+### Périmètre
+
+Construire le **shell Tauri 2** du back-office, conformément au cahier
+`STRUCTURA_BACKOFFICE_IMPLEMENTATION.md` §60 et à
+`implementation backend.md` §5.3 et §11.5 :
+
+- authentification Supabase native, MFA TOTP, renouvellement et révocation ;
+- jeton d'accès conservé **uniquement en mémoire Rust**, jeton de
+  rafraîchissement dans le gestionnaire d'identifiants du système ;
+- transport HTTP admin côté Rust, jamais exposé au WebView ;
+- commandes IPC explicites, sans jeton ni secret dans les arguments ou les
+  réponses ;
+- fenêtre verrouillée sur les origines internes, CSP stricte, protocole
+  d'assets désactivé, capacités minimales et ACL de commandes générée ;
+- pont TypeScript typé pour les commandes, sans import Tauri en mode
+  navigateur.
+
+Le backend métier reste distant et souverain : Tauri est un client, pas une
+autorité. Aucun accès Prisma, R2, service_role ou secret serveur n'entre dans
+le bundle.
+
+### Frontières et décisions
+
+| #   | Décision                                                                             | Pourquoi                                                                                |
+| --- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| T1  | Le refresh token va au trousseau OS, l'access token reste en RAM                     | un fichier JSON ou localStorage survit à une révocation et fuite au premier profil volé |
+| T2  | Les appels admin passent par `admin_executer`, pas par `fetch` WebView               | le jeton ne traverse jamais le DOM, l'API reste la seule autorité                       |
+| T3  | Toute requête admin est validée (méthode, chemin `/api/`, taille, clé d'idempotence) | un proxy générique non borné deviendrait un SSRF et un amplificateur                    |
+| T4  | Un 401 déclenche **un seul** rafraîchissement, puis efface la session                | une boucle de refresh masquerait une révocation et martèlerait le serveur               |
+| T5  | Les erreurs IPC sont un code et une phrase génériques                                | un corps amont ou un détail TLS peut contenir un jeton ou une adresse interne           |
+| T6  | La navigation et les nouvelles fenêtres sont refusées hors origine interne           | un lien public ne doit pas charger du contenu distant dans un WebView privilégié        |
+| T7  | MFA : challenge TOTP après mot de passe, cinq tentatives maximum                     | le rôle interne exige `aal2` ; une session `aal1` ne doit pas être persistée            |
+
+### Structure
+
+```text
+apps/admin/src-tauri/
+  Cargo.toml, build.rs, tauri.conf.json, capabilities/default.json
+  src/configuration.rs   URLs, clé publiable, origines internes
+  src/erreur.rs          codes IPC stables, aucune fuite amont
+  src/stockage_secret.rs trousseau OS + double mémoire pour les tests
+  src/transport.rs       reqwest sans redirection, corps borné
+  src/authentification.rs login, MFA, refresh, logout, bootstrap
+  src/api_admin.rs       proxy `/api/` authentifié, validation, retry 401
+  src/commandes.rs       surface IPC minimale
+  src/securite.rs        navigation interne, nouvelles fenêtres
+  src/lib.rs             assemblage Tauri, état, plugins
+```
+
+### Tests écrits d'abord
+
+```text
+Configuration : HTTPS exigé hors dev, HTTP limité à localhost, refus des
+                identifiants dans l'URL, des chemins, des requêtes et des
+                fragments, clé publiable bornée, origines de navigation
+Stockage      : aller-retour mémoire, effacement, valeur vide/colossale
+Authentification : validation locale, succès sans jeton renvoyé, MFA exigée,
+                challenge/verify, cinq tentatives, refresh rotatif, bootstrap,
+                révocation, logout hors ligne, expiration
+API admin     : validation méthode/chemin/traversée/encodage/taille/clé, port
+                du Bearer, absence de refresh dans l'en-tête, 401 → un refresh
+                et un retry, 401 final → session effacée, JSON invalide, corps
+                trop gros, réseau coupé
+Configuration Tauri : CSP, capabilité minimale, ACL des commandes, fenêtre
+                sans devtools, incognito, nouvelles fenêtres refusées
+Pont TypeScript : détection navigateur, refus sans Tauri, arguments exacts,
+                normalisation des erreurs
+```
+
+### Definition of Done de la tranche 30
+
+- [ ] Tests Rust et TypeScript écrits avant le code, puis verts.
+- [ ] `cargo test`, `cargo clippy`, `cargo fmt --check`, `tsc`, `eslint` verts.
+- [ ] `cargo check` puis `tauri build --debug --no-bundle` verts.
+- [ ] Aucun secret, jeton ou identifiant personnel dans le dépôt ou les
+      réponses IPC.
+- [ ] Mocks admin conservés ; aucun endpoint métier inventé.
+- [ ] `Progression/evolution_backoffice.md` mis à jour avec les preuves.

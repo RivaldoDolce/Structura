@@ -74,9 +74,7 @@ export function IllustrationPlan({ type, className }: IllustrationPlanProps) {
               <polygon
                 points={`${x0 + LARGEUR},${yDalle - PROFONDEUR} ${x0 + LARGEUR - PROFONDEUR / 2},${
                   yDalle
-                } ${x0 + LARGEUR - PROFONDEUR / 2},${yToit} ${x0 + LARGEUR},${
-                  yToit - PROFONDEUR
-                }`}
+                } ${x0 + LARGEUR - PROFONDEUR / 2},${yToit} ${x0 + LARGEUR},${yToit - PROFONDEUR}`}
                 stroke={TRAIT}
               />
 
@@ -118,7 +116,7 @@ export function IllustrationPlan({ type, className }: IllustrationPlanProps) {
           // c'est la signature du plan en duplex.
           const decalage = (index + 1) * 74;
           const xBloc = x0 + decalage;
-          const yBloc = y0 - (index + 1) * PROFONDEUR / 2;
+          const yBloc = y0 - ((index + 1) * PROFONDEUR) / 2;
           const etagesBloc = etages - 1;
 
           return (
@@ -136,9 +134,7 @@ export function IllustrationPlan({ type, className }: IllustrationPlanProps) {
                   xBloc + LARGEUR
                 },${yBloc - PROFONDEUR} ${xBloc + LARGEUR},${
                   yBloc - PROFONDEUR - etagesBloc * HAUTEUR_ETAGE
-                } ${xBloc + LARGEUR / 2},${
-                  yBloc - PROFONDEUR / 2 - etagesBloc * HAUTEUR_ETAGE
-                }`}
+                } ${xBloc + LARGEUR / 2},${yBloc - PROFONDEUR / 2 - etagesBloc * HAUTEUR_ETAGE}`}
                 stroke={TRAIT}
               />
               <polygon

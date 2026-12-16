@@ -11,17 +11,17 @@
 
 ## 1. Ce que contient le lot
 
-| Couche            | Emplacement                                       | Contenu                                             |
-| ----------------- | ------------------------------------------------- | --------------------------------------------------- |
-| Contrats partagés | `packages/contracts/`                             | 4 rôles, 63 permissions, matrice par rôle, libellés |
-| Application       | `apps/admin/`                                     | App React 19 + Vite 8 + Tailwind 4, autonome        |
-| Données           | `apps/admin/src/{schemas,repositories,fixtures}/` | Validation Zod à la frontière, dépôt mock, magasins |
-| Domaine           | `apps/admin/src/domaine/`                         | Règles métier pures, partagées écran / dépôt        |
-| Règles            | `apps/admin/src/{permissions,navigation}/`        | Filtrage par permission, table de navigation §46    |
-| États             | `apps/admin/src/hooks/`                           | Machine d'états unique + thème                      |
-| Interface         | `apps/admin/src/components/{ui,etat,shell}/`      | Primitives, états non-happy, ossature, cartouche    |
+| Couche            | Emplacement                                       | Contenu                                                                                                                                                                |
+| ----------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Contrats partagés | `packages/contracts/`                             | 4 rôles, 63 permissions, matrice par rôle, libellés                                                                                                                    |
+| Application       | `apps/admin/`                                     | App React 19 + Vite 8 + Tailwind 4, autonome                                                                                                                           |
+| Données           | `apps/admin/src/{schemas,repositories,fixtures}/` | Validation Zod à la frontière, dépôt mock, magasins                                                                                                                    |
+| Domaine           | `apps/admin/src/domaine/`                         | Règles métier pures, partagées écran / dépôt                                                                                                                           |
+| Règles            | `apps/admin/src/{permissions,navigation}/`        | Filtrage par permission, table de navigation §46                                                                                                                       |
+| États             | `apps/admin/src/hooks/`                           | Machine d'états unique + thème                                                                                                                                         |
+| Interface         | `apps/admin/src/components/{ui,etat,shell}/`      | Primitives, états non-happy, ossature, cartouche                                                                                                                       |
 | Écrans            | `apps/admin/src/features/`                        | Tableau de bord, sections, catégories, médiathèque, contenus, portfolio, plans, ébénisterie, immobilier, leads, devis, commandes et paiements, chantiers, utilisateurs |
-| Garde-fous        | `apps/admin/src/__tests__/interdits.test.ts`      | 11 règles statiques                                 |
+| Garde-fous        | `apps/admin/src/__tests__/interdits.test.ts`      | 11 règles statiques                                                                                                                                                    |
 
 ## 2. Commandes
 
@@ -35,26 +35,26 @@ npm run build:admin      # tsc + bundle de production
 
 ## 3. Vérifications réellement passées
 
-| Vérification                 | Résultat                                                                                       |
-| ---------------------------- | ---------------------------------------------------------------------------------------------- |
-| `npm run test:admin`         | **1729 verts** (189 fichiers) — voir `evolution` tranche 26                                |
-| `npm run typecheck:admin`    | 0 erreur                                                                                       |
-| `npm run lint:admin`         | 0 erreur, 0 avertissement                                                                      |
+| Vérification                 | Résultat                                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------------ |
+| `npm run test:admin`         | **1729 verts** (189 fichiers) — voir `evolution` tranche 26                                      |
+| `npm run typecheck:admin`    | 0 erreur                                                                                         |
+| `npm run lint:admin`         | 0 erreur, 0 avertissement                                                                        |
 | `npm run build:admin`        | Vert — `tsc + vite build` (l'alerte « chunk > 500 Ko » est antérieure, bundle unique de l'admin) |
-| `npm test` (suite racine)    | **363 tests** verts (77 fichiers), dont 11 tests de permissions et la projection publique      |
-| `npm run typecheck` (racine) | 0 erreur                                                                                       |
-| Contraste AA clair + sombre  | vérifié par test sur les valeurs lues dans `admin.css` (25 paires par thème)                   |
-| Jetons de thème              | chaque utilitaire de couleur et d'ombre employé correspond à un jeton déclaré                  |
-| `next build` (site public)   | 26 pages générées, projection publique branchée sur le magasin asynchrone                       |
+| `npm test` (suite racine)    | **363 tests** verts (77 fichiers), dont 11 tests de permissions et la projection publique        |
+| `npm run typecheck` (racine) | 0 erreur                                                                                         |
+| Contraste AA clair + sombre  | vérifié par test sur les valeurs lues dans `admin.css` (25 paires par thème)                     |
+| Jetons de thème              | chaque utilitaire de couleur et d'ombre employé correspond à un jeton déclaré                    |
+| `next build` (site public)   | 26 pages générées, projection publique branchée sur le magasin asynchrone                        |
 
 ## 4. Vérifications **non** passées
 
-| Vérification                                    | État         | Pourquoi                                                                                           |
-| ----------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------- |
-| Revue visuelle desktop 1440 px                  | **Partielle** | Tableau de bord, liste des plans et création recapturés après la v2 (sombre) + formulaire clair, visionnés. La liste des plans **en clair** et les autres écrans, notamment les lots 4G à 4I, restent à recapturer après la v2. |
-| Revue visuelle mobile 390 px et zoom 200 %      | **Partiel**  | Captures 390 × 844 du lot 3C, antérieures à la v2. Le zoom 200 % n'a pas été exécuté.              |
-| Tests end-to-end navigateur                     | **Skipped**  | Hors périmètre du lot (décision A9).                                                              |
-| Axe / Lighthouse                                | **Axe : reporté après la v2** | Les audits axe du 3C sont antérieurs à la refonte ; à rejouer sur les écrans refondus. Lighthouse n'a pas été exécuté. |
+| Vérification                               | État                          | Pourquoi                                                                                                                                                                                                                        |
+| ------------------------------------------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Revue visuelle desktop 1440 px             | **Partielle**                 | Tableau de bord, liste des plans et création recapturés après la v2 (sombre) + formulaire clair, visionnés. La liste des plans **en clair** et les autres écrans, notamment les lots 4G à 4I, restent à recapturer après la v2. |
+| Revue visuelle mobile 390 px et zoom 200 % | **Partiel**                   | Captures 390 × 844 du lot 3C, antérieures à la v2. Le zoom 200 % n'a pas été exécuté.                                                                                                                                           |
+| Tests end-to-end navigateur                | **Skipped**                   | Hors périmètre du lot (décision A9).                                                                                                                                                                                            |
+| Axe / Lighthouse                           | **Axe : reporté après la v2** | Les audits axe du 3C sont antérieurs à la refonte ; à rejouer sur les écrans refondus. Lighthouse n'a pas été exécuté.                                                                                                          |
 
 ## 5. Checklist manuelle de revue visuelle
 
@@ -73,24 +73,24 @@ smoke mobile) ; les points non exécutés restent explicitement ouverts :
 
 ## 6. État des modules
 
-| Module                                         | Écran                          | Navigation           |
-| ---------------------------------------------- | ------------------------------ | -------------------- |
-| Tableau de bord                                | livré                          | actif                |
-| Sections (lecture, actions, création, édition) | livré (lots 2A + 2B)           | actif                |
-| Catégories (arbre, actions, création, édition) | livré (lot 2C)                 | actif                |
-| Médiathèque (import, filtres, édition, archive) | livré (lot 3A)                | actif                |
-| Contenus (liste, filtres, création, édition)    | livré (lot 3B)                | actif                |
-| Portfolio (liste, filtres, création, édition, archive) | livré (lot 3C)          | actif                |
-| Plans (liste, filtres, création, édition, archive) | livré (lot 4A)             | actif                |
-| Ébénisterie (liste, filtres, création, édition) | livré (lot 4B)              | actif                |
-| Immobilier (liste, filtres, création, édition)  | livré (lot 4C)              | actif                |
-| Leads (file, filtres, création, édition, transitions) | livré (lot 4D)        | actif                |
-| Devis (liste, filtres, création, édition, transitions, PDF) | livré (lot 4E) | actif                |
-| Commandes (liste, filtres, détail, transitions auditées) | livré (lot 4F)        | actif                |
-| Paiements (registre, preuve, réconciliation, remboursement) | livré (lot 4F)     | actif                |
-| Chantiers (file, détail, tâches, journal, HSE)  | livré (lot 4G)                 | actif                |
-| Utilisateurs, rôles et permissions             | livré (lot 4H)                 | actif                |
-| Paramètres de la plateforme et journal d'activité | livré (lot 4I)              | actif                |
+| Module                                                      | Écran                | Navigation |
+| ----------------------------------------------------------- | -------------------- | ---------- |
+| Tableau de bord                                             | livré                | actif      |
+| Sections (lecture, actions, création, édition)              | livré (lots 2A + 2B) | actif      |
+| Catégories (arbre, actions, création, édition)              | livré (lot 2C)       | actif      |
+| Médiathèque (import, filtres, édition, archive)             | livré (lot 3A)       | actif      |
+| Contenus (liste, filtres, création, édition)                | livré (lot 3B)       | actif      |
+| Portfolio (liste, filtres, création, édition, archive)      | livré (lot 3C)       | actif      |
+| Plans (liste, filtres, création, édition, archive)          | livré (lot 4A)       | actif      |
+| Ébénisterie (liste, filtres, création, édition)             | livré (lot 4B)       | actif      |
+| Immobilier (liste, filtres, création, édition)              | livré (lot 4C)       | actif      |
+| Leads (file, filtres, création, édition, transitions)       | livré (lot 4D)       | actif      |
+| Devis (liste, filtres, création, édition, transitions, PDF) | livré (lot 4E)       | actif      |
+| Commandes (liste, filtres, détail, transitions auditées)    | livré (lot 4F)       | actif      |
+| Paiements (registre, preuve, réconciliation, remboursement) | livré (lot 4F)       | actif      |
+| Chantiers (file, détail, tâches, journal, HSE)              | livré (lot 4G)       | actif      |
+| Utilisateurs, rôles et permissions                          | livré (lot 4H)       | actif      |
+| Paramètres de la plateforme et journal d'activité           | livré (lot 4I)       | actif      |
 
 Une route saisie pour un module non livré affiche « Écran en préparation » avec
 un retour au tableau de bord — jamais un écran vide. Un test vérifie que tout
@@ -133,12 +133,12 @@ npm run build            # tsc + vite build verts
 
 ### 8.2 Ce qui est **livré et vérifié** (base du lot 2C)
 
-| Fichier                                | Contenu                                                                                                   | Testé    |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------- |
-| `domaine/categories.ts`                | `peutDeplacerCategorie`, `raisonRefusDeplacement`, `lignesVisiblesArbre`, `interdictionCycle`, hiérarchie | 11 tests |
-| `schemas/categorie.ts`                 | `schemaCategorie`, `schemaSaisieCategorie`, `schemaSaisieCreationCategorie`                              | 7 tests  |
-| `repositories/categories-en-memoire.ts`| CRUD catégorie, permutation d'ordre atomique, contrôle de cycle et fratrie                               | 14 tests |
-| `features/categories/*`                | Arbre interactif, formulaires création/édition 2 colonnes avec aperçu, confirmation de dépublication       | 37 tests |
+| Fichier                                 | Contenu                                                                                                   | Testé    |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------- |
+| `domaine/categories.ts`                 | `peutDeplacerCategorie`, `raisonRefusDeplacement`, `lignesVisiblesArbre`, `interdictionCycle`, hiérarchie | 11 tests |
+| `schemas/categorie.ts`                  | `schemaCategorie`, `schemaSaisieCategorie`, `schemaSaisieCreationCategorie`                               | 7 tests  |
+| `repositories/categories-en-memoire.ts` | CRUD catégorie, permutation d'ordre atomique, contrôle de cycle et fratrie                                | 14 tests |
+| `features/categories/*`                 | Arbre interactif, formulaires création/édition 2 colonnes avec aperçu, confirmation de dépublication      | 37 tests |
 | `components/ui/confirmation-action.tsx` | Dialogue Radix accessible extrait et partagé entre sections et catégories                                 | partagé  |
 
 ---
@@ -160,23 +160,23 @@ npm run build            # tsc + vite build verts
 
 ### 9.2 Ce qui est **livré et vérifié** (base du lot 3A)
 
-| Fichier                                          | Contenu                                                                                              | Testé    |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | -------- |
-| `domaine/media.ts`                               | `raisonRefusFichier/Alt/Archivage`, `cleStockage`, `trierMedias`, `filtrerMedias`, `erreursEdition`, `formatOctets`, longueurs et convention de dossier | 43 tests |
-| `schemas/media.ts`                               | `schemaMediaAsset`, saisies d'import et d'édition, `schemaFiltresMedias`, `schemaDossier`             | 19 tests |
-| `fixtures/medias.ts`                             | 12 photos WebP réelles + 2 PDF, mesures relevées sur les fichiers servis                             | —        |
-| `repositories/medias-en-memoire.ts`              | `lister`, `importer` (lot atomique), `modifier`, `archiver`, clé libre avec suffixe                  | 16 tests |
-| `repositories/mock-medias.test.ts`               | Contrat `AdminRepository` étendu par 4 méthodes                                                      | 11 tests |
-| `features/medias/filtres-url.ts`                 | Filtres profonds dans l'adresse : lecture totale, écriture sans champ inutile                        | 11 tests |
-| `features/medias/preparation-import.ts`          | Dépôt → lignes préparées, refus nommés, alternative proposée depuis le nom                           | 15 tests |
-| `features/medias/valeurs-formulaire-media.ts`    | Champs en texte, pourcentage → ratio, toutes les fautes d'un coup                                    | 13 tests |
-| `features/medias/carte-media.tsx` + `vignette-media.tsx` | Fiche dense, alt affiché, planche technique honnête sans aperçu inventé                       | 12 tests |
-| `features/medias/tiroir-import.tsx`              | Glisser-déposer **et** champ natif (clavier), refus nommés, dossier de lot, import bloqué si défaut  | 11 tests |
-| `features/medias/dialogue-edition-media.tsx`     | Fiches mesurées en lecture seule, préremplissage, point focal en %, refus du service en `role="alert"` | 9 tests  |
-| `features/medias/ecran-medias.tsx`               | États non-happy, filtres URL, vide filtré ≠ vide global, interdit, région d'annonce unique           | 18 tests |
-| `features/medias/use-medias-ecran.ts`            | Lecture sans optimisme, retouche des réponses du service                                             | couvert par l'écran |
-| `components/ui/cartouche.tsx`                    | **Signature du back-office** : `RÉF · STATUT · MAJ` fileté d'accent, définitions et note             | 4 tests  |
-| `public/demo-medias/README.md`                   | Actifs de démonstration documentés, mesures réelles, remplacement en Phase 6                        | —        |
+| Fichier                                                  | Contenu                                                                                                                                                 | Testé               |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `domaine/media.ts`                                       | `raisonRefusFichier/Alt/Archivage`, `cleStockage`, `trierMedias`, `filtrerMedias`, `erreursEdition`, `formatOctets`, longueurs et convention de dossier | 43 tests            |
+| `schemas/media.ts`                                       | `schemaMediaAsset`, saisies d'import et d'édition, `schemaFiltresMedias`, `schemaDossier`                                                               | 19 tests            |
+| `fixtures/medias.ts`                                     | 12 photos WebP réelles + 2 PDF, mesures relevées sur les fichiers servis                                                                                | —                   |
+| `repositories/medias-en-memoire.ts`                      | `lister`, `importer` (lot atomique), `modifier`, `archiver`, clé libre avec suffixe                                                                     | 16 tests            |
+| `repositories/mock-medias.test.ts`                       | Contrat `AdminRepository` étendu par 4 méthodes                                                                                                         | 11 tests            |
+| `features/medias/filtres-url.ts`                         | Filtres profonds dans l'adresse : lecture totale, écriture sans champ inutile                                                                           | 11 tests            |
+| `features/medias/preparation-import.ts`                  | Dépôt → lignes préparées, refus nommés, alternative proposée depuis le nom                                                                              | 15 tests            |
+| `features/medias/valeurs-formulaire-media.ts`            | Champs en texte, pourcentage → ratio, toutes les fautes d'un coup                                                                                       | 13 tests            |
+| `features/medias/carte-media.tsx` + `vignette-media.tsx` | Fiche dense, alt affiché, planche technique honnête sans aperçu inventé                                                                                 | 12 tests            |
+| `features/medias/tiroir-import.tsx`                      | Glisser-déposer **et** champ natif (clavier), refus nommés, dossier de lot, import bloqué si défaut                                                     | 11 tests            |
+| `features/medias/dialogue-edition-media.tsx`             | Fiches mesurées en lecture seule, préremplissage, point focal en %, refus du service en `role="alert"`                                                  | 9 tests             |
+| `features/medias/ecran-medias.tsx`                       | États non-happy, filtres URL, vide filtré ≠ vide global, interdit, région d'annonce unique                                                              | 18 tests            |
+| `features/medias/use-medias-ecran.ts`                    | Lecture sans optimisme, retouche des réponses du service                                                                                                | couvert par l'écran |
+| `components/ui/cartouche.tsx`                            | **Signature du back-office** : `RÉF · STATUT · MAJ` fileté d'accent, définitions et note                                                                | 4 tests             |
+| `public/demo-medias/README.md`                           | Actifs de démonstration documentés, mesures réelles, remplacement en Phase 6                                                                            | —                   |
 
 Navigation : entrée `medias.disponible = true`, route `contenu/medias` montée,
 fil d'Ariane dérivé (« Accueil › Contenu › Médiathèque »), palette de commandes
@@ -215,18 +215,18 @@ npm run build            # tsc + vite build verts
 
 ### 10.2 Ce qui est **livré et vérifié** (base du lot 3B)
 
-| Fichier                                          | Contenu                                                                                              | Testé    |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | -------- |
-| `domaine/texte.ts`                               | `sansAccents`, `normaliserComparaison`, `slugifier`, `coder` — partagés par sections, médias, contenus | 5 tests  |
-| `domaine/contenu.ts`                             | Typologie et libellés, longueurs, slug dérivé, refus de couverture et de publication, filtres, tri     | 26 tests |
-| `schemas/contenu.ts`                             | DTO avec invariants `PUBLIE ⇔ publieLe` / `ARCHIVE ⇔ supprimeLe`, saisies création/édition, filtres    | 15 tests |
-| `fixtures/contenus.ts`                           | 12 contenus (5 brouillons, 5 publiés, 2 archivés), 7 types, 8 couvertures ; compteurs ajustés          | intégrité |
-| `repositories/contenus-en-memoire.ts`            | Unicité `(section, slug)`, publication, archivage, couverture et usages, refus d'édition d'un archivé  | 22 tests |
-| `repositories/mock-contenus.test.ts`             | Contrat des 6 méthodes, recomposition des compteurs N14, intégrité des fixtures                        | 14 tests |
-| `features/contenus/*`                            | Capacités, filtres URL, référentiel, valeurs, couverture, aperçu, filtres, actions, table, formulaire, écrans | 89 tests |
-| `features/medias/selecteur-media.tsx`            | Dialogue des images prêtes, recherche, sélection, Échap, `aria-pressed`                                | 6 tests  |
-| `components/ui/{champ,zone,selecteur}.tsx`       | États désactivés lisibles, ajoutés après la revue visuelle                                            | écrans   |
-| `app/router.tsx`, `navigation/table-navigation.ts` | Trois routes de contenus, entrée `contenus` active, fil d'Ariane                                     | routeur + navigation |
+| Fichier                                            | Contenu                                                                                                       | Testé                |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `domaine/texte.ts`                                 | `sansAccents`, `normaliserComparaison`, `slugifier`, `coder` — partagés par sections, médias, contenus        | 5 tests              |
+| `domaine/contenu.ts`                               | Typologie et libellés, longueurs, slug dérivé, refus de couverture et de publication, filtres, tri            | 26 tests             |
+| `schemas/contenu.ts`                               | DTO avec invariants `PUBLIE ⇔ publieLe` / `ARCHIVE ⇔ supprimeLe`, saisies création/édition, filtres           | 15 tests             |
+| `fixtures/contenus.ts`                             | 12 contenus (5 brouillons, 5 publiés, 2 archivés), 7 types, 8 couvertures ; compteurs ajustés                 | intégrité            |
+| `repositories/contenus-en-memoire.ts`              | Unicité `(section, slug)`, publication, archivage, couverture et usages, refus d'édition d'un archivé         | 22 tests             |
+| `repositories/mock-contenus.test.ts`               | Contrat des 6 méthodes, recomposition des compteurs N14, intégrité des fixtures                               | 14 tests             |
+| `features/contenus/*`                              | Capacités, filtres URL, référentiel, valeurs, couverture, aperçu, filtres, actions, table, formulaire, écrans | 89 tests             |
+| `features/medias/selecteur-media.tsx`              | Dialogue des images prêtes, recherche, sélection, Échap, `aria-pressed`                                       | 6 tests              |
+| `components/ui/{champ,zone,selecteur}.tsx`         | États désactivés lisibles, ajoutés après la revue visuelle                                                    | écrans               |
+| `app/router.tsx`, `navigation/table-navigation.ts` | Trois routes de contenus, entrée `contenus` active, fil d'Ariane                                              | routeur + navigation |
 
 Navigation : entrée `contenus.disponible = true`, routes `/admin/contenus`,
 `/admin/contenus/nouvelle` et `/admin/contenus/:contenuId`, fil d'Ariane
@@ -274,19 +274,19 @@ npm run build            # next build, 28 pages générées
 
 ### 11.2 Ce qui est **livré et vérifié** (base du lot 3C)
 
-| Fichier                                             | Contenu                                                                                                      | Testé    |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | -------- |
-| `domaine/portfolio.ts`                              | Slug, longueurs, validation, refus de publication, filtres et tri, limites galerie/contenus associés         | 19 tests |
-| `schemas/portfolio.ts`                              | DTO, saisie unique création/édition, filtres, invariants `PUBLIE ⇔ publieLe` / `ARCHIVE ⇔ supprimeLe`         | 17 tests |
-| `fixtures/projets-portfolio.ts`                     | 8 projets (4 publiés, 2 brouillons, 2 archivés), références médias et contenus cohérentes                     | 8 tests  |
-| `repositories/projets-portfolio-en-memoire.ts`      | Unicité globale du slug, références, publication, dépublication, archivage, delta d'usages des médias          | 25 tests |
-| `repositories/mock-portfolio.test.ts`               | Contrat des 6 méthodes et intégrité des fixtures                                                             | 9 tests  |
-| `features/portfolio/*`                              | Capacités, filtres URL, chargement groupé, table, actions, formulaires, couverture, galerie, contenus, aperçu, fiche archivée | 103 tests |
-| `packages/contracts/permissions.ts`                 | 5 permissions `portfolio.*`, matrice ADMIN / SUPER_ADMIN / CHEF_DE_PROJET, libellés                          | 11 tests |
-| `components/shell/fil-ariane.tsx`                   | Parent cliquable sur les détails, libellés « Détail », « Nouveau », « Nouvelle »                             | tests dédiés |
-| `components/ui/cartouche.tsx`                       | Paires libellé/valeur groupées, repli mobile sans séparation                                                 | tests dédiés |
-| `styles/admin.css`                                  | Jetons `encre-2` / `encre-3` corrigés, contraste texte AA dans les deux thèmes                               | 25 paires × 2 |
-| `app/router.tsx`, `navigation/table-navigation.ts`  | 3 routes portfolio, entrée active avec `portfolio.read`, palette et fil d'Ariane                             | routeur + navigation |
+| Fichier                                            | Contenu                                                                                                                       | Testé                |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `domaine/portfolio.ts`                             | Slug, longueurs, validation, refus de publication, filtres et tri, limites galerie/contenus associés                          | 19 tests             |
+| `schemas/portfolio.ts`                             | DTO, saisie unique création/édition, filtres, invariants `PUBLIE ⇔ publieLe` / `ARCHIVE ⇔ supprimeLe`                         | 17 tests             |
+| `fixtures/projets-portfolio.ts`                    | 8 projets (4 publiés, 2 brouillons, 2 archivés), références médias et contenus cohérentes                                     | 8 tests              |
+| `repositories/projets-portfolio-en-memoire.ts`     | Unicité globale du slug, références, publication, dépublication, archivage, delta d'usages des médias                         | 25 tests             |
+| `repositories/mock-portfolio.test.ts`              | Contrat des 6 méthodes et intégrité des fixtures                                                                              | 9 tests              |
+| `features/portfolio/*`                             | Capacités, filtres URL, chargement groupé, table, actions, formulaires, couverture, galerie, contenus, aperçu, fiche archivée | 103 tests            |
+| `packages/contracts/permissions.ts`                | 5 permissions `portfolio.*`, matrice ADMIN / SUPER_ADMIN / CHEF_DE_PROJET, libellés                                           | 11 tests             |
+| `components/shell/fil-ariane.tsx`                  | Parent cliquable sur les détails, libellés « Détail », « Nouveau », « Nouvelle »                                              | tests dédiés         |
+| `components/ui/cartouche.tsx`                      | Paires libellé/valeur groupées, repli mobile sans séparation                                                                  | tests dédiés         |
+| `styles/admin.css`                                 | Jetons `encre-2` / `encre-3` corrigés, contraste texte AA dans les deux thèmes                                                | 25 paires × 2        |
+| `app/router.tsx`, `navigation/table-navigation.ts` | 3 routes portfolio, entrée active avec `portfolio.read`, palette et fil d'Ariane                                              | routeur + navigation |
 
 Navigation : entrée `portfolio.disponible = true`, routes
 `/admin/contenu/portfolio`, `/admin/contenu/portfolio/nouveau` et
@@ -338,19 +338,19 @@ npm run typecheck        # 0 erreur
 
 ### 12.2 Ce qui est livré et vérifié (base du lot 4A)
 
-| Fichier                                          | Contenu                                                                                              | Testé    |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | -------- |
-| `domaine/plan.ts`                                | Référence technique dérivée puis figée, types de bâtiment fermés, bornes prix/mesures, publication, filtres, tri | 22 tests |
-| `schemas/plan.ts`                                | DTO avec invariants de statut, `nbVentes` hors des saisies, saisies création/édition, filtres         | 15 tests |
-| `fixtures/plans.ts`                              | 8 plans (4 publiés, 2 brouillons, 2 archivés), couvertures et usages cohérents                       | intégrité |
-| `repositories/plans-en-memoire.ts`               | Unicité de référence, couverture image prête, fichier complet **document**, usages par ensembles     | 19 tests |
-| `repositories/__tests__/mock-plans.test.ts`      | Contrat des 6 méthodes et intégrité des fixtures                                                     | couvert  |
-| `domaine/media.ts` (+ `raisonRefusDocument`)     | Miroir de `raisonRefusImage` pour le fichier complet                                                 | partagé  |
-| `features/plans/*`                               | Capacités, filtres URL, valeurs, aperçu, filtres, table, actions, formulaire 2 colonnes, fiche archivée, 3 écrans | ~120 tests |
-| `features/medias/galerie-images.tsx`             | Galerie ordonnée générique (portfolio + plans), description permanente                               | 3 tests  |
-| `features/medias/choix-document.tsx`             | Sélecteur de PDF prêts, poids et titre réels, absence légitime                                       | écrans   |
-| `lib/formatage.ts` (+ `formatFcfa`)              | Prix en FCFA groupé, aligné `tabular-nums`                                                           | tests dédiés |
-| `app/router.tsx`, `navigation/table-navigation.ts` | Trois routes de plans, entrée `plans` active, fil d'Ariane                                         | routeur + navigation |
+| Fichier                                            | Contenu                                                                                                           | Testé                |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `domaine/plan.ts`                                  | Référence technique dérivée puis figée, types de bâtiment fermés, bornes prix/mesures, publication, filtres, tri  | 22 tests             |
+| `schemas/plan.ts`                                  | DTO avec invariants de statut, `nbVentes` hors des saisies, saisies création/édition, filtres                     | 15 tests             |
+| `fixtures/plans.ts`                                | 8 plans (4 publiés, 2 brouillons, 2 archivés), couvertures et usages cohérents                                    | intégrité            |
+| `repositories/plans-en-memoire.ts`                 | Unicité de référence, couverture image prête, fichier complet **document**, usages par ensembles                  | 19 tests             |
+| `repositories/__tests__/mock-plans.test.ts`        | Contrat des 6 méthodes et intégrité des fixtures                                                                  | couvert              |
+| `domaine/media.ts` (+ `raisonRefusDocument`)       | Miroir de `raisonRefusImage` pour le fichier complet                                                              | partagé              |
+| `features/plans/*`                                 | Capacités, filtres URL, valeurs, aperçu, filtres, table, actions, formulaire 2 colonnes, fiche archivée, 3 écrans | ~120 tests           |
+| `features/medias/galerie-images.tsx`               | Galerie ordonnée générique (portfolio + plans), description permanente                                            | 3 tests              |
+| `features/medias/choix-document.tsx`               | Sélecteur de PDF prêts, poids et titre réels, absence légitime                                                    | écrans               |
+| `lib/formatage.ts` (+ `formatFcfa`)                | Prix en FCFA groupé, aligné `tabular-nums`                                                                        | tests dédiés         |
+| `app/router.tsx`, `navigation/table-navigation.ts` | Trois routes de plans, entrée `plans` active, fil d'Ariane                                                        | routeur + navigation |
 
 Navigation : entrée `plans.disponible = true`, routes `/admin/catalogue/plans`,
 `/admin/catalogue/plans/nouveau` et `/admin/catalogue/plans/:planId`. Le chef
@@ -390,16 +390,16 @@ de projet voit la liste et les fiches, sans aucune action d'écriture.
 
 Routes : `/catalogue/ebenisterie`, `/catalogue/ebenisterie/nouveau`, `/catalogue/ebenisterie/:produitId`.
 
-| Élément | Fichiers | Contenu |
-|---------|----------|---------|
-| Domaine | `domaine/ebenisterie.ts` | Essences fermées, référence, erreurs de saisie, publication, filtres, tri |
-| Schémas | `schemas/ebenisterie.ts` | DTO, saisie création/édition, filtres |
-| Dépôt | `repositories/produits-ebenisterie-en-memoire.ts` | Référence unique, couverture/galerie, usages médias, archivage |
-| Fixtures | `fixtures/produits-ebenisterie.ts` | 6 produits, 3 publiés, 2 brouillons, 1 archivé |
-| Écrans | `features/ebenisterie/*` | Liste, création, édition, formulaire 2 colonnes, actions, filtres, galerie |
-| Tests | `features/ebenisterie/__tests__/*` | 60 tests (7 fichiers) |
-| Navigation | `navigation/table-navigation.ts` | Entrée `ebenisterie` activée, `permission: ebenisterie.read` |
-| Routeur | `app/router.tsx` | 3 routes montées |
+| Élément    | Fichiers                                          | Contenu                                                                    |
+| ---------- | ------------------------------------------------- | -------------------------------------------------------------------------- |
+| Domaine    | `domaine/ebenisterie.ts`                          | Essences fermées, référence, erreurs de saisie, publication, filtres, tri  |
+| Schémas    | `schemas/ebenisterie.ts`                          | DTO, saisie création/édition, filtres                                      |
+| Dépôt      | `repositories/produits-ebenisterie-en-memoire.ts` | Référence unique, couverture/galerie, usages médias, archivage             |
+| Fixtures   | `fixtures/produits-ebenisterie.ts`                | 6 produits, 3 publiés, 2 brouillons, 1 archivé                             |
+| Écrans     | `features/ebenisterie/*`                          | Liste, création, édition, formulaire 2 colonnes, actions, filtres, galerie |
+| Tests      | `features/ebenisterie/__tests__/*`                | 60 tests (7 fichiers)                                                      |
+| Navigation | `navigation/table-navigation.ts`                  | Entrée `ebenisterie` activée, `permission: ebenisterie.read`               |
+| Routeur    | `app/router.tsx`                                  | 3 routes montées                                                           |
 
 Navigation : entrée `ebenisterie.disponible = true`, routes
 `/admin/catalogue/ebenisterie`, `/admin/catalogue/ebenisterie/nouveau` et
@@ -409,19 +409,19 @@ Navigation : entrée `ebenisterie.disponible = true`, routes
 
 Routes : `/catalogue/immobilier`, `/catalogue/immobilier/nouveau`, `/catalogue/immobilier/:bienId`.
 
-| Élément | Fichiers | Contenu |
-|---------|----------|---------|
-| Domaine | `domaine/immobilier.ts` | Types transaction fermés, référence, erreurs de saisie, publication, filtres, tri |
-| Schémas | `schemas/immobilier.ts` | DTO, saisie création/édition, filtres |
-| Dépôt | `repositories/biens-immobilier-en-memoire.ts` | Référence unique, couverture/galerie/documents juridiques, usages médias |
-| Fixtures | `fixtures/biens-immobilier.ts` | 6 biens, 2 publiés, 2 brouillons, 2 archivés |
-| Écrans | `features/immobilier/*` | Liste, création, édition, formulaire 2 colonnes, actions, filtres, galerie, documents juridiques |
-| Contrats | `packages/contracts/permissions.ts` | `immobilier.read/create/update/publish`, libellés |
-| Contrats | `packages/contracts/permissions.ts` | `immobilier.read` dans CHEF_DE_PROJET |
-| Contrats | `repositories/admin-repository.ts` | 6 méthodes : list/create/update/publish/unpublish/archive |
-| Navigation | `navigation/table-navigation.ts` | Entrée `immobilier` activée, `permission: immobilier.read` |
-| Routeur | `app/router.tsx` | 3 routes montées |
-| Dépôt mock | `repositories/mock-admin-repository.ts` | `biens` magasin câblé |
+| Élément    | Fichiers                                      | Contenu                                                                                          |
+| ---------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Domaine    | `domaine/immobilier.ts`                       | Types transaction fermés, référence, erreurs de saisie, publication, filtres, tri                |
+| Schémas    | `schemas/immobilier.ts`                       | DTO, saisie création/édition, filtres                                                            |
+| Dépôt      | `repositories/biens-immobilier-en-memoire.ts` | Référence unique, couverture/galerie/documents juridiques, usages médias                         |
+| Fixtures   | `fixtures/biens-immobilier.ts`                | 6 biens, 2 publiés, 2 brouillons, 2 archivés                                                     |
+| Écrans     | `features/immobilier/*`                       | Liste, création, édition, formulaire 2 colonnes, actions, filtres, galerie, documents juridiques |
+| Contrats   | `packages/contracts/permissions.ts`           | `immobilier.read/create/update/publish`, libellés                                                |
+| Contrats   | `packages/contracts/permissions.ts`           | `immobilier.read` dans CHEF_DE_PROJET                                                            |
+| Contrats   | `repositories/admin-repository.ts`            | 6 méthodes : list/create/update/publish/unpublish/archive                                        |
+| Navigation | `navigation/table-navigation.ts`              | Entrée `immobilier` activée, `permission: immobilier.read`                                       |
+| Routeur    | `app/router.tsx`                              | 3 routes montées                                                                                 |
+| Dépôt mock | `repositories/mock-admin-repository.ts`       | `biens` magasin câblé                                                                            |
 
 Tests : 40 tests (3 fichiers : domaine, schemas, repositories).
 
@@ -431,6 +431,7 @@ Navigation : entrée `immobilier.disponible = true`, routes
 fiches, sans aucune action d'écriture.
 
 Ce que le 4C ne prétend **pas** faire :
+
 - Aucun backend ni stockage réel : le magasin est en mémoire.
 - Les documents juridiques ne sont jamais exposés automatiquement parce qu'un
   bien est publié.
@@ -467,19 +468,19 @@ npm run typecheck        # 0 erreur
 
 ### 13.2 Ce qui est livré et vérifié (base du lot 4E)
 
-| Fichier | Contenu | Testé |
-|---------|---------|-------|
-| `domaine/devis.ts` | Référence, validation, machine à états, refus de modification d'un devis clos, historique borné, filtres, tri | 17 tests |
-| `schemas/devis.ts` | DTO avec invariant `ACCEPTE ⇒ montantFinal`, saisies création/édition strictes, filtres | 9 tests |
-| `fixtures/devis.ts` | 6 devis (reçu, qualifié, en cours, accepté, refusé, expiré) | intégrité |
-| `repositories/devis-en-memoire.ts` | Unicité de référence, transitions RECU→QUALIFIE→EN_COURS→ACCEPTE, refus/expiration, montant final à l'acceptation, historique | 11 tests |
-| `repositories/__tests__/mock-devis.test.ts` | Contrat des 9 méthodes, copies, mutations, acceptation | 5 tests |
-| `features/devis/*` | Capacités, filtres URL, valeurs de formulaire, barre de filtres, table, actions, formulaire 2 colonnes, fiche close en lecture seule, 3 écrans | 38 tests |
-| `packages/contracts/permissions.ts` | `devis.read/create/update/publish`, libellés, `devis.read` pour le chef de projet | contrats racine |
-| `repositories/admin-repository.ts` | 9 méthodes : list/create/update + qualifier/remettreEnRecu/commencer/accepter/refuser/expirer | contrat |
-| `navigation/table-navigation.ts` | Entrée `devis` activée, `permission: devis.read` | navigation |
-| `app/router.tsx` | Routes `/admin/devis`, `/nouveau`, `/:devisId` | routeur |
-| `repositories/mock-admin-repository.ts` | `devis` magasin câblé | contrat |
+| Fichier                                     | Contenu                                                                                                                                        | Testé           |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| `domaine/devis.ts`                          | Référence, validation, machine à états, refus de modification d'un devis clos, historique borné, filtres, tri                                  | 17 tests        |
+| `schemas/devis.ts`                          | DTO avec invariant `ACCEPTE ⇒ montantFinal`, saisies création/édition strictes, filtres                                                        | 9 tests         |
+| `fixtures/devis.ts`                         | 6 devis (reçu, qualifié, en cours, accepté, refusé, expiré)                                                                                    | intégrité       |
+| `repositories/devis-en-memoire.ts`          | Unicité de référence, transitions RECU→QUALIFIE→EN_COURS→ACCEPTE, refus/expiration, montant final à l'acceptation, historique                  | 11 tests        |
+| `repositories/__tests__/mock-devis.test.ts` | Contrat des 9 méthodes, copies, mutations, acceptation                                                                                         | 5 tests         |
+| `features/devis/*`                          | Capacités, filtres URL, valeurs de formulaire, barre de filtres, table, actions, formulaire 2 colonnes, fiche close en lecture seule, 3 écrans | 38 tests        |
+| `packages/contracts/permissions.ts`         | `devis.read/create/update/publish`, libellés, `devis.read` pour le chef de projet                                                              | contrats racine |
+| `repositories/admin-repository.ts`          | 9 méthodes : list/create/update + qualifier/remettreEnRecu/commencer/accepter/refuser/expirer                                                  | contrat         |
+| `navigation/table-navigation.ts`            | Entrée `devis` activée, `permission: devis.read`                                                                                               | navigation      |
+| `app/router.tsx`                            | Routes `/admin/devis`, `/nouveau`, `/:devisId`                                                                                                 | routeur         |
+| `repositories/mock-admin-repository.ts`     | `devis` magasin câblé                                                                                                                          | contrat         |
 
 Navigation : entrée `devis.disponible = true`, routes
 `/admin/devis`, `/admin/devis/nouveau` et
@@ -552,18 +553,18 @@ npm run typecheck        # 0 erreur
 
 ### 14.2 Ce qui est livré et vérifié (base du lot 4F)
 
-| Fichier | Contenu | Testé |
-|---------|---------|-------|
-| `domaine/commerce.ts` | Énumérations Prisma, machines à états commande/paiement, invariants de montants, refus de remboursement partiel ou après livraison, filtres, tri, audit borné, validation de motif et d’URL HTTPS | 24 tests |
-| `schemas/commerce.ts` | DTO `Commande` et `Paiement`, invariants de statut/montant, référence d’article, preuve CinetPay, URL HTTPS, saisie de motif stricte | 19 tests |
-| `fixtures/commerce.ts` | 6 commandes couvrant tous les statuts, 7 paiements cohérents, audit de démonstration | 3 tests d’intégrité |
-| `repositories/commerce-en-memoire.ts` | Vérification des fixtures, recalcul du montant payé, transitions, réconciliation, échec, remboursement, audit signé par l’acteur | 18 tests |
-| `features/commerce/*` | Capacités, filtres URL, hook sans mutation optimiste, listes, détail, preuve, actions motivées, 3 écrans | 42 tests |
-| `components/ui/dialogue-motif.tsx` | Confirmation avec motif obligatoire, validation et restitution du focus | 4 tests |
-| `packages/contracts/permissions.ts` | `commandes.read/update`, `paiements.read/reconcile/refund` (57 permissions au total) | contrats racine |
-| `repositories/admin-repository.ts` | Lecture des deux registres + 6 mutations explicites | contrat |
-| `navigation/table-navigation.ts` | `Commandes` et `Paiements` livrés et filtrés par permission | navigation |
-| `app/router.tsx` | `/admin/commandes`, `/admin/commandes/:commandeId`, `/admin/paiements` | routeur |
+| Fichier                               | Contenu                                                                                                                                                                                           | Testé               |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `domaine/commerce.ts`                 | Énumérations Prisma, machines à états commande/paiement, invariants de montants, refus de remboursement partiel ou après livraison, filtres, tri, audit borné, validation de motif et d’URL HTTPS | 24 tests            |
+| `schemas/commerce.ts`                 | DTO `Commande` et `Paiement`, invariants de statut/montant, référence d’article, preuve CinetPay, URL HTTPS, saisie de motif stricte                                                              | 19 tests            |
+| `fixtures/commerce.ts`                | 6 commandes couvrant tous les statuts, 7 paiements cohérents, audit de démonstration                                                                                                              | 3 tests d’intégrité |
+| `repositories/commerce-en-memoire.ts` | Vérification des fixtures, recalcul du montant payé, transitions, réconciliation, échec, remboursement, audit signé par l’acteur                                                                  | 18 tests            |
+| `features/commerce/*`                 | Capacités, filtres URL, hook sans mutation optimiste, listes, détail, preuve, actions motivées, 3 écrans                                                                                          | 42 tests            |
+| `components/ui/dialogue-motif.tsx`    | Confirmation avec motif obligatoire, validation et restitution du focus                                                                                                                           | 4 tests             |
+| `packages/contracts/permissions.ts`   | `commandes.read/update`, `paiements.read/reconcile/refund` (57 permissions au total)                                                                                                              | contrats racine     |
+| `repositories/admin-repository.ts`    | Lecture des deux registres + 6 mutations explicites                                                                                                                                               | contrat             |
+| `navigation/table-navigation.ts`      | `Commandes` et `Paiements` livrés et filtrés par permission                                                                                                                                       | navigation          |
+| `app/router.tsx`                      | `/admin/commandes`, `/admin/commandes/:commandeId`, `/admin/paiements`                                                                                                                            | routeur             |
 
 ### 14.3 Décisions structurantes
 
@@ -596,6 +597,7 @@ npm run typecheck        # 0 erreur
 - Mobile 390 px, zoom 200 %, Axe et Lighthouse : non mesurés sur ce lot.
 - Le build conserve l’alerte antérieure « chunk > 500 Ko » du bundle unique de
   l’admin ; elle n’est pas introduite par ce lot.
+
 ## 15. Lot 4G — Chantiers, livré le 2026-11-24
 
 > Suite verte : **1589 tests (171 fichiers)**, `tsc` 0 erreur, `eslint` 0,
@@ -619,17 +621,17 @@ npm run typecheck        # 0 erreur
 
 ### 15.2 Ce qui est livré (base du lot 4G)
 
-| Fichier | Contenu | Testé |
-|---------|---------|-------|
-| `domaine/chantiers.ts` | Phases, bornes d'avancement, ajustement au changement de phase, refus de saut, machine à états des tâches, journal, dépenses, filtres et tri | 31 tests |
-| `schemas/chantier.ts` | DTO du dossier complet, saisies strictes (tâche, journal, dépense, avancement), URL HTTPS, dates cohérentes | 31 tests (domaine) |
-| `fixtures/chantiers.ts` | 5 chantiers couvrant toutes les phases, 11 tâches, 7 dépenses, équipes, rapports, appros, HSE, documents | intégrité via le dépôt |
-| `repositories/chantiers-en-memoire.ts` | Cohérence des fixtures (orphelins, doublons), phases avec trace automatique, avancement clampé, tâches, journal signé, dépenses | 22 tests |
-| `features/chantiers/*` | Capacités, filtres URL, liste de supervision, dossier détaillé, fiche et actions de phase, table de tâches, journal, dépenses, sous-dossiers lecture | 27 tests |
-| `packages/contracts/permissions.ts` | `chantiers.read/update/finance`, `taches.read/create/update` (63 permissions) | contrats racine |
-| `repositories/admin-repository.ts` | 10 méthodes chantiers, magasin branché dans `MockAdminRepository` | contrat |
-| `navigation/table-navigation.ts` | Entrée `Chantiers` activée, permission `chantiers.read` | navigation |
-| `app/router.tsx` | `/admin/chantiers` et `/admin/chantiers/:chantierId` | routeur (2 tests) |
+| Fichier                                | Contenu                                                                                                                                              | Testé                  |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `domaine/chantiers.ts`                 | Phases, bornes d'avancement, ajustement au changement de phase, refus de saut, machine à états des tâches, journal, dépenses, filtres et tri         | 31 tests               |
+| `schemas/chantier.ts`                  | DTO du dossier complet, saisies strictes (tâche, journal, dépense, avancement), URL HTTPS, dates cohérentes                                          | 31 tests (domaine)     |
+| `fixtures/chantiers.ts`                | 5 chantiers couvrant toutes les phases, 11 tâches, 7 dépenses, équipes, rapports, appros, HSE, documents                                             | intégrité via le dépôt |
+| `repositories/chantiers-en-memoire.ts` | Cohérence des fixtures (orphelins, doublons), phases avec trace automatique, avancement clampé, tâches, journal signé, dépenses                      | 22 tests               |
+| `features/chantiers/*`                 | Capacités, filtres URL, liste de supervision, dossier détaillé, fiche et actions de phase, table de tâches, journal, dépenses, sous-dossiers lecture | 27 tests               |
+| `packages/contracts/permissions.ts`    | `chantiers.read/update/finance`, `taches.read/create/update` (63 permissions)                                                                        | contrats racine        |
+| `repositories/admin-repository.ts`     | 10 méthodes chantiers, magasin branché dans `MockAdminRepository`                                                                                    | contrat                |
+| `navigation/table-navigation.ts`       | Entrée `Chantiers` activée, permission `chantiers.read`                                                                                              | navigation             |
+| `app/router.tsx`                       | `/admin/chantiers` et `/admin/chantiers/:chantierId`                                                                                                 | routeur (2 tests)      |
 
 ### 15.3 Décisions structurantes
 
@@ -689,16 +691,16 @@ npm run typecheck        # 0 erreur
 
 ### 16.2 Ce qui est livré (base du lot 4H)
 
-| Fichier | Contenu | Testé |
-|---------|---------|-------|
-| `domaine/utilisateurs.ts` | Statuts, rôles attribuables, portée par cible, transitions de révocation/réactivation, filtres, tri, mesures | 10 tests |
-| `schemas/utilisateurs.ts` | DTO strict, cohérence statut / `supprimeLe` / `emailVerifieLe`, saisies d'identité et de rôle | 6 tests |
-| `fixtures/utilisateurs.ts` | 8 comptes : deux administrateurs, deux chefs de projet, trois clients (actif, invité, révoqué) | intégrité via le dépôt |
-| `repositories/utilisateurs-en-memoire.ts` | Permission + hiérarchie revérifiées, unicité des fixtures, alignement du rôle de l'acteur, refus `FORBIDDEN` / `VALIDATION_ERROR` / `NOT_FOUND` / `CONFLICT` | 19 tests |
-| `features/utilisateurs/*` | Capacités par cible, filtres URL, badges, tableau, fiche, formulaire d'identité, panneaux rôle et accès, annonces | 34 tests |
-| `repositories/admin-repository.ts` | 5 méthodes utilisateurs, magasin branché dans `MockAdminRepository` | contrat |
-| `navigation/table-navigation.ts` | Entrée `Utilisateurs` activée (`users.read`) | navigation |
-| `app/router.tsx` | `/admin/systeme/utilisateurs` et `/admin/systeme/utilisateurs/:utilisateurId` | routeur (2 tests) |
+| Fichier                                   | Contenu                                                                                                                                                      | Testé                  |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
+| `domaine/utilisateurs.ts`                 | Statuts, rôles attribuables, portée par cible, transitions de révocation/réactivation, filtres, tri, mesures                                                 | 10 tests               |
+| `schemas/utilisateurs.ts`                 | DTO strict, cohérence statut / `supprimeLe` / `emailVerifieLe`, saisies d'identité et de rôle                                                                | 6 tests                |
+| `fixtures/utilisateurs.ts`                | 8 comptes : deux administrateurs, deux chefs de projet, trois clients (actif, invité, révoqué)                                                               | intégrité via le dépôt |
+| `repositories/utilisateurs-en-memoire.ts` | Permission + hiérarchie revérifiées, unicité des fixtures, alignement du rôle de l'acteur, refus `FORBIDDEN` / `VALIDATION_ERROR` / `NOT_FOUND` / `CONFLICT` | 19 tests               |
+| `features/utilisateurs/*`                 | Capacités par cible, filtres URL, badges, tableau, fiche, formulaire d'identité, panneaux rôle et accès, annonces                                            | 34 tests               |
+| `repositories/admin-repository.ts`        | 5 méthodes utilisateurs, magasin branché dans `MockAdminRepository`                                                                                          | contrat                |
+| `navigation/table-navigation.ts`          | Entrée `Utilisateurs` activée (`users.read`)                                                                                                                 | navigation             |
+| `app/router.tsx`                          | `/admin/systeme/utilisateurs` et `/admin/systeme/utilisateurs/:utilisateurId`                                                                                | routeur (2 tests)      |
 
 ### 16.3 Décisions structurantes
 
@@ -737,6 +739,7 @@ npm run typecheck        # 0 erreur
 - Aucun écran de paramètres (§30) ni tableau de bord d'activité.
 - Mobile 390 px, zoom 200 %, Axe et Lighthouse : non mesurés sur ce lot.
 - L'alerte « chunk > 500 Ko » du build reste antérieure au lot.
+
 ## 17. Lot 4I — Paramètres et Activité, livré le 2026-11-28
 
 Les deux derniers modules du groupe Système sont ouverts : les paramètres
@@ -760,21 +763,21 @@ npm run typecheck        # 0 erreur
 
 ### 17.2 Ce qui est livré (base du lot 4I)
 
-| Fichier | Contenu | Testé |
-|---------|---------|-------|
-| `domaine/parametres.ts` | Bornes, cohérence de la maintenance, comparaison et différences de réglages | 5 tests |
-| `schemas/parametres.ts` | Objet strict en trois groupes, téléphone normalisé, message conditionnel, e-mail de copie | 6 tests |
-| `fixtures/parametres.ts` | Identité Structura, Douala, 24 h de réponse, 1 h d'alerte, maintenance inactive | intégrité via le dépôt |
-| `repositories/parametres-en-memoire.ts` | `settings.read` / `settings.update`, validation, no-op si identique, audit `SETTING_CHANGE` | 8 tests |
-| `features/parametres/*` | Brouillon, capacités, formulaire en trois panneaux, barre d'action collante, états | 11 tests |
-| `domaine/activite.ts` | Actions, entités, périodes, recherche, tri, mesures, actions sensibles | 7 tests |
-| `schemas/activite.ts` | Événement strict, JSON avant/après, filtres nés de l'adresse | 6 tests |
-| `fixtures/activite.ts` | 12 écritures représentatives du 21 au 28 novembre 2026 | intégrité via le dépôt |
-| `repositories/journal-audit-en-memoire.ts` | `audit.read`, ajout seul, tri décroissant, copie, refus des doublons | 7 tests |
-| `repositories/utilisateurs-en-memoire.ts` | Callback d'audit branché après mutation réussie | 5 tests |
-| `features/activite/*` | Filtres URL, barre de recherche, groupement par jour, trace dépliable, écran | 12 tests |
-| `navigation/table-navigation.ts` | Entrées `Activité` (`audit.read`) et `Paramètres` (`settings.read`) activées | navigation |
-| `app/router.tsx` | `/admin/systeme/activite` et `/admin/systeme/parametres` | routeur (2 tests) |
+| Fichier                                    | Contenu                                                                                     | Testé                  |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------- | ---------------------- |
+| `domaine/parametres.ts`                    | Bornes, cohérence de la maintenance, comparaison et différences de réglages                 | 5 tests                |
+| `schemas/parametres.ts`                    | Objet strict en trois groupes, téléphone normalisé, message conditionnel, e-mail de copie   | 6 tests                |
+| `fixtures/parametres.ts`                   | Identité Structura, Douala, 24 h de réponse, 1 h d'alerte, maintenance inactive             | intégrité via le dépôt |
+| `repositories/parametres-en-memoire.ts`    | `settings.read` / `settings.update`, validation, no-op si identique, audit `SETTING_CHANGE` | 8 tests                |
+| `features/parametres/*`                    | Brouillon, capacités, formulaire en trois panneaux, barre d'action collante, états          | 11 tests               |
+| `domaine/activite.ts`                      | Actions, entités, périodes, recherche, tri, mesures, actions sensibles                      | 7 tests                |
+| `schemas/activite.ts`                      | Événement strict, JSON avant/après, filtres nés de l'adresse                                | 6 tests                |
+| `fixtures/activite.ts`                     | 12 écritures représentatives du 21 au 28 novembre 2026                                      | intégrité via le dépôt |
+| `repositories/journal-audit-en-memoire.ts` | `audit.read`, ajout seul, tri décroissant, copie, refus des doublons                        | 7 tests                |
+| `repositories/utilisateurs-en-memoire.ts`  | Callback d'audit branché après mutation réussie                                             | 5 tests                |
+| `features/activite/*`                      | Filtres URL, barre de recherche, groupement par jour, trace dépliable, écran                | 12 tests               |
+| `navigation/table-navigation.ts`           | Entrées `Activité` (`audit.read`) et `Paramètres` (`settings.read`) activées                | navigation             |
+| `app/router.tsx`                           | `/admin/systeme/activite` et `/admin/systeme/parametres`                                    | routeur (2 tests)      |
 
 ### 17.3 Décisions structurantes
 
@@ -825,15 +828,15 @@ planche cotée, pas un vaisseau spatial.**
 
 ### 18.1 Ce qui a été retiré, et pourquoi
 
-| Retiré | Raison |
-| --- | --- |
-| Scène d'aurore (`#ambiance`, nappes floues animées) | aucune information, coût de recomposition permanent |
-| Halo de projecteur suivant la souris | effet de démo ; sur un écran dense, il déplace l'attention du chiffre vers la souris |
-| Bagues rotatives, sceau tournant, pulsations | mouvement infini = mouvement qui ne dit rien |
-| `balayage-hud`, dégradés d'accent, lueurs `box-shadow` | signature « IA » ; le relief d'une carte se lit au filet |
-| `@property --angle-sceau` | plus aucun consommateur |
-| Rayons 10/12/18 px, goutte-à-goutte de `rounded-*` | angles nets : 4 px maximum, partout |
-| Inter + JetBrains Mono | remplacés par les polices du kit de marque |
+| Retiré                                                 | Raison                                                                               |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Scène d'aurore (`#ambiance`, nappes floues animées)    | aucune information, coût de recomposition permanent                                  |
+| Halo de projecteur suivant la souris                   | effet de démo ; sur un écran dense, il déplace l'attention du chiffre vers la souris |
+| Bagues rotatives, sceau tournant, pulsations           | mouvement infini = mouvement qui ne dit rien                                         |
+| `balayage-hud`, dégradés d'accent, lueurs `box-shadow` | signature « IA » ; le relief d'une carte se lit au filet                             |
+| `@property --angle-sceau`                              | plus aucun consommateur                                                              |
+| Rayons 10/12/18 px, goutte-à-goutte de `rounded-*`     | angles nets : 4 px maximum, partout                                                  |
+| Inter + JetBrains Mono                                 | remplacés par les polices du kit de marque                                           |
 
 ### 18.2 Les trois règles de la v4
 
@@ -842,11 +845,11 @@ planche cotée, pas un vaisseau spatial.**
    pour la matière). Le reste de la page est une rampe bleu-nuit neutre, en
    deux thèmes. Le cyan et le violet par défaut sont éliminés.
 2. **Le relief se lit au filet, pas à l'ombre.** Aucune ombre sur une carte
-   posée sur la page. Seule la couche *au-dessus* du travail (boîte de
+   posée sur la page. Seule la couche _au-dessus_ du travail (boîte de
    dialogue, palette, tiroir) a droit à `--elevation-couche` : sans elle, on
    ne sait plus sur quel plan on tape.
 3. **Trois durées, aucune boucle** : 110 / 160 / 180 ms, et `prefers-reduced-
-   motion` coupe l'entrée de scène. Un mouvement qui se répète éternellement
+motion` coupe l'entrée de scène. Un mouvement qui se répète éternellement
    n'a jamais rien signalé.
 
 ### 18.3 Typographie et trame
@@ -924,12 +927,12 @@ qu'a fait l'équipe**.
 Aucun chiffre de graphique n'est saisi à la main. `domaine/tableau-de-bord.ts`
 projette :
 
-| Série | Source | Règle |
-| --- | --- | --- |
-| `serieActivite` (12 points) | journal d'audit | actions `PUBLISH` seulement, par semaine calée sur le lundi ; les semaines vides restent dans la série |
-| `pipeline` (4 étapes) | leads, devis, commandes, chantiers | compte de lignes, dans l'ordre de transformation |
-| `chantiersParPhase` | chantiers | phase courante de chaque chantier, dans l'ordre de construction ; une phase vide n'est pas une information |
-| `compteurs` du rail | mêmes lignes que les listes | `NOUVEAU`, `RECU/QUALIFIE/EN_COURS`, `EN_ATTENTE`, `BROUILLON` |
+| Série                       | Source                             | Règle                                                                                                      |
+| --------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `serieActivite` (12 points) | journal d'audit                    | actions `PUBLISH` seulement, par semaine calée sur le lundi ; les semaines vides restent dans la série     |
+| `pipeline` (4 étapes)       | leads, devis, commandes, chantiers | compte de lignes, dans l'ordre de transformation                                                           |
+| `chantiersParPhase`         | chantiers                          | phase courante de chaque chantier, dans l'ordre de construction ; une phase vide n'est pas une information |
+| `compteurs` du rail         | mêmes lignes que les listes        | `NOUVEAU`, `RECU/QUALIFIE/EN_COURS`, `EN_ATTENTE`, `BROUILLON`                                             |
 
 La fenêtre de douze semaines se termine à la **dernière publication** du journal
 et non à l'horloge du poste : une démonstration dont les dates sont figées
@@ -1001,7 +1004,6 @@ L'administrateur de la maquette est **Samuel Talla** (`samuel.talla@structura.cm
 qui remplace Aïssa Mballa dans les fixtures de session, d'annuaire, d'activité,
 de commerce et de chantiers.
 
-
 ### 20.6 Le compte courant, et ses droits lisibles
 
 **Samuel Talla est l'unique `SUPER_ADMIN`** de l'annuaire de démonstration et
@@ -1010,8 +1012,8 @@ sans rôle imposé, et le dépôt livre son compte nominal. Nadine Fotso, qui te
 le rôle, est redescendue `ADMIN`.
 
 Le cartouche de session, en pied de colonne (et dans le tiroir « Plus » sur
-téléphone), répond maintenant aux deux questions que personne n'ose poser : *qui
-suis-je ici* et *qu'est-ce que j'ai le droit de faire*. Déplié, il énumère les
+téléphone), répond maintenant aux deux questions que personne n'ose poser : _qui
+suis-je ici_ et _qu'est-ce que j'ai le droit de faire_. Déplié, il énumère les
 droits **en familles et avec les mots du contrat** — 63 droits sur 7 familles pour
 le sommet — et non en clés `leads.update` à traduire.
 

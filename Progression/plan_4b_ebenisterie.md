@@ -6,17 +6,17 @@
 
 ## 1. État actuel (constat)
 
-| Couche | Fichier | Statut |
-|--------|---------|--------|
-| Schéma Zod | `apps/admin/src/schemas/ebenisterie.ts` | ✅ Existant |
-| Domaine | `apps/admin/src/domaine/ebenisterie.ts` | ✅ Existant |
-| Repository mock | `apps/admin/src/repositories/produits-ebenisterie-en-memoire.ts` | ✅ Existant |
-| Fixtures | `apps/admin/src/fixtures/produits-ebenisterie.ts` | ✅ Existant |
-| Contrat `AdminRepository` | `apps/admin/src/repositories/admin-repository.ts` | ❌ Pas de méthodes ébénisterie |
-| Mock repository | `apps/admin/src/repositories/mock-admin-repository.ts` | ❌ Pas d'instanciation ni de méthodes |
-| Routeur | `apps/admin/src/app/router.tsx` | ❌ Pas de routes ébénisterie |
-| Navigation | `apps/admin/src/navigation/table-navigation.ts` | ❌ Entrée `ebenisterie` à `disponible: false` |
-| Features | `apps/admin/src/features/ebenisterie/` | ❌ Dossier inexistant |
+| Couche                    | Fichier                                                          | Statut                                        |
+| ------------------------- | ---------------------------------------------------------------- | --------------------------------------------- |
+| Schéma Zod                | `apps/admin/src/schemas/ebenisterie.ts`                          | ✅ Existant                                   |
+| Domaine                   | `apps/admin/src/domaine/ebenisterie.ts`                          | ✅ Existant                                   |
+| Repository mock           | `apps/admin/src/repositories/produits-ebenisterie-en-memoire.ts` | ✅ Existant                                   |
+| Fixtures                  | `apps/admin/src/fixtures/produits-ebenisterie.ts`                | ✅ Existant                                   |
+| Contrat `AdminRepository` | `apps/admin/src/repositories/admin-repository.ts`                | ❌ Pas de méthodes ébénisterie                |
+| Mock repository           | `apps/admin/src/repositories/mock-admin-repository.ts`           | ❌ Pas d'instanciation ni de méthodes         |
+| Routeur                   | `apps/admin/src/app/router.tsx`                                  | ❌ Pas de routes ébénisterie                  |
+| Navigation                | `apps/admin/src/navigation/table-navigation.ts`                  | ❌ Entrée `ebenisterie` à `disponible: false` |
+| Features                  | `apps/admin/src/features/ebenisterie/`                           | ❌ Dossier inexistant                         |
 
 ## 2. Périmètre du lot
 

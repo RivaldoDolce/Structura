@@ -338,7 +338,6 @@ Livré et vérifié (389 tests au total sur 49 fichiers) :
   - Nettoyage des classes redondantes sur les éléments de liste de l'arbre (`border-b-0` supprimé au profit du `divide-y divide-ligne` natif du conteneur), garantissant le respect strict des garde-fous de tokens Tailwind.
   - Optimisation de l'exécution Vitest (`isolate: false` dans `apps/admin/vitest.config.ts`), réduisant le temps d'exécution global de la suite à moins de 20s.
 
-
 ---
 
 # Phase 3 — Médiathèque
@@ -471,16 +470,16 @@ fois dans un écran, ce n'est pas de la redondance rassurante : c'est un endroit
 où les deux versions finiront par se contredire — en test, et devant
 l'opérateur.
 
-| Défaut                                                                            | Règle violée                                                       |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Dimensions annoncées à un PDF                                                     | M3 : les dimensions sont lues, jamais supposées                     |
-| Alternative proposée depuis `.webp`                                               | M2 : une proposition est éditable, et le vide vaut mieux qu'un mensonge |
-| `accept` du champ comme unique filtre                                             | La défense est dans le code, pas dans le système                    |
-| Poids « déclaré » dans un helper de test                                          | Les mesures affichées doivent être réelles                         |
-| Un même fait écrit dans deux emplacements                                         | Une seule source visuelle                                           |
-| « Sera restauré » alors que la méthode n'existe pas                               | Jamais de promesse sans implémentation                              |
-| Exemption de garde-fou ajoutée pour faire passer son code                         | On généralise la règle, on n'ouvre pas de trou                      |
-| `as` silencieux pour typer une donnée invalide                                    | L'invalidité doit rester visible et commentée                      |
+| Défaut                                                    | Règle violée                                                            |
+| --------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Dimensions annoncées à un PDF                             | M3 : les dimensions sont lues, jamais supposées                         |
+| Alternative proposée depuis `.webp`                       | M2 : une proposition est éditable, et le vide vaut mieux qu'un mensonge |
+| `accept` du champ comme unique filtre                     | La défense est dans le code, pas dans le système                        |
+| Poids « déclaré » dans un helper de test                  | Les mesures affichées doivent être réelles                              |
+| Un même fait écrit dans deux emplacements                 | Une seule source visuelle                                               |
+| « Sera restauré » alors que la méthode n'existe pas       | Jamais de promesse sans implémentation                                  |
+| Exemption de garde-fou ajoutée pour faire passer son code | On généralise la règle, on n'ouvre pas de trou                          |
+| `as` silencieux pour typer une donnée invalide            | L'invalidité doit rester visible et commentée                           |
 
 ---
 
@@ -564,7 +563,7 @@ unitaire, seul le chargeur bougera. Aucune méthode inventée dans le contrat.
    catégorie sans section étaient bien `disabled`, mais `bg-surface` et
    `text-encre` écrasaient le rendu natif : rien ne disait « ce champ ne répond
    pas ». → `disabled:bg-surface-2 disabled:cursor-not-allowed
-   disabled:opacity-60` ajoutés à `Champ`, `Zone` et `Selecteur` : la règle vaut
+disabled:opacity-60` ajoutés à `Champ`, `Zone` et `Selecteur` : la règle vaut
    pour tous les formulaires, pas seulement celui-ci.
 2. **Une branche morte dans l'écran de liste.** `references === null` était
    testé dans l'état `succes`, alors que le référentiel est chargé en même temps
@@ -608,14 +607,14 @@ formulaire a vérifié le padding de l'aperçu après correctif. Mobile 390 px, 
 le cliquer. Et un type ne se change pas sous une adresse : c'est une décision
 de création, pas un champ d'édition.
 
-| Défaut                                                              | Règle violée                                                     |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Select désactivé au rendu identique à un select actif               | Un état non disponible doit se voir, pas se deviner               |
-| Branche `references === null` dans un état où elle est impossible   | Pas de code mort, même défensif                                   |
-| « En cours de lecture » sous « Contenu introuvable »                | Un fait s'écrit une fois, et dans le bon état                     |
-| `getByLabelText` sur un champ obligatoire                           | Le nom accessible est la vérité, pas le texte visible             |
-| Capture du sélecteur avant chargement des images                    | Une preuve de rendu attend le rendu                               |
-| Archivage promis comme quittant « l'ensemble des écrans »            | Une conséquence s'énonce sur ce qui est vrai, pas sur l'intention |
+| Défaut                                                            | Règle violée                                                      |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Select désactivé au rendu identique à un select actif             | Un état non disponible doit se voir, pas se deviner               |
+| Branche `references === null` dans un état où elle est impossible | Pas de code mort, même défensif                                   |
+| « En cours de lecture » sous « Contenu introuvable »              | Un fait s'écrit une fois, et dans le bon état                     |
+| `getByLabelText` sur un champ obligatoire                         | Le nom accessible est la vérité, pas le texte visible             |
+| Capture du sélecteur avant chargement des images                  | Une preuve de rendu attend le rendu                               |
+| Archivage promis comme quittant « l'ensemble des écrans »         | Une conséquence s'énonce sur ce qui est vrai, pas sur l'intention |
 
 ---
 
@@ -767,17 +766,17 @@ points. La table mobile défile horizontalement par conception.
 titre et un chemin de consultation. Et un texte tertiaire reste du texte : il
 doit passer 4,5:1, pas seulement être discret.
 
-| Défaut                                                              | Règle violée                                                     |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Projet archivé sans lien ni action de consultation                  | Un état conservé doit rester atteignable                         |
-| `h1` générique « Projet archivé » à la place du titre               | Une fiche commence par le nom de ce qu'elle montre               |
-| Texte tertiaire sous 4,5:1 en thème clair                           | Le contraste est un seuil, pas une impression                    |
-| Fil d'Ariane absent sur les écrans de détail                        | Le chemin ne doit pas disparaître au moment où il sert           |
-| Libellé et valeur du cartouche séparés sur mobile                   | Une paire d'information se lit ensemble                          |
-| Titre de contenu associé tronqué sans titre complet                 | Une troncature visuelle ne doit pas cacher l'information         |
-| Ordre des champs recopié entre domaine et formulaire                | Une seule source pour une seule décision                         |
-| Couverture illisible annoncée comme absente                         | Absence et panne ne sont pas le même état                        |
-| Barre d'action translucide laissant voir le contenu                 | Un élément qui recouvre doit être lisible comme un élément        |
+| Défaut                                                | Règle violée                                               |
+| ----------------------------------------------------- | ---------------------------------------------------------- |
+| Projet archivé sans lien ni action de consultation    | Un état conservé doit rester atteignable                   |
+| `h1` générique « Projet archivé » à la place du titre | Une fiche commence par le nom de ce qu'elle montre         |
+| Texte tertiaire sous 4,5:1 en thème clair             | Le contraste est un seuil, pas une impression              |
+| Fil d'Ariane absent sur les écrans de détail          | Le chemin ne doit pas disparaître au moment où il sert     |
+| Libellé et valeur du cartouche séparés sur mobile     | Une paire d'information se lit ensemble                    |
+| Titre de contenu associé tronqué sans titre complet   | Une troncature visuelle ne doit pas cacher l'information   |
+| Ordre des champs recopié entre domaine et formulaire  | Une seule source pour une seule décision                   |
+| Couverture illisible annoncée comme absente           | Absence et panne ne sont pas le même état                  |
+| Barre d'action translucide laissant voir le contenu   | Un élément qui recouvre doit être lisible comme un élément |
 
 ---
 
@@ -890,8 +889,8 @@ pour une direction futuriste, premium et épurée propre au back-office. Les
    suit ; l'écran, lui, garde un libellé générique pour ne pas l'écrire deux
    fois.
 6. **Le message d'erreur du prix apparaissait à deux endroits légitimes** (champ
-   + readiness de publication). → `getAllByText`, même convention que le
-   formulaire de projet.
+   - readiness de publication). → `getAllByText`, même convention que le
+     formulaire de projet.
 7. **« Tableau de bord » actif partout** (NavLink racine sans `end`). → `end`
    sur la seule racine ; les modules gardent le préfixe pour que une fiche de
    détail laisse son module allumé.
@@ -929,6 +928,7 @@ contrat `AdminRepository` (`listLeads`, `createLead`, `updateLead`,
 `archiverLead`). Entrée navigation activée, 3 routes montées.
 
 **Décisions structurantes.**
+
 - Score calculé par le domaine (source + budget), jamais saisi manuellement.
 - Machine à états stricte : NOUVEAU→QUALIFIE→CONVERTI, QUALIFIE→NOUVEAU,
   tout→PERDU (sauf CONVERTI et PERDU bloqués).
@@ -941,7 +941,6 @@ contrat `AdminRepository` (`listLeads`, `createLead`, `updateLead`,
 **Règle à retenir :** un module CRM suit la même cadence qu'un module
 catalogue — mêmes invariants de référence, même cadence de publication,
 même séparation média/entité.
-
 
 ---
 
@@ -962,6 +961,7 @@ liste des leads était syntaxiquement corrompu ; la saisie exposait `statut` et
 badge éditorial servait à afficher des statuts commerciaux.
 
 **Décisions structurantes.**
+
 - Le statut d'un devis ne se saisit pas : il se gagne par une transition
   explicite. Un devis clos ne se modifie plus et s'affiche en lecture seule.
 - L'acceptation fixe le montant final : montant négocié s'il existe, sinon
@@ -974,6 +974,7 @@ badge éditorial servait à afficher des statuts commerciaux.
   un statut de vente n'est pas un statut éditorial.
 
 **Défauts corrigés.**
+
 1. `ecran-leads.tsx` recollé en deux morceaux incohérents → réécriture complète
    et typecheck rétabli.
 2. Saisie de lead trop large (`statut`, `score`) → schéma strict, formulaire
@@ -1009,6 +1010,7 @@ Rien n’y est créé à la main : la commande vient du tunnel public, le paieme
 vient de CinetPay.
 
 **Décisions structurantes.**
+
 - `montantPayeFcfa` n’est jamais saisi : il est recalculé depuis les paiements
   en succès. Le back-office ne réécrit pas la vérité financière.
 - Les transitions sont fermées : `EN_ATTENTE → PAYE → LIVRE`, annulation
@@ -1025,6 +1027,7 @@ vient de CinetPay.
   validation avant appel, focus piégé par Radix, aucun motif ajouté après coup.
 
 **Points de vigilance.**
+
 1. La liste globale des paiements ne doit jamais être passée telle quelle au
    domaine d’une commande : `ActionsPaiement` filtre d’abord les paiements de
    la commande concernée, sinon les encaissements des autres commandes
@@ -1056,6 +1059,7 @@ liste ; `/chantiers/:chantierId` porte le dossier complet — tâches, journal,
 dépenses, équipes, rapports, approvisionnements, HSE, documents.
 
 **Décisions structurantes.**
+
 - La phase avance ou recule d'un seul cran, jamais de saut ; `LIVRAISON` est
   terminale et fixe la date de fin réelle côté service.
 - Changer de phase ou d'avancement clampe le pourcentage dans les bornes de la
@@ -1072,6 +1076,7 @@ dépenses, équipes, rapports, approvisionnements, HSE, documents.
   inventer des opérations que le service ne porte pas encore.
 
 **Points de vigilance.**
+
 1. Le hook du dossier n'écrase pas le dossier entier après une transition de
    tâche : seule la ligne concernée est remplacée, triée à sa place, pour que
    le planning ne clignote pas.
@@ -1103,6 +1108,7 @@ la hiérarchie et révocation douce. `users.read`, `users.update` et
 travailler ensemble, du domaine jusqu'à l'écran.
 
 **Décisions structurantes.**
+
 - Un acteur ne gère que des comptes de rang strictement inférieur, et jamais
   lui-même pour son rôle ou son accès. `SUPER_ADMIN` reste un rôle
   d'amorçage, hors du sélecteur.
@@ -1114,6 +1120,7 @@ travailler ensemble, du domaine jusqu'à l'écran.
   route de lecture, puis remplace la ligne par la réponse écrite du service.
 
 **Points de vigilance.**
+
 1. Le panneau de rôle doit se remonter quand le rôle change : une clé
    `id-rôle` remplace un effet qui recopiait la prop dans l'état, geste que
    la règle `react-hooks/set-state-in-effect` refuse à juste titre.
@@ -1128,6 +1135,7 @@ travailler ensemble, du domaine jusqu'à l'écran.
    Chaque attente a été corrigée contre le comportement réel voulu.
 
 **Vérifications.**
+
 - `npm test` (admin) : **1660 verts (178 fichiers)**, dont 69 tests dédiés au
   lot et 2 tests de routeur.
 - `npm run typecheck` / `npm run lint` / `npm run build` (admin) : 0 erreur,
@@ -1150,6 +1158,7 @@ back-office couvre désormais les sept groupes du cahier §46 sans entrée
 inerte.
 
 **Décisions structurantes.**
+
 - Un seul objet de paramètres, strict, en trois groupes : identité,
   exploitation, alertes. Aucune clé libre, aucun secret de prestataire.
 - La maintenance exige un message de 10 à 280 caractères. Si elle est
@@ -1168,6 +1177,7 @@ inerte.
   cache l'avant/après, l'identifiant et l'adresse IP dans un dépliable.
 
 **Points de vigilance.**
+
 1. La barre latérale défile désormais à l'intérieur de la liste des groupes :
    le sceau et le profil restent fixes. Sans cela, le profil sortait de
    l'écran dès que les derniers modules Système devenaient visibles.
@@ -1182,6 +1192,7 @@ inerte.
    régulière : le titre de section « Entrées » est aussi un `h2`.
 
 **Vérifications.**
+
 - `npm test` (admin) : **1729 verts (189 fichiers)**, dont 69 tests dédiés
   au lot et 2 tests de routeur ajoutés.
 - `npm run typecheck` / `npm run lint` / `npm run build` (admin) : 0 erreur,
@@ -1210,18 +1221,18 @@ supprime tout ce qui ne servait qu'à impressionner.
 
 ### Décisions
 
-| # | Décision | Effet |
-| --- | --- | --- |
-| A14 | Une seule couleur active : latérite en accent, rampe bleu-nuit neutre partout | fin des dégradés cyan/violet « par défaut » |
-| A15 | Angles 4 px maximum, filet de 1 px au lieu de l'ombre | la page lit une planche cotée, pas une vitrine |
-| A16 | Ombre réservée à la couche posée au-dessus du travail (dialogue, palette, tiroir) | `[role="dialog"]` porte `--elevation-couche`, aucune carte de page |
-| A17 | Trois durées (110/160/180 ms), zéro boucle infinie, `prefers-reduced-motion` respecté | plus de mouvement qui ne signale rien |
-| A18 | Inter Variable + Space Grotesk + IBM Plex Mono, auto-hébergés depuis le kit | la marque se lit aussi dans les chiffres |
-| A19 | Échelle de texte bornée et nommée (`--text-xs` 13 px, `--text-mesure` 28 px) | plus de `text-[0.6875rem]` hors sol |
-| A20 | Trame de 64 px à 26 % de la couleur de ligne, portée par un élément dédié | signature « planche cotée » sans concurrence visuelle ni coût de défilement |
-| A21 | La copie de l'état de bascule vit dans `features/copie-vitrine.ts` | cinq écrans affirmaient que la vitrine n'était pas branchée : c'était faux |
-| A22 | Le rail de mesures est fait de liens, et chaque ligne de la file de travail est le lien de son module | du « combien » au « lesquels » en un geste |
-| A23 | Repère (carré 6 px + libellé mono) à la place de la boîte teintée | la hiérarchie revient sur l'exception, pas sur le remplissage |
+| #   | Décision                                                                                              | Effet                                                                       |
+| --- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| A14 | Une seule couleur active : latérite en accent, rampe bleu-nuit neutre partout                         | fin des dégradés cyan/violet « par défaut »                                 |
+| A15 | Angles 4 px maximum, filet de 1 px au lieu de l'ombre                                                 | la page lit une planche cotée, pas une vitrine                              |
+| A16 | Ombre réservée à la couche posée au-dessus du travail (dialogue, palette, tiroir)                     | `[role="dialog"]` porte `--elevation-couche`, aucune carte de page          |
+| A17 | Trois durées (110/160/180 ms), zéro boucle infinie, `prefers-reduced-motion` respecté                 | plus de mouvement qui ne signale rien                                       |
+| A18 | Inter Variable + Space Grotesk + IBM Plex Mono, auto-hébergés depuis le kit                           | la marque se lit aussi dans les chiffres                                    |
+| A19 | Échelle de texte bornée et nommée (`--text-xs` 13 px, `--text-mesure` 28 px)                          | plus de `text-[0.6875rem]` hors sol                                         |
+| A20 | Trame de 64 px à 26 % de la couleur de ligne, portée par un élément dédié                             | signature « planche cotée » sans concurrence visuelle ni coût de défilement |
+| A21 | La copie de l'état de bascule vit dans `features/copie-vitrine.ts`                                    | cinq écrans affirmaient que la vitrine n'était pas branchée : c'était faux  |
+| A22 | Le rail de mesures est fait de liens, et chaque ligne de la file de travail est le lien de son module | du « combien » au « lesquels » en un geste                                  |
+| A23 | Repère (carré 6 px + libellé mono) à la place de la boîte teintée                                     | la hiérarchie revient sur l'exception, pas sur le remplissage               |
 
 ### Ce qui a été retiré du code
 
@@ -1266,7 +1277,6 @@ plancher de la charte.
   utilitaires `text-*` employés produisent bien une règle dans le CSS construit.
 - Non mesuré ici : mobile 390 px, zoom 200 %, Lighthouse, Axe.
 
-
 ---
 
 ## Tranche 28 — Chiffres projetés, mobile natif, « où suis-je ? » — livrée le 2026-12-03
@@ -1282,16 +1292,16 @@ plancher de la charte.
 
 ### Décisions
 
-| # | Décision | Pourquoi |
-| --- | --- | --- |
-| A24 | Séries chiffrées **projetées** par `domaine/tableau-de-bord.ts`, jamais saisies | un chiffre de graphique recopié peut contredire la liste qu'il résume, et c'est le graphique qu'on croit |
-| A25 | Le rail **est** un lien ; la fenêtre de douze semaines finit à la dernière publication | du « combien » au « lesquels » en un geste ; une planche vide se lit comme une panne, l'axe date dit la vérité |
-| A26 | Une seule teinte en six paliers (`.rampe-1…6`) pour l'entonnoir | quatre couleurs ne racontent pas une profondeur, elles décorent |
-| A27 | Barre d'onglets : quatre destinations + « Plus » ; l'onglet interdit **disparaît** | un back-office ne montre pas ce que l'opérateur ne peut pas ouvrir |
-| A28 | Bandeau d'application mobile (titre `aria-hidden`, recherche en icône, cibles 44 px), fil masqué sous `lg`, respiration basse de 96 px | la convention que le pouce attend ; rien ne recouvre la dernière ligne |
-| A29 | **Cartes** sur téléphone et **tableau** sur desktop, rendus tous les deux | sept colonnes à 390 px ne comparent plus rien ; la carte entière est la cible |
-| A30 | `navigation/correspondance.ts` : la plus **spécifique** gagne, `sousRoutes` déclare l'imbrication | « où suis-je ? » n'a qu'une réponse, lue par la sidebar, le fil et les onglets |
-| A31 | Compte de démonstration : **Samuel Talla** | nommage du mock, sans effet sur les règles |
+| #   | Décision                                                                                                                               | Pourquoi                                                                                                       |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| A24 | Séries chiffrées **projetées** par `domaine/tableau-de-bord.ts`, jamais saisies                                                        | un chiffre de graphique recopié peut contredire la liste qu'il résume, et c'est le graphique qu'on croit       |
+| A25 | Le rail **est** un lien ; la fenêtre de douze semaines finit à la dernière publication                                                 | du « combien » au « lesquels » en un geste ; une planche vide se lit comme une panne, l'axe date dit la vérité |
+| A26 | Une seule teinte en six paliers (`.rampe-1…6`) pour l'entonnoir                                                                        | quatre couleurs ne racontent pas une profondeur, elles décorent                                                |
+| A27 | Barre d'onglets : quatre destinations + « Plus » ; l'onglet interdit **disparaît**                                                     | un back-office ne montre pas ce que l'opérateur ne peut pas ouvrir                                             |
+| A28 | Bandeau d'application mobile (titre `aria-hidden`, recherche en icône, cibles 44 px), fil masqué sous `lg`, respiration basse de 96 px | la convention que le pouce attend ; rien ne recouvre la dernière ligne                                         |
+| A29 | **Cartes** sur téléphone et **tableau** sur desktop, rendus tous les deux                                                              | sept colonnes à 390 px ne comparent plus rien ; la carte entière est la cible                                  |
+| A30 | `navigation/correspondance.ts` : la plus **spécifique** gagne, `sousRoutes` déclare l'imbrication                                      | « où suis-je ? » n'a qu'une réponse, lue par la sidebar, le fil et les onglets                                 |
+| A31 | Compte de démonstration : **Samuel Talla**                                                                                             | nommage du mock, sans effet sur les règles                                                                     |
 
 ### Fichiers notables
 
@@ -1320,7 +1330,6 @@ plancher de la charte.
 Appliquer le patron carte/tableau aux neuf autres listes ; la distribution
 Tauri (A13) rendra ces choix exécutables.
 
-
 ---
 
 ## Tranche 29 — Compte courant et droits lisibles — livrée le 2026-12-03
@@ -1335,13 +1344,13 @@ rôle restait une ligne de texte sans conséquence visible.
 
 ### Décisions
 
-| # | Décision | Pourquoi |
-| --- | --- | --- |
-| A32 | **Samuel Talla, seul `SUPER_ADMIN`**, et compte de session par défaut | la vitrine doit montrer la totalité des actions ; un sommet partagé contredit la règle d'amorçage |
-| A33 | Nadine Fotso redescendue `ADMIN` ; la ligne `ROLE_CHANGE` du journal est signée par Samuel | l'auteur d'une entrée d'audit doit détenir le droit qu'elle exerce, sinon la démonstration s'accuse elle-même |
-| A34 | Droits lus **en familles** (`domaine/droits.ts`), libellés du contrat, permission inconnue écartée | soixante-trois clés comme `leads.update` à traduire ne répondent pas à « qu'est-ce que je peux faire ? » |
-| A35 | La raison de refus du changement de rôle revient au domaine (`raisonRoleNonModifiable`, `GESTION_ROLES_INTERDITE`) | la règle et sa phrase vivaient deux fois, et l'écran gagnait |
-| A36 | Pair de sommet forgé **hors annuaire** (`PAIR_SUPER_ADMIN`) pour tester l'égalité de rang | prouver qu'un pair ne se déclasse pas sans inscrire un second sommet dans la donnée |
+| #   | Décision                                                                                                           | Pourquoi                                                                                                      |
+| --- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| A32 | **Samuel Talla, seul `SUPER_ADMIN`**, et compte de session par défaut                                              | la vitrine doit montrer la totalité des actions ; un sommet partagé contredit la règle d'amorçage             |
+| A33 | Nadine Fotso redescendue `ADMIN` ; la ligne `ROLE_CHANGE` du journal est signée par Samuel                         | l'auteur d'une entrée d'audit doit détenir le droit qu'elle exerce, sinon la démonstration s'accuse elle-même |
+| A34 | Droits lus **en familles** (`domaine/droits.ts`), libellés du contrat, permission inconnue écartée                 | soixante-trois clés comme `leads.update` à traduire ne répondent pas à « qu'est-ce que je peux faire ? »      |
+| A35 | La raison de refus du changement de rôle revient au domaine (`raisonRoleNonModifiable`, `GESTION_ROLES_INTERDITE`) | la règle et sa phrase vivaient deux fois, et l'écran gagnait                                                  |
+| A36 | Pair de sommet forgé **hors annuaire** (`PAIR_SUPER_ADMIN`) pour tester l'égalité de rang                          | prouver qu'un pair ne se déclasse pas sans inscrire un second sommet dans la donnée                           |
 
 ### Fichiers notables
 
@@ -1361,3 +1370,79 @@ rôle restait une ligne de texte sans conséquence visible.
   7 familles », `aria-expanded` `false` → `true`, familles dans l'ordre du
   travail, « Gérer les rôles » présent (droit qu'un `ADMIN` n'a pas).
 - Non mesuré : compilation Tauri, téléphone physique.
+
+---
+
+## Tranche 30 — Socle Tauri Desktop (backend natif) — écrite, non recompilée
+
+### Ce que la tranche règle
+
+Le back-office n'existait qu'en navigateur : les mocks tenaient lieu de
+transport et rien ne préparait la distribution desktop du §60. Cette tranche
+pose le **shell Tauri 2.13** complet — authentification Supabase native, MFA,
+stockage système, passerelle HTTP admin, surface IPC minimale — sans supprimer
+un seul mock ni inventer un endpoint métier.
+
+### Décisions
+
+| #   | Décision                                                                                               | Pourquoi                                                                                             |
+| --- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| T1  | Refresh token dans le trousseau OS, access token **en RAM Rust uniquement**                            | un fichier JSON ou `localStorage` survit à une révocation et fuite au premier profil volé            |
+| T2  | Les appels admin passent par `admin_executer`, jamais par le `fetch` du WebView                        | le jeton ne traverse ni le DOM ni le journal réseau du WebView                                       |
+| T3  | Méthode, chemin `/api/…`, idempotence et corps validés **avant** réseau                                | un proxy sans bornes deviendrait SSRF et amplificateur                                               |
+| T4  | Un 401 déclenche **un seul** rafraîchissement, puis efface la session                                  | une boucle de refresh masquerait une révocation et martèlerait l'API                                 |
+| T5  | Erreurs IPC : un code stable et une phrase choisie ici                                                 | un corps amont ou un détail TLS peut contenir un jeton ou une IP interne                             |
+| T6  | Navigation limitée aux origines internes (plus Vite en développement), nouvelles fenêtres **refusées** | un lien public ne doit pas charger du contenu distant dans un WebView privilégié                     |
+| T7  | MFA TOTP : challenge après mot de passe, cinq essais, challenge détruit au cinquième                   | une session `aal1` ne doit jamais être persistée pour un rôle interne                                |
+| T8  | `script-src` sans `'unsafe-inline'` ; le script de thème reçoit un `sha256` calculé à la construction  | garder le thème sans clignotement sans ouvrir l'exécution de script en ligne                         |
+| T9  | `envPrefix` Vite ramené à `VITE_` et `strictPort`                                                      | une variable d'environnement ne s'inline plus par accident ; l'origine de développement reste exacte |
+| T10 | CSP limitée aux transports IPC réels (`ipc:`, `http://ipc.localhost`, `https://ipc.localhost`)         | un shell Windows échouerait à l'invocation avec le seul `ipc:`                                       |
+| T11 | Identifiants de facteur et de challenge revalidés côté Rust                                            | le facteur vient du serveur : il ne doit pas pouvoir injecter un segment de chemin                   |
+| T12 | `crate-type = ["rlib"]`                                                                                | la `cdylib` n'a de sens qu'en mobile et alourdissait chaque compilation de test                      |
+
+### Fichiers notables
+
+- `apps/admin/src-tauri/src/` : `configuration.rs`, `erreur.rs`,
+  `stockage_secret.rs`, `transport.rs`, `authentification.rs`, `api_admin.rs`,
+  `commandes.rs`, `securite.rs`, `lib.rs`, plus `tests_support.rs` réservé aux
+  tests.
+- `apps/admin/src-tauri/` : `Cargo.toml`, `build.rs` (ACL générée depuis la
+  liste des commandes), `tauri.conf.json`, `capabilities/default.json`,
+  `.gitignore`, `README.md`, `icons/`.
+- `apps/admin/src-tauri/*.ts` : `pont.ts`, `session.ts`, `index.ts` et leurs
+  tests (`pont.test.ts`, `session.test.ts`, `configuration.test.ts`).
+- `apps/admin` : `vite.config.ts` (empreinte `sha256` du script de thème,
+  `envPrefix`, ports fixes), `vitest.config.ts`, `tsconfig.json` et
+  `eslint.config.mjs` étendus à `src-tauri/*.ts`, `.gitignore`, `.env.example`,
+  scripts `tauri`, `tauri:dev` et `tauri:build`.
+
+### Vérifications déjà faites
+
+- `cargo test --lib` : **37 tests verts** à l'écriture (configuration 6,
+  stockage 2, erreurs 2, authentification 15, passerelle 10, sécurité 2).
+- `cargo build --lib` puis `cargo build --bin` : compilation et liaison
+  GTK/WebKit réussies.
+- Démarrage sans configuration : le binaire s'arrête sur « Configuration
+  invalide : STRUCTURA_API_URL est une URL invalide. ».
+
+### Vérifications à refaire
+
+Le poste n'a plus d'espace disque : `target/` a été supprimé après la
+restauration de la bibliothèque et des tests. À rejouer avec de la place :
+
+```text
+cd apps/admin    npm run typecheck    npm run lint
+                 npx vitest run src-tauri
+                 npm run build
+cd src-tauri     cargo fmt --check    cargo clippy --all-targets -D warnings
+                 cargo test           cargo build
+```
+
+### Périmètre laissé ouvert
+
+- L'écran de connexion du front n'est **pas** branché sur `session.ts` : la
+  console reste servie par `MockAdminRepository` jusqu'à la tranche suivante,
+  comme demandé.
+- Pas d'updater automatique : il exige des artefacts signés et une clé
+  publique, donc une décision de distribution qui n'existe pas encore.
+- Tauri Mobile reste hors périmètre (§61).

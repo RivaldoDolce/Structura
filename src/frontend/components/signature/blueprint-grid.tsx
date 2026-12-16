@@ -33,7 +33,12 @@ const TUILE_CROIX = "url(/textures/textures-overlays/05-03_texture-croix-160.svg
 const MAILLE_CROIX = 160;
 
 /** Fond « papier millimétré », purement décoratif. */
-export function BlueprintGrid({ density = "fine", fade = "none", teinte = "sombre", className }: BlueprintGridProps) {
+export function BlueprintGrid({
+  density = "fine",
+  fade = "none",
+  teinte = "sombre",
+  className,
+}: BlueprintGridProps) {
   const maille = MAILLES[density];
   const masque = MASQUES[fade];
   // Sur papier, la maille s'encre en bleu de donnée (`steel-encre`, AA sur

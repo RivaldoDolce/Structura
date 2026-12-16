@@ -66,7 +66,7 @@ export function HeroEnTete({
           className="object-cover object-center"
         />
         <div className="bg-fond/60 absolute inset-0" />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-fond" />
+        <div className="to-fond absolute inset-0 bg-gradient-to-b from-transparent via-transparent" />
       </div>
 
       <div className="max-w-content relative mx-auto w-full px-4 pt-24 pb-16 md:px-6 md:pt-32 md:pb-20">

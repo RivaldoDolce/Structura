@@ -61,7 +61,6 @@ export function SceneGeste({ etapes, kicker, titre, accroche, className }: Scene
   );
 }
 
-
 /* Acte 01 — le plan se lit : colonne éditoriale resserrée, média en retrait. */
 function ActeConception({
   etape,
@@ -88,9 +87,17 @@ function ActeConception({
     >
       <div>
         <motion.div variants={fadeUpItem}>
-          <Kicker number={kicker.number} label={kicker.label} tone={ton.cartouche} className="mb-4" />
+          <Kicker
+            number={kicker.number}
+            label={kicker.label}
+            tone={ton.cartouche}
+            className="mb-4"
+          />
         </motion.div>
-        <motion.h2 variants={fadeUpItem} className={cn("font-display text-h2 max-w-xl font-bold", ton.titre)}>
+        <motion.h2
+          variants={fadeUpItem}
+          className={cn("font-display text-h2 max-w-xl font-bold", ton.titre)}
+        >
           {titre}
         </motion.h2>
         {accroche ? (
@@ -98,8 +105,13 @@ function ActeConception({
             {accroche}
           </motion.p>
         ) : null}
-        <motion.p variants={fadeUpItem} className={cn("font-display text-h3 mt-10 font-semibold", ton.accent)}>
-          <span className={cn("text-mono-xs mr-3 font-mono uppercase", ton.texte)}>{etape.numero}</span>
+        <motion.p
+          variants={fadeUpItem}
+          className={cn("font-display text-h3 mt-10 font-semibold", ton.accent)}
+        >
+          <span className={cn("text-mono-xs mr-3 font-mono uppercase", ton.texte)}>
+            {etape.numero}
+          </span>
           {etape.titre}
         </motion.p>
         <motion.p variants={fadeUpItem} className={cn("text-body mt-3 max-w-xl", ton.texte)}>
@@ -113,7 +125,7 @@ function ActeConception({
         </motion.div>
       </div>
       <motion.figure variants={fadeUpItem} className="relative lg:pl-4">
-        <div className="bg-surface-raised relative aspect-[4/3] overflow-hidden rounded-card">
+        <div className="bg-surface-raised rounded-card relative aspect-[4/3] overflow-hidden">
           <Image
             src={etape.imageUrl}
             alt={etape.imageAlt}
@@ -146,7 +158,7 @@ function ActeFabrication({ etape }: { etape: EtapeGeste }) {
       className="max-w-content relative mx-auto grid items-center px-4 md:px-6 lg:grid-cols-[7fr_5fr]"
     >
       <motion.div variants={fadeUpItem} className="relative lg:-ml-[8vw] lg:pr-6">
-        <div className="bg-surface relative aspect-[16/11] overflow-hidden rounded-card">
+        <div className="bg-surface rounded-card relative aspect-[16/11] overflow-hidden">
           <Image
             src={etape.imageUrl}
             alt={etape.imageAlt}
@@ -168,7 +180,7 @@ function ActeFabrication({ etape }: { etape: EtapeGeste }) {
         data-carte
         data-lumiere-carte="atelier"
         className={cn(
-          "bg-elevated rounded-card relative z-10 border p-6 shadow-xl lg:-ml-16 lg:mb-10",
+          "bg-elevated rounded-card relative z-10 border p-6 shadow-xl lg:mb-10 lg:-ml-16",
           ton.filet
         )}
       >
@@ -189,14 +201,32 @@ function ActeFinition({ etape }: { etape: EtapeGeste }) {
   const ton = tonDe("atelier");
 
   return (
-    <div data-acte-geste={etape.id} data-ratio="100-photo-superposee" data-motion="matiere" data-lumiere="atelier" className="relative overflow-hidden">
-      <Image src={etape.imageUrl} alt={etape.imageAlt} fill sizes="100vw" className="object-cover" />
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-fond via-fond/55 to-fond/15" />
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-fond/80 via-transparent to-fond/40" />
+    <div
+      data-acte-geste={etape.id}
+      data-ratio="100-photo-superposee"
+      data-motion="matiere"
+      data-lumiere="atelier"
+      className="relative overflow-hidden"
+    >
+      <Image
+        src={etape.imageUrl}
+        alt={etape.imageAlt}
+        fill
+        sizes="100vw"
+        className="object-cover"
+      />
+      <div
+        aria-hidden="true"
+        className="from-fond via-fond/55 to-fond/15 absolute inset-0 bg-gradient-to-r"
+      />
+      <div
+        aria-hidden="true"
+        className="from-fond/80 to-fond/40 absolute inset-0 bg-gradient-to-t via-transparent"
+      />
       <motion.div
         variants={staggerContainer}
         {...inViewOnce}
-        className="relative mx-auto flex min-h-[70vh] max-w-content flex-col justify-end px-4 py-24 md:px-6 md:py-32"
+        className="max-w-content relative mx-auto flex min-h-[70vh] flex-col justify-end px-4 py-24 md:px-6 md:py-32"
       >
         <motion.div variants={fadeUpItem} className="max-w-2xl">
           <p className={cn("text-mono-xs font-mono uppercase", ton.accent)}>{etape.numero}</p>

@@ -60,19 +60,19 @@ le cyan reste données/états, l'orange reste actions. Tokens exposés dans
 `--font-editorial`, utilitaire `font-editorial`) pour : un mot du hero,
 les noms d'essences, une citation, le message final. Tout le reste reste
 Space Grotesk / Inter / JetBrains Mono. Exemple : « L'ingénierie qui
-construit en *confiance* » — *confiance* en serif italique ivoire.
+construit en _confiance_ » — _confiance_ en serif italique ivoire.
 
 ## 5. Scènes, pas sections (accueil d'abord)
 
 Les quatre `BandeauAlterne` de l'accueil deviennent quatre scènes à
 géométrie propre, dans `sections/` (TDD, `data-scene` + `data-lumiere`) :
 
-| Scène | Lumière | Géométrie |
-|---|---|---|
-| `SceneIngenierie` | ivoire technique | éditorial vertical, photo chantier débordante, mini-plan cyan, CTA encre |
-| `SceneEbenisterie` | warm atelier | image bois verticale 4/5, nom d'essence en serif, badge cuivre, dérive au scroll |
-| `ScenePlans` | blueprint pâle | cartes sur trois niveaux, tableau, filtres (existants, conservés) |
-| `SceneImmobilier` | sombre immersif | photo pleine largeur, panneau translucide (`backdrop-blur`, métadonnées + CTA uniquement) |
+| Scène              | Lumière          | Géométrie                                                                                 |
+| ------------------ | ---------------- | ----------------------------------------------------------------------------------------- |
+| `SceneIngenierie`  | ivoire technique | éditorial vertical, photo chantier débordante, mini-plan cyan, CTA encre                  |
+| `SceneEbenisterie` | warm atelier     | image bois verticale 4/5, nom d'essence en serif, badge cuivre, dérive au scroll          |
+| `ScenePlans`       | blueprint pâle   | cartes sur trois niveaux, tableau, filtres (existants, conservés)                         |
+| `SceneImmobilier`  | sombre immersif  | photo pleine largeur, panneau translucide (`backdrop-blur`, métadonnées + CTA uniquement) |
 
 Rythme d'accueil V2 : hero sombre → stats ivoire → 4 scènes (ivoire →
 warm → blueprint pâle → sombre) → journal sombre → méthode ivoire →
@@ -173,9 +173,9 @@ la grammaire des actes — uniquement `transform`/`opacity`, coupé < 768 px et
 en mouvement réduit, jamais d'animation infinie hors sweep skeleton :
 
 - Survols unifiés (livré, testé) : carte `-translate-y-2` + halo `shadow-glow`
-  + image `scale(1.03/1.04)`, le tout en `duration-500 ease-out-expo` —
-  `ProjectCard` (test dédié), cartes catalogue `ScenePlans`, cartes essences
-  `AtelierEssences`. `ProjectCard` conserve son panneau technique glissant.
+  - image `scale(1.03/1.04)`, le tout en `duration-500 ease-out-expo` —
+    `ProjectCard` (test dédié), cartes catalogue `ScenePlans`, cartes essences
+    `AtelierEssences`. `ProjectCard` conserve son panneau technique glissant.
 - Filet de navigation en tête de page (`template.tsx`, déjà présent non
   commité) + liens à soulignement progressif (`.st-lien`, déjà consommé par
   `BandeauAlterne`).

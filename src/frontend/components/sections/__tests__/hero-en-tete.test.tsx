@@ -27,7 +27,7 @@ describe("HeroEnTete", () => {
         accroche="Des essences locales sélectionnées."
         image="/textures/fonds-heros/01-04_heros-ebenisterie-desktop.avif"
         alt="Atelier d'ébénisterie STRUCTURA"
-      />,
+      />
     );
 
     const image = screen.getByTestId("image-next");
@@ -44,7 +44,7 @@ describe("HeroEnTete", () => {
         accroche="Acheter en confiance."
         image="/textures/fonds-heros/01-06_heros-immobilier-desktop.avif"
         alt="Villa à Yaoundé"
-      />,
+      />
     );
 
     expect(screen.queryByText(/APPEL D'OFFRE/)).not.toBeInTheDocument();
@@ -58,10 +58,12 @@ describe("HeroEnTete", () => {
         accroche="Choisissez votre modèle."
         image="/textures/fonds-heros/01-05_heros-plans-desktop.avif"
         alt="Plans architecturaux"
-      />,
+      />
     );
 
     expect(screen.getByText("PLANS")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1, name: /Catalogue de plans/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: /Catalogue de plans/ })
+    ).toBeInTheDocument();
   });
 });

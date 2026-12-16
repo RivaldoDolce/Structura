@@ -22,7 +22,7 @@ describe("PleinLargeurEditorial", () => {
           { label: "Essence", valeur: "Bubinga" },
           { label: "Dimensions", valeur: "200 × 180 cm" },
         ]}
-      />,
+      />
     );
 
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(/Lit en bubinga/);
@@ -39,7 +39,7 @@ describe("PleinLargeurEditorial", () => {
         image="/test/dalle.jpg"
         alt="Coulage de dalle"
         legende="PLANCHER BA — 180 M²"
-      />,
+      />
     );
 
     expect(container.querySelector("[data-cadre]")).toHaveClass("aspect-[21/9]");
@@ -53,7 +53,7 @@ describe("PleinLargeurEditorial", () => {
         image="/test/dalle.jpg"
         alt="Coulage de dalle"
         legende="PLANCHER BA — 180 M²"
-      />,
+      />
     );
 
     expect(screen.queryByRole("definition")).not.toBeInTheDocument();
@@ -66,7 +66,7 @@ describe("PleinLargeurEditorial", () => {
         titre="Réparation structurelle Mokolo"
         legende="COTE PRÉVUE / RÉALISATION"
         media={<div data-comparateur>Comparateur avant/après</div>}
-      />,
+      />
     );
 
     const cadre = container.querySelector("[data-cadre]");
@@ -84,7 +84,7 @@ describe("PleinLargeurEditorial", () => {
         alt="Lit en bubinga"
         legende="ASSEMBLAGE BUBINGA"
         lumiere="atelier"
-      />,
+      />
     );
 
     expect(container.firstElementChild).toHaveClass("st-atelier");
@@ -101,7 +101,7 @@ describe("PleinLargeurEditorial", () => {
         fiche={[{ label: "Ouvrage", valeur: "Bâtiment R+1" }]}
         media={<div data-comparateur>Comparateur avant/après</div>}
         lumiere="beton"
-      />,
+      />
     );
 
     const bande = container.firstElementChild;
