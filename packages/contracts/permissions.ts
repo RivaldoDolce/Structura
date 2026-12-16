@@ -4,11 +4,9 @@ import type { RoleKey } from "./roles";
 /**
  * Catalogue et matrice des permissions (cahier §28.1).
  *
- * Deux consommateurs, une seule vérité : l'application admin s'en sert pour le
- * filtrage ergonomique de la navigation, le service API s'en servira en Phase 6
- * pour revérifier chaque mutation côté serveur (§28.2). Masquer un bouton n'a
- * jamais protégé quoi que ce soit : cette matrice décrit ce que le backend
- * devra refuser, pas seulement ce que le navigateur affichera.
+ * Ce contrat sert au filtrage ergonomique de l'application admin. Le backend
+ * possède sa propre matrice dans `src/backend/security/permissions.ts`, seule
+ * autorité d'autorisation : masquer un bouton ne protège rien.
  */
 
 export const PERMISSIONS = [
@@ -207,18 +205,6 @@ export const LIBELLES_PERMISSIONS: Record<Permission, string> = {
   "settings.update": "Modifier les paramètres",
   "audit.read": "Consulter le journal d'audit",
 };
-
-/** Libellé sûr : une permission non étiquetée affiche sa clé, jamais un trou. */
-export function libellePermission(permission: Permission): string {
-  return LIBELLES_PERMISSIONS[permission] ?? permission;
-}
-
-/** Nombre de rôles auxquels une permission est accordée — utile aux écrans de rôle. */
-export function rolesAyantPermission(permission: Permission): RoleKey[] {
-  return (Object.keys(MATRICE_PERMISSIONS) as RoleKey[]).filter((role) =>
-    permissionsDu(role).includes(permission)
-  );
-}
 
 /** Libellé du rôle, délégué au contrat partagé pour éviter une seconde table. */
 export function libelleRole(role: RoleKey): string {

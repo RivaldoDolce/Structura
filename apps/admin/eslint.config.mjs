@@ -4,7 +4,16 @@ import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist/**", "node_modules/**"] },
+  {
+    ignores: [
+      "dist/**",
+      "node_modules/**",
+      // Shell natif : il a sa propre chaîne d'outils (cargo, tauri).
+      "src-tauri/target/**",
+      "src-tauri/gen/**",
+      "src-tauri/src/**",
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -20,5 +29,15 @@ export default tseslint.config(
   },
   {
     languageOptions: { globals: { ...globals.browser } },
+  },
+  {
+    // Ponts natifs : exécutés dans le WebView en production, pilotés depuis
+    // Node pendant les tests. Les deux jeux de globales y sont légitimes.
+    files: ["src-tauri/*.ts"],
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
+  },
+  {
+    files: ["*.config.ts", "tests/**/*.ts"],
+    languageOptions: { globals: { ...globals.node } },
   }
 );

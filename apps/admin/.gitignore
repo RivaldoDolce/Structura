@@ -1,0 +1,9 @@
+# Dépendances
+node_modules/
+# Sortie Vite
+dist/
+# Valeurs publiques du shell Tauri (copiées depuis .env.example)
+.env
+.env.*.local
+# Couverture
+coverage/

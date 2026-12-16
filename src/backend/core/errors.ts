@@ -1,29 +1,40 @@
-export class AppError extends Error {
-  public readonly code: string;
-  public readonly httpStatus: number;
+/** Codes exposes par l API. Ils sont stables et documentes cote client. */
+export type ApiErrorCode =
+  | "VALIDATION"
+  | "UNAUTHORIZED"
+  | "COMPTE_DESACTIVE"
+  | "EMAIL_NON_VERIFIE"
+  | "MFA_REQUIRED"
+  | "FORBIDDEN"
+  | "INTROUVABLE"
+  | "CONFLIT"
+  | "TROP_DE_REQUETES"
+  | "CHARGE_TROP_VOLUMINEUSE"
+  | "TYPE_NON_SUPPORTE"
+  | "METHODE_NON_AUTORISEE"
+  | "CSRF_REFUSE"
+  | "SERVICE_INDISPONIBLE"
+  | "INTERNE";
 
-  constructor(code: string, message: string, httpStatus: number = 500) {
+/**
+ * Erreur attendue par la couche HTTP. Le message doit rester generique : il
+ * peut etre affiche tel quel et ne doit jamais contenir de secret, de chemin
+ * de fichier ou de detail d infrastructure.
+ */
+export class ApiError extends Error {
+  public readonly code: ApiErrorCode;
+  public readonly status: number;
+  /** Erreurs de validation par champ, sans jamais refleter la valeur recue. */
+  public fields?: Record<string, string[]>;
+
+  constructor(code: ApiErrorCode, message: string, status: number) {
     super(message);
-    this.name = "AppError";
+    this.name = "ApiError";
     this.code = code;
-    this.httpStatus = httpStatus;
+    this.status = status;
   }
 }
 
-export const ErrorCodes = {
-  VALIDATION_ERROR: { code: "VALIDATION_ERROR", httpStatus: 400 },
-  UNAUTHORIZED: { code: "UNAUTHORIZED", httpStatus: 401 },
-  FORBIDDEN: { code: "FORBIDDEN", httpStatus: 403 },
-  NOT_FOUND: { code: "NOT_FOUND", httpStatus: 404 },
-  CONFLICT: { code: "CONFLICT", httpStatus: 409 },
-  PAYMENT_FAILED: { code: "PAYMENT_FAILED", httpStatus: 402 },
-  RATE_LIMITED: { code: "RATE_LIMITED", httpStatus: 429 },
-  INTERNAL: { code: "INTERNAL", httpStatus: 500 },
-} as const;
-
-export type ErrorCode = keyof typeof ErrorCodes;
-
-export function createAppError(code: ErrorCode, details?: string): AppError {
-  const { httpStatus } = ErrorCodes[code];
-  return new AppError(code, details || code, httpStatus);
+export function isApiError(value: unknown): value is ApiError {
+  return value instanceof ApiError;
 }

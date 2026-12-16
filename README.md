@@ -1,413 +1,224 @@
 # STRUCTURA
 
-> **L'ingénierie qui construit en confiance**
+Plateforme numérique du groupe STRUCTURA : vitrine publique, tunnel de
+conversion, espace client et back-office d'exploitation. Le dépôt contient
+aujourd'hui le site public, une base backend de production et un back-office
+administratif encore isolé dans `apps/admin`.
 
-Plateforme digitale intégrée pour un professionnel à double compétence : **Génie
-structural & Conduite de travaux**, avec deux activités complémentaires —
-**Ébénisterie d'art** et **Plans & Immobilier**. Basé à Yaoundé, ciblage
-prioritaire de la diaspora camerounaise.
+## État du dépôt
 
-![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind-4.x-06B6D4?logo=tailwindcss)
-![Prisma](https://img.shields.io/badge/Prisma-6.x-2D3748?logo=prisma)
-![License](https://img.shields.io/badge/License-Proprietary-red)
+- **Site public** : pages Ingénierie, Ébénisterie, Plans et Immobilier,
+  portfolio, contact, devis et rendez-vous. Le tunnel `/devis` appelle désormais
+  l'API réelle et n'invente plus de référence côté navigateur.
+- **Backend** : API Next.js, authentification Supabase vérifiée côté serveur,
+  autorisation par permissions, validation Zod, idempotence, limitation de
+  débit partagée et journal d'audit sans donnée personnelle.
+- **Base de données** : PostgreSQL avec Prisma 6.12 et migrations versionnées.
+- **Back-office** : application Vite indépendante dans `apps/admin`, alimentée
+  par des données de démonstration. Elle n'est pas encore branchée sur l'API.
+- **Mocks** : les écrans de démonstration et la source publique de démonstration
+  restent volontairement en place tant que leur remplacement n'est pas livré.
 
----
+## Stack
 
-## Table des matières
+| Couche              | Choix                                                               |
+| ------------------- | ------------------------------------------------------------------- |
+| Framework           | Next.js 16.5, App Router, runtime Node.js                           |
+| Langage             | TypeScript strict                                                   |
+| Interface           | React 19, Tailwind CSS 4, primitives Radix                          |
+| Animations          | Motion, GSAP, Lenis                                                 |
+| Formulaires         | React Hook Form et Zod                                              |
+| Base de données     | PostgreSQL, Prisma 6.12                                             |
+| Authentification    | Supabase Auth, JWT vérifié par JWKS ou HS256                        |
+| Limitation de débit | Upstash Redis REST en production, mémoire en développement          |
+| Tests               | Vitest 5 et Testing Library ; Playwright pour l'audit visuel manuel |
+| Qualité             | ESLint, Prettier, Husky                                             |
 
-- [Vision du produit](#vision-du-produit)
-- [Les trois pôles d'activité](#les-trois-pôles-dactivité)
-- [Stack technique](#stack-technique)
-- [Architecture du projet](#architecture-du-projet)
-- [Arborescence](#arborescence)
-- [Règles de dépendances](#règles-de-dépendances)
-- [Getting started](#getting-started)
-- [Variables d'environnement](#variables-denvironnement)
-- [Scripts disponibles](#scripts-disponibles)
-- [Tests](#tests)
-- [Déploiement](#déploiement)
-- [Références](#références)
+Les paiements, le stockage de fichiers, les emails transactionnels et le
+monitoring ne sont pas branchés. Aucune variable d'environnement ne doit être
+ajoutée pour ces intégrations avant que leur code n'existe.
 
----
+## Architecture
 
-## Vision du produit
-
-STRUCTURA n'est pas un site vitrine. C'est un **outil commercial et opérationnel**
-qui remplit quatre missions simultanées :
-
-1. **Convaincre en 8 secondes** — Le site démontre la maîtrise technique du
-   client, pas seulement l'affirme.
-2. **Convertir sans friction** — Chaque page mène vers un acte mesurable : devis,
-   achat, WhatsApp, RDV.
-3. **Rassurer à distance** — La diaspora a les moyens mais pas la confiance.
-   L'espace client répond à la peur n°1 : _« où va mon argent ? »_.
-4. **Faire gagner du temps** — Le back-office chantier digitalise le quotidien
-   terrain depuis un téléphone.
-
-**Règle d'arbitrage** : Conversion > Crédibilité > Rapidité > Esthétique.
-
----
-
-## Les trois pôles d'activité
-
-| Pôle                       | Page racine             | Monétisation                                                       |
-| -------------------------- | ----------------------- | ------------------------------------------------------------------ |
-| **Ingénierie & structure** | `/ingenierie`           | Prestations par phase (étude → fondations → élévation → finitions) |
-| **Ébénisterie d'art**      | `/ebenisterie`          | Vente directe + sur-mesure (acompte 50%)                           |
-| **Plans & Immobilier**     | `/plans`, `/immobilier` | Vente de plans (revenu passif) + commissions                       |
-
-Ces trois pôles convergent vers un **espace client unique** et un **back-office
-unique**.
-
----
-
-## Stack technique
-
-| Couche            | Choix                      | Justification                                       |
-| ----------------- | -------------------------- | --------------------------------------------------- |
-| Framework         | Next.js 15 (App Router)    | Rendu hybride, API intégrée, un seul déploiement    |
-| Langage           | TypeScript strict          | Bugs à la compilation, `strict: true`               |
-| UI                | Tailwind CSS 4 + shadcn/ui | Vitesse, composants accessibles (Radix)             |
-| Animations        | Motion + GSAP + Lenis      | Reveals, scroll cinématique, défilement fluide      |
-| Formulaires       | React Hook Form + Zod      | Performance, validation partagée client/serveur     |
-| Base de données   | PostgreSQL (Neon)          | Relationnel solide, `JSONB` pour champs variables   |
-| ORM               | Prisma 6.x                 | Migrations versionnées, types auto-générés          |
-| Auth              | Auth.js v5 (NextAuth)      | Email/mot de passe + Google prêt, sessions httpOnly |
-| Stockage fichiers | Cloudflare R2              | Compatible S3, zéro frais de sortie                 |
-| Paiement          | CinetPay SDK JS            | MTN MoMo + Orange Money + carte, agrément en place  |
-| Emails            | Resend + React Email       | Templates JSX, 100/jour gratuit                     |
-| Cache             | Upstash Redis              | Serverless, rate limiting + cache                   |
-| Monitoring        | Sentry + Vercel Analytics  | Erreurs en prod visibles immédiatement              |
-| Hébergement       | Vercel                     | Déploiement auto, CDN mondial, previews par branche |
-| Tests             | Vitest + Playwright        | Unitaires + E2E sur chemins critiques               |
-| Qualité           | ESLint + Prettier + Husky  | Style uniforme, commits bloqués si défectueux       |
-
----
-
-## Architecture du projet
-
-Un seul projet Next.js avec séparation **physique stricte** frontend/backend
-à l'intérieur du projet unique :
-
-```
-┌──────────────────────────────────────────────────────────────┐
-│  UN SEUL PROJET NEXT.JS (un seul déploiement Vercel)         │
-│                                                              │
-│   src/app/       →  Chef d'orchestre (routes Next.js)        │
-│   src/frontend/  →  Tout ce que le client VOIT               │
-│   src/backend/   →  Toute la logique qui TOURNE               │
-│   src/shared/    →  Le contrat entre les deux                │
-│                                                              │
-│   Règle : app/ importe depuis frontend/ et backend/          │
-│           frontend/ n'appelle JAMAIS backend/ directement    │
-│           (il passe par les Server Actions)                  │
-└──────────────────────────────────────────────────────────────┘
+```text
+src/app/                 Routes Next.js, API et pages
+src/backend/             Logique serveur, jamais importée par le navigateur
+  audit/                 Journal d'audit, hachage d'IP, rédaction
+  core/                  Environnement, erreurs, conteneur
+  features/              Cas d'usage par domaine
+  http/                  Pipeline HTTP, corps, CORS, idempotence, réponses
+  security/              JWT, session, permissions, limitation de débit
+src/frontend/            Composants, hooks et clients du site public
+src/shared/              Contrats réellement partagés
+packages/contracts/      Contrats de rôles et permissions pour l'interface
+prisma/                  Schéma et migrations versionnées
+apps/admin/              Back-office Vite autonome, encore sur mocks
 ```
 
-| Dossier         | Rôle                  | Contenu                                | Interdit                 |
-| --------------- | --------------------- | -------------------------------------- | ------------------------ |
-| `src/app/`      | Chef d'orchestre      | Routes, layouts, pages, API            | Logique métier inline    |
-| `src/frontend/` | Ce que le client voit | Composants, hooks, styles, animations  | Accès DB, logique métier |
-| `src/backend/`  | Ce qui tourne         | Features, services, intégrations, jobs | Composants UI            |
-| `src/shared/`   | Le contrat            | Types, schémas Zod, constantes         | Importer front ou back   |
+Règles de dépendance :
 
----
-
-## Arborescence
-
-```
-structura/
-│
-├── .github/workflows/         # CI/CD (lint, tests, déploiement)
-├── .opencode/skills/          # Skills IA pour agents de développement
-├── docs/                      # Documentation de référence
-│   ├── GUIDE_DEVELOPPEMENT_APP.md
-│   ├── cahier_des_charges_technique.md
-│   ├── wireframes/
-│   ├── ui-maquettes/
-│   └── mockups/
-│
-├── public/                    # Assets statiques
-│   ├── branding/              # Logo, monogramme, OG image, icônes
-│   ├── photos/                # Chantiers, essences, mobilier, immobilier
-│   ├── illustrations/         # Isométries, timeline, 404, empty states
-│   ├── textures/              # Fonds, overlays, motifs, grilles
-│   ├── icons/                 # Icônes PWA
-│   └── og/
-│
-├── src/
-│   ├── app/                   # Routes Next.js (App Router)
-│   │   ├── (public)/          # Vitrine publique
-│   │   ├── (auth)/            # Authentification
-│   │   ├── (compte)/          # Espace client
-│   │   ├── (gestion)/         # Back-office chantier
-│   │   ├── (admin)/           # Admin plateforme
-│   │   ├── (conversion)/      # Devis, RDV, landing pages
-│   │   ├── paiement/          # Confirmation paiement
-│   │   └── api/               # Route Handlers + webhooks
-│   │
-│   ├── frontend/              # UI uniquement
-│   │   ├── components/
-│   │   │   ├── ui/            # Primitives shadcn/ui
-│   │   │   ├── signature/     # 14 composants de marque
-│   │   │   ├── sections/      # Blocs de pages composables
-│   │   │   ├── forms/         # Composants formulaires
-│   │   │   ├── admin/         # Composants admin denses
-│   │   │   ├── chantier/      # Composants back-office chantier
-│   │   │   ├── charts/        # Graphiques (recharts)
-│   │   │   └── shared/        # Composants partagés divers
-│   │   ├── hooks/             # Hooks custom
-│   │   ├── lib/               # Utilitaires frontend
-│   │   └── styles/            # Animations CSS, textures
-│   │
-│   ├── backend/               # Logique métier
-│   │   ├── core/              # Fondations (db, auth, errors, guards)
-│   │   ├── integrations/      # Adaptateurs externes (CinetPay, R2, mail)
-│   │   ├── features/          # Logique métier par domaine
-│   │   │   ├── auth/
-│   │   │   ├── leads/
-│   │   │   ├── quotes/
-│   │   │   ├── plans/
-│   │   │   ├── ebenisterie/
-│   │   │   ├── immobilier/
-│   │   │   ├── orders/
-│   │   │   ├── payment/
-│   │   │   ├── files/
-│   │   │   ├── chantier/
-│   │   │   ├── simulator/
-│   │   │   ├── content/
-│   │   │   ├── notifications/
-│   │   │   ├── profile/
-│   │   │   └── settings/
-│   │   ├── jobs/              # Handlers Cron Vercel
-│   │   └── lib/               # Utilitaires backend
-│   │
-│   ├── shared/                # Contrat front ↔ back
-│   │   ├── types/
-│   │   ├── schemas/
-│   │   └── constants/
-│   │
-│   └── middleware.ts          # Protection zones + headers sécurité
-│
-├── prisma/                    # Schema + migrations + seed
-├── emails/                    # Templates React Email
-├── messages/                  # i18n (FR actif, EN préparé)
-├── scripts/                   # Scripts utilitaires hors app
-└── tests/                     # Unitaires + intégration + E2E
+```text
+src/app/      -> src/frontend/ et src/backend/
+src/frontend/ -> src/shared/ uniquement
+src/backend/  -> src/shared/ uniquement
+src/shared/   -> aucune dépendance applicative
 ```
 
----
+Le navigateur ne parle jamais Prisma ni aux services internes : il appelle les
+routes `/api/*`. La matrice de permissions de `packages/contracts` sert
+uniquement à l'affichage ; l'autorité serveur est
+`src/backend/security/permissions.ts`.
 
-## Règles de dépendances
+## Sécurité
 
-```
-src/app/  ──importe UI──────→  src/frontend/
-src/app/  ──importe logique──→  src/backend/  (Server Actions)
+Chaque route traverse un pipeline ordonné : méthode, limitation de débit,
+jeton, contrôle CSRF, authentification, permission, corps borné, validation
+Zod, idempotence, traitement, audit et réponse. Les erreurs sont génériques et
+portent un identifiant de requête.
 
-src/frontend/  ──importe types──→  src/shared/
-src/frontend/  ❌ JAMAIS de src/backend/
+- Le rôle, le statut du compte et l'appartenance sont relus en base après le
+  JWT ; les métadonnées du jeton ne font jamais autorité.
+- Les rôles internes exigent un second facteur (`aal2`). Un client doit avoir
+  une adresse vérifiée.
+- Les mutations par cookie exigent une origine exacte et
+  `Sec-Fetch-Site: same-origin`. Les clients Bearer/Tauri sont contrôlés par
+  leur origine CORS déclarée.
+- Les corps sont bornés avant lecture, les schémas sont stricts, et les clés
+  d'idempotence sont hachées avec un poivre serveur.
+- Les ressources d'un autre client répondent 404 ; un chef de projet hors
+  périmètre reçoit 403 ; un administrateur ne contourne pas les périmètres
+  métier.
+- La production refuse de démarrer sans TLS PostgreSQL, HTTPS Supabase,
+  `APP_ORIGIN`, poivre d'au moins 32 caractères et Upstash partagé.
 
-src/backend/  ──importe types──→  src/shared/
-src/backend/  ❌ JAMAIS de src/frontend/
+Limites connues, à traiter avant une exposition à grande échelle :
+aucune politique RLS PostgreSQL, confiance dans les en-têtes d'IP du reverse
+proxy, livraison du jeton de réclamation par email non branchée, absence de
+téléversement antivirus, de webhook de paiement, de MFA activable et de
+rétention automatique des journaux. La CSP conserve `unsafe-inline` pour les
+scripts et styles générés par Next.js.
 
-src/shared/  ❌ JAMAIS de frontend/ ni backend/
-```
+## Démarrage
 
-**Règle d'or** : un composant `frontend/` n'appelle jamais Prisma ni un
-service `backend/` directement. Il appelle une **Server Action** (qui vit
-dans `backend/features/*/actions/`).
-
----
-
-## Getting started
-
-### Prérequis
-
-- Node.js >= 20.x
-- pnpm (recommandé) ou npm
-- Compte Neon (PostgreSQL managé)
-- Compte Cloudflare R2
-- Compte CinetPay
-- Compte Resend
-
-### Installation
+Prérequis : Node.js 22.12 minimum, npm et une base PostgreSQL accessible.
 
 ```bash
-# Cloner le dépôt
-git clone https://github.com/votre-org/structura.git
-cd structura
-
-# Installer les dépendances
-pnpm install
-
-# Configurer les variables d'environnement
-cp .env.example .env.local
-# Éditer .env.local avec vos clés
-
-# Initialiser la base de données
-pnpm db:generate
-pnpm db:push
-pnpm db:seed
-
-# Lancer le serveur de développement
-pnpm dev
+npm ci
+cp .env.example .env
+npm run db:generate
+npx prisma migrate deploy
+npm run dev
 ```
 
-L'app est accessible sur [http://localhost:3000](http://localhost:3000).
+Le site est servi sur `http://localhost:3000`. `.env` est lu à la fois par
+Next.js et par la CLI Prisma ; ce fichier ne doit jamais être versionné. Les
+migrations doivent être appliquées avant tout démarrage qui interroge la base. Une base créée
+autrefois avec `prisma db push` doit être baselinée avant `migrate deploy` ;
+la procédure est décrite dans `Progression/plan_backend.md`.
 
----
+Back-office de démonstration :
 
-## Variables d'environnement
+```bash
+npm --prefix apps/admin install
+npm run dev:admin
+```
 
-Voir `.env.example` pour la liste complète. Variables critiques :
+## Variables critiques
 
 ```env
-# Base de données
-DATABASE_URL="postgresql://..."
-
-# Auth
-AUTH_SECRET="..."
-AUTH_URL="http://localhost:3000"
-
-# CinetPay
-CINETPAY_API_KEY="..."
-CINETPAY_SECRET_KEY="..."
-
-# Cloudflare R2
-R2_ACCOUNT_ID="..."
-R2_ACCESS_KEY_ID="..."
-R2_SECRET_ACCESS_KEY="..."
-R2_BUCKET_NAME="structura-files"
-
-# Resend
-RESEND_API_KEY="..."
-
-# Sentry
-SENTRY_DSN="..."
+DATABASE_URL=postgresql://user:password@host:5432/structura?sslmode=require
+NEXT_PUBLIC_SUPABASE_URL=https://projet.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+APP_ORIGIN=http://localhost:3000
+JOURNAL_IP_PEPPER=openssl-rand-hex-32
+UPSTASH_REDIS_REST_URL=https://...upstash.io
+UPSTASH_REDIS_REST_TOKEN=...
+NEXT_PUBLIC_WHATSAPP_NUMBER=+237600000000
 ```
 
----
+`NEXT_PUBLIC_SUPABASE_URL` est nécessaire au build : la CSP fige cette
+origine. `SUPABASE_JWT_SECRET` reste facultatif et ne doit être renseigné que
+si le projet émet encore des JWT HS256. `SUPABASE_SECRET_KEY` n'est consommé
+par aucun code actuel et ne doit jamais être préfixé par `NEXT_PUBLIC_`.
+`TAURI_ORIGINS` liste les origines exactes du back-office Tauri, séparées par
+des virgules.
 
-## Scripts disponibles
+## Scripts
 
 ```bash
-pnpm dev                    # Serveur de développement
-pnpm build                  # Build de production
-pnpm start                  # Démarrer en production
-pnpm lint                   # ESLint
-pnpm typecheck              # Vérification TypeScript
-pnpm test                   # Tests unitaires (Vitest)
-pnpm test:e2e               # Tests E2E (Playwright)
-pnpm db:generate            # Générer le client Prisma
-pnpm db:push                # Pousser le schéma en DB
-pnpm db:seed                # Peupler la DB de démo
-pnpm db:migrate             # Créer une migration
+npm run dev              # Serveur de développement
+npm run build            # Build de production
+npm start                # Serveur de production
+npm run lint             # ESLint
+npm run typecheck        # TypeScript
+npm test                 # Tests unitaires et d'intégration
+npm run format:check     # Vérification Prettier
+npm run db:generate      # Client Prisma
+npm run db:migrate       # Nouvelle migration en développement
+npm run dev:admin        # Back-office Vite
+npm run build:admin      # Build du back-office
+npm run test:admin       # Tests du back-office
+npm run audit:prod       # Audit des dépendances de production
 ```
 
----
+Le hook Husky `.husky/pre-commit` exécute `lint-staged` sur les fichiers
+indexés avant chaque commit. `format:check` couvre le socle Next.js ;
+`apps/admin`, application Vite autonome, est formaté dans son propre
+périmètre.
 
-## Tests
+## Validation avant livraison
 
 ```bash
-# Tests unitaires
-pnpm test
-
-# Tests E2E
-pnpm test:e2e
-
-# Couverture
-pnpm test:coverage
+npx prisma validate
+npx prisma generate
+npx vitest run
+npm run typecheck
+npm run lint
+npm run build
+npm run audit:prod
+npm run test:admin
+npm run typecheck:admin
 ```
 
-### Critères de couverture
+`prisma validate` exige une `DATABASE_URL` PostgreSQL syntaxiquement valide.
+`prisma generate` n'ouvre aucune connexion et reste utilisable hors ligne.
 
-- **Server Actions** : 100% des chemins critiques
-- **Services métier** : > 90%
-- **Utilitaires** : > 85%
-- **E2E** : devis, paiement, téléchargement, isolation clients
+## Migrations
 
----
+Les migrations de `prisma/migrations/` sont versionnées et font partie du
+code relu. En production :
+
+```bash
+npx prisma migrate deploy
+```
+
+Ne jamais utiliser `prisma db push` sur une base de production. La migration
+`20250914000000_invariants_metier` ajoute les contraintes d'attribution et
+d'avancement ; elle échoue volontairement si les données existantes violent
+ces invariants.
 
 ## Déploiement
 
-### Netlify (prévisualisation du frontend)
+Le projet se déploie comme une application Next.js Node.js avec PostgreSQL.
+Le build Netlify de prévisualisation utilise
+`npm run db:generate && npm run build`. En production, le reverse proxy doit
+écraser `X-Forwarded-For` et `X-Real-IP`, et l'application ne doit être
+joignable qu'à travers lui. Upstash est obligatoire : sans magasin partagé,
+la limitation de débit serait remise à zéro à chaque instance.
 
-La vitrine est publiée sur Netlify depuis la branche `feat/backoffice` : le dépôt
-`RivaldoDolce/Structura` est connecté au dashboard, la configuration de build vit dans
-`netlify.toml` (build `npm run db:generate && npm run build`, publish `.next`, Node 22).
+Services nécessaires aujourd'hui : PostgreSQL, Supabase Auth et Upstash.
+Cloudflare R2, CinetPay, Resend et Sentry ne sont pas intégrés.
 
-- Le runtime Next.js (adaptateur OpenNext) est installé automatiquement par Netlify : il
-  provisionne le middleware (redirections d'auth) et les pages en edge/functions.
-- Variables de build : `NEXT_PUBLIC_APP_URL` (canonical, sitemap, OG) et
-  `NEXT_PUBLIC_WHATSAPP_NUMBER`. Aucune variable secrète n'est requise à ce stade — le
-  backend (base, auth, paiements) n'est pas déployé.
-- Les en-têtes de sécurité et la redirection `/compte` restent déclarés une seule fois
-  dans `next.config.ts`.
+## Documentation
 
-### Vercel (production)
+- [Guide de développement](./docs/Guide/GUIDE_DEVELOPPEMENT_APP.md)
+- [Cahier des charges technique](./docs/cahier_des_charges_technique.md)
+- [Implémentation backend](./docs/Guide/implementation%20backend.md)
+- [Plan backend](./Progression/plan_backend.md)
+- [Évolutions backend](./Progression/evolution_backend.md)
 
-```bash
-# Déploiement automatique à chaque push sur main
-vercel --prod
-```
+## Licence
 
-### Services externes
+Propriétaire. Tous droits réservés.
 
-| Service       | Rôle                   | URL            |
-| ------------- | ---------------------- | -------------- |
-| Vercel        | Hébergement app        | vercel.com     |
-| Neon          | PostgreSQL managé      | neon.tech      |
-| Cloudflare R2 | Stockage fichiers      | cloudflare.com |
-| CinetPay      | Paiement Mobile Money  | cinetpay.com   |
-| Resend        | Emails transactionnels | resend.com     |
-| Sentry        | Monitoring erreurs     | sentry.io      |
-
-### Cron Jobs (Vercel)
-
-| Job                    | Fréquence         | Rôle                           |
-| ---------------------- | ----------------- | ------------------------------ |
-| `reconcile-paiements`  | Toutes les 15 min | Réconciliation CinetPay        |
-| `verrouiller-rapports` | 06:00 UTC         | Verrouiller rapports du jour   |
-| `digest-chantier`      | 07:00 UTC         | Digest email des chantiers     |
-| `relances-crm`         | 08:00 UTC         | Relances leads J+2 / J+7       |
-| `purge-temp`           | 02:00 UTC         | Nettoyage fichiers temporaires |
-| `rapport-patron`       | 20:00 UTC         | Résumé journalier patron       |
-
----
-
-## Références
-
-- [GUIDE_DEVELOPPEMENT_APP.md](./docs/GUIDE_DEVELOPPEMENT_APP.md) — Spécifications
-  complètes de développement (référence maître)
-- [Cahier des charges technique](./docs/cahier_des_charges_technique.md) — Décisions
-  d'architecture et schéma de données
-- [Plan de digitalisation](./docs/plan_digitalisation_plateforme.md) — Vision
-  produit et roadmap business
-- [Écosystème design](./docs/ecosysteme_digitalisation_btp_design.md) — Direction
-  artistique et stratégie de conversion
-
----
-
-## Déviations
-
-Toute entorse assumée à une règle du guide ou d'un skill est consignée ici, avec sa raison.
-Une règle ignorée en silence serait une dette invisible.
-
-1. **`JalonTimeline` horizontal à toutes les tailles.** Le skill 03 prévoit une timeline
-   verticale sur mobile et horizontale sur desktop ; la maquette
-   `docs/ui-maquettes/mobile/02-15_journal-chantier-diaspora.png` impose une timeline horizontale
-   compacte à 360 px. La maquette prime, le défilement latéral remplace l'empilement.
-2. **`next/image` dans `BeforeAfter` et `WatermarkPreview`.** Le voile du comparateur
-   repose sur un `clip-path` porté par le parent : l'optimiseur ne le casse pas
-   (`fill` + `sizes`, ratio gardé). Vérifié en dev réel : 449 Ko PNG → 21 Ko AVIF.
-   ESLint ne signale plus aucun `<img>` hors mocks de test.
-
----
-
-## License
-
-Propriétaire — Tous droits réservés.
-
-_STRUCTURA — « L'ingénierie qui construit en confiance » · Yaoundé, Cameroun._
+_STRUCTURA — L'ingénierie qui construit en confiance. Yaoundé, Cameroun._

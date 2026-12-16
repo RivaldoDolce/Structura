@@ -2,11 +2,11 @@
 #
 # Le runtime Next.js (adaptateur OpenNext) est détecté et installé automatiquement
 # par Netlify : on ne l'épingle pas dans ce fichier ni dans `package.json`,
-# conformément à la recommandation officielle (mises à jour compatibles Next 13.5+).
+# conformément à la recommandation officielle (mises à jour compatibles Next 16).
 
 [build]
-  # `db:generate` prépare le client Prisma dès que des Server Components l'importeront.
-  # Opération idempotente, sans besoin de `DATABASE_URL`, exécutée avant le build.
+  # `db:generate` prépare le client Prisma consommé par les routes API.
+  # Opération idempotente, sans connexion à la base, exécutée avant le build.
   command = "npm run db:generate && npm run build"
   # Dossier consommé par l'adaptateur Next.js — jamais `out/` (pas d'export statique) :
   # le middleware (redirections d'auth, en-têtes) et les pages dynamiques doivent
@@ -14,7 +14,7 @@
   publish = ".next"
 
 [build.environment]
-  # Aligné sur l'environnement local (Node 22) : Next 15 exige >= 18.18.
+  # Aligné sur l'environnement local : Next 16.5 et le dépôt exigent Node >= 22.12.
   NODE_VERSION = "22"
 
 # Les en-têtes de sécurité (CSP, X-Frame-Options, Referrer-Policy, Permissions-Policy)

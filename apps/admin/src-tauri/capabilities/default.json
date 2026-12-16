@@ -1,0 +1,17 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "principale",
+  "description": "Surface minimale de la fenêtre principale : événements du cœur uniquement, plus les commandes applicatives déclarées par le build.",
+  "windows": ["principale"],
+  "permissions": [
+    "core:default",
+    "allow-auth-login",
+    "allow-auth-verifier-mfa",
+    "allow-auth-annuler-mfa",
+    "allow-auth-bootstrap",
+    "allow-auth-statut",
+    "allow-auth-deconnexion",
+    "allow-admin-executer",
+    "allow-info-application"
+  ]
+}

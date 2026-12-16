@@ -7,6 +7,10 @@ import { defineConfig } from "vitest/config";
  * la CI valide `site` et `admin` dans deux jobs distincts (cahier §70).
  * jsdom est l'environnement unique : tout test admin porte sur un rendu ou sur
  * du DOM (thème, navigation), il n'y a aucun test « node » à servir.
+ *
+ * `src-tauri/*.test.ts` couvre le pont natif (commandes IPC, erreurs) et les
+ * garde-fous de `tauri.conf.json` ; `src-tauri/src` et `target` restent hors
+ * périmètre, Vitest ne voit que les fichiers `.test.ts` de premier niveau.
  */
 export default defineConfig({
   resolve: {
@@ -32,7 +36,7 @@ export default defineConfig({
     maxWorkers: 4,
     testTimeout: 20000,
     globals: false,
-    include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}"],
+    include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}", "src-tauri/*.test.ts"],
     setupFiles: ["./tests/setup.ts"],
     restoreMocks: true,
   },

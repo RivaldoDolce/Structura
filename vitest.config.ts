@@ -1,19 +1,36 @@
 import { defineConfig } from "vitest/config";
 import path from "path";
 
+const includeBackend = ["src/**/*.test.{ts,tsx}", "tests/unit/**/*.test.{ts,tsx}"];
+const excludeFrontend = ["src/frontend/**", "**/node_modules/**", ".next/**"];
+
 export default defineConfig({
   // Transforme JSX sans import React explicite, comme le fait Next.js.
   esbuild: { jsx: "automatic" },
   test: {
-    environment: "node",
-    globals: true,
-    include: ["src/**/*.test.{ts,tsx}", "tests/unit/**/*.test.{ts,tsx}"],
-    // Environnement jsdom pour les tests de composants frontend, node pour le backend.
-    environmentMatchGlobs: [
-      ["src/frontend/**/*.test.{ts,tsx}", "jsdom"],
-      ["src/backend/**/*.test.{ts,tsx}", "node"],
+    // Vitest 5 a supprime `environmentMatchGlobs` : deux projets explicites
+    // garantissent un environnement node pour le backend et jsdom pour l UI.
+    projects: [
+      {
+        test: {
+          name: "backend",
+          environment: "node",
+          globals: true,
+          include: includeBackend,
+          exclude: excludeFrontend,
+          setupFiles: ["./tests/setup.ts"],
+        },
+      },
+      {
+        test: {
+          name: "frontend",
+          environment: "jsdom",
+          globals: true,
+          include: ["src/frontend/**/*.test.{ts,tsx}"],
+          setupFiles: ["./tests/setup.ts"],
+        },
+      },
     ],
-    setupFiles: ["./tests/setup.ts"],
     coverage: {
       provider: "v8",
       reporter: ["text", "json", "html"],

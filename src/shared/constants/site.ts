@@ -17,15 +17,6 @@ export const MARQUE_BASELINE = "Penser juste. Bâtir solide.";
 /** Ligne d'activités, dans l'ordre du projet (page 4 de la charte). */
 export const MARQUE_ACTIVITES = "Architecture & aménagement · Structure & réalisation";
 
-/**
- * Même ligne, sur deux lignes : le format réduit (nom sous 48 px), celui des
- * en-têtes de document et du cartouche de l'en-tête du site.
- */
-export const MARQUE_ACTIVITES_DEUX_LIGNES = [
-  "Architecture & aménagement",
-  "Structure & réalisation",
-] as const;
-
 /** Domaine d'exercice, en capitales espacées : le cartouche de la vitrine. */
 export const MARQUE_DOMAINE = "Ingénierie & construction";
 

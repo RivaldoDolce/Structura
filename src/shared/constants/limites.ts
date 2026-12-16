@@ -1,22 +1,13 @@
 export const LIMITES = {
-  upload: {
-    maxFileSize: 10 * 1024 * 1024, // 10 MB
-    maxFiles: 10,
-    allowedTypes: ["image/jpeg", "image/png", "image/webp", "application/pdf"],
-  },
-  rateLimit: {
-    windowMs: 60 * 1000, // 1 minute
-    maxRequests: 60,
-  },
-  pagination: {
-    defaultPageSize: 20,
-    maxPageSize: 100,
-  },
-  plan: {
-    maxTelechargements: 3,
-    dureeLienExpiry: 24 * 60 * 60 * 1000, // 24 hours in ms
-  },
   devis: {
-    dureeValidite: 30, // days
+    dureeValidite: 30, // jours
+    /** Frais de dossier d'une demande (non bloquants, payables à l'ordre). */
+    fraisDemande: 25_000, // FCFA
+    /** Taille maximale d'une pièce jointe (10 Mo). */
+    taillePieceMax: 10 * 1024 * 1024,
+    /** Nombre maximal de pièces par demande. */
+    piecesMax: 5,
+    /** Types MIME acceptés pour les pièces (liste blanche côté serveur). */
+    mimesPieces: ["application/pdf", "image/png", "image/jpeg", "image/webp"] as const,
   },
 } as const;
